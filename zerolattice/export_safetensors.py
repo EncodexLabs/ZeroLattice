@@ -202,7 +202,8 @@ def export_sharded_safetensors(
         "max_position_embeddings": 1048576,
         "quantization_config": {
             "quant_method": "zerolattice",
-            "bits": 2.1773,
+            "bits": 2,
+            "effective_moe_bpw": 2.1773,
             "codebook": "gaussvq8z_256",
             "lut_bytes": 2048,
             "group_size": 128,
