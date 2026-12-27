@@ -42,15 +42,23 @@ def _resolve_model_arg(parser: argparse.ArgumentParser, args: argparse.Namespace
 def _cmd_doctor(args: argparse.Namespace) -> int:
     """Print GPU architecture (sm_120 vs sm_121 guard!), CUDA, driver, Triton, and optionally clear stale cache."""
     if args.clear_triton_cache:
-        cache_dirs = [
-            Path(os.environ.get("TRITON_CACHE_DIR", "")),
+        raw_env = os.environ.get("TRITON_CACHE_DIR", "").strip()
+        candidates: list[Path] = []
+        if raw_env:
+            candidates.append(Path(raw_env))
+        candidates.extend([
             Path.home() / ".triton" / "cache",
             Path(tempfile.gettempdir()) / "zerolattice_triton_cache",
-        ]
-        for d in cache_dirs:
-            if d and str(d) != "." and d.exists():
+        ])
+        seen: set[Path] = set()
+        for d in candidates:
+            resolved = d.expanduser().resolve(strict=False)
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            if d.exists():
                 shutil.rmtree(d, ignore_errors=True)
-                print(f"[doctor] Cleared Triton cache: {d}")
+                print(f"[doctor] Cleared Triton cache: {d}", file=sys.stderr)
 
     info: dict[str, Any] = {
         "python": sys.version.split()[0],
@@ -191,7 +199,8 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         return 2
 
     print(f"[zerolattice eval] Running reproduction harness ({args.suite}): {repro_script}", flush=True)
-    proc = subprocess.run([bash, str(repro_script)], check=False)
+    repro_env = {**os.environ, "PYTHON": sys.executable}
+    proc = subprocess.run([bash, str(repro_script)], env=repro_env, check=False)
     return int(proc.returncode)
 
 
