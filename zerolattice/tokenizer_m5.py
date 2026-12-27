@@ -165,16 +165,26 @@ class Mistral5Tokenizer:
         <s>[SYSTEM_PROMPT]...[/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "..."}[/MODEL_SETTINGS][INST]...[/INST]
         (optional prefill_empty_think appends [THINK][/THINK] to emit direct answers with 0% truncation).
         """
-        parts = ["<s>"]
-        if system_prompt:
-            parts.append(f"[SYSTEM_PROMPT]{system_prompt}[/SYSTEM_PROMPT]")
-        if reasoning_effort:
-            settings_json = json.dumps({"reasoning_effort": reasoning_effort})
-            parts.append(f"[MODEL_SETTINGS]{settings_json}[/MODEL_SETTINGS]")
-        parts.append(f"[INST]{user_prompt}[/INST]")
-        if prefill_empty_think:
-            parts.append("[THINK][/THINK]")
-        txt = "".join(parts)
+        txt = format_mistral5_chat(
+            system_prompt,
+            user_prompt,
+            reasoning_effort=reasoning_effort,
+            prefill_empty_think=prefill_empty_think,
+        )
+        return self.encode(txt, add_bos=False, parse_special=True), txt
+
+    def encode_messages(
+        self,
+        messages: list[dict[str, Any]],
+        reasoning_effort: str = "high",
+        prefill_empty_think: bool = False,
+    ) -> tuple[list[int], str]:
+        """Encode multi-turn OpenAI-format `messages` preserving system, user, assistant, and tool roles."""
+        txt = format_mistral5_messages(
+            messages,
+            reasoning_effort=reasoning_effort,
+            prefill_empty_think=prefill_empty_think,
+        )
         return self.encode(txt, add_bos=False, parse_special=True), txt
 
     def format_chat(
@@ -197,6 +207,111 @@ class Mistral5Tokenizer:
         return {"input_ids": ids}
 
 
+def _extract_message_text(content: Any) -> str:
+    """Normalize OpenAI message content (string, null, or list of text parts)."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        chunks: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                chunks.append(item)
+            elif isinstance(item, dict) and item.get("type", "text") == "text":
+                chunks.append(str(item.get("text", "")))
+        return "".join(chunks)
+    return str(content)
+
+
+def format_mistral5_messages(
+    messages: list[dict[str, Any]],
+    reasoning_effort: str = "high",
+    prefill_empty_think: bool = False,
+) -> str:
+    """Format multi-turn OpenAI `messages` into Tekken v15 chat format preserving every role.
+
+    Role mapping:
+      - `system` (merged in order): `<s>[SYSTEM_PROMPT]...[/SYSTEM_PROMPT]`
+      - `reasoning_effort`: `[MODEL_SETTINGS]{"reasoning_effort": "..."}[/MODEL_SETTINGS]`
+      - `user` (consecutive turns merged): `[INST]...[/INST]`
+      - `assistant` (text + optional `tool_calls`, preserving `[THINK]...[/THINK]`): `...</s>`
+      - `tool`: `[INST][TOOL_RESULTS]...[/TOOL_RESULTS][/INST]`
+    """
+    sys_parts: list[str] = []
+    turns: list[dict[str, Any]] = []
+    for msg in messages:
+        role = str(msg.get("role", "user")).lower()
+        if role == "system":
+            text = _extract_message_text(msg.get("content"))
+            if text:
+                sys_parts.append(text)
+        else:
+            turns.append(msg)
+
+    parts = ["<s>"]
+    if sys_parts:
+        parts.append(f"[SYSTEM_PROMPT]{'\n\n'.join(sys_parts)}[/SYSTEM_PROMPT]")
+    if reasoning_effort:
+        settings_json = json.dumps({"reasoning_effort": reasoning_effort})
+        parts.append(f"[MODEL_SETTINGS]{settings_json}[/MODEL_SETTINGS]")
+
+    pending_user: list[str] = []
+
+    def _flush_user() -> None:
+        if pending_user:
+            parts.append(f"[INST]{'\n\n'.join(pending_user)}[/INST]")
+            pending_user.clear()
+
+    last_role = ""
+    for msg in turns:
+        role = str(msg.get("role", "user")).lower()
+        text = _extract_message_text(msg.get("content"))
+        if role == "user":
+            pending_user.append(text)
+            last_role = "user"
+        elif role == "assistant":
+            _flush_user()
+            assistant_pieces: list[str] = []
+            if text:
+                assistant_pieces.append(text)
+            tool_calls = msg.get("tool_calls")
+            if isinstance(tool_calls, list) and tool_calls:
+                normalized_calls = []
+                for tc in tool_calls:
+                    if not isinstance(tc, dict):
+                        continue
+                    fn = tc.get("function") or {}
+                    raw_args = fn.get("arguments", {})
+                    if isinstance(raw_args, str):
+                        try:
+                            raw_args = json.loads(raw_args)
+                        except Exception:
+                            pass
+                    normalized_calls.append({"name": str(fn.get("name", tc.get("name", ""))), "arguments": raw_args})
+                if normalized_calls:
+                    assistant_pieces.append("[TOOL_CALLS]" + json.dumps(normalized_calls))
+            parts.append("".join(assistant_pieces) + "</s>")
+            last_role = "assistant"
+        elif role == "tool":
+            _flush_user()
+            payload: dict[str, Any] = {"content": text}
+            if msg.get("tool_call_id"):
+                payload["call_id"] = str(msg["tool_call_id"])
+            if msg.get("name"):
+                payload["name"] = str(msg["name"])
+            parts.append(f"[INST][TOOL_RESULTS]{json.dumps(payload)}[/TOOL_RESULTS][/INST]")
+            last_role = "tool"
+        else:
+            pending_user.append(text)
+            last_role = role
+
+    _flush_user()
+    if prefill_empty_think and last_role != "assistant":
+        parts.append("[THINK][/THINK]")
+    return "".join(parts)
+
+
 def format_mistral5_chat(
     system_prompt: str,
     user_prompt: str,
@@ -204,16 +319,11 @@ def format_mistral5_chat(
     prefill_empty_think: bool = False,
 ) -> str:
     """Stateless formatter matching official mistral_common Tekken v15 & Mistral5Tokenizer verbatim."""
-    parts = ["<s>"]
+    msgs: list[dict[str, Any]] = []
     if system_prompt:
-        parts.append(f"[SYSTEM_PROMPT]{system_prompt}[/SYSTEM_PROMPT]")
-    if reasoning_effort:
-        settings_json = json.dumps({"reasoning_effort": reasoning_effort})
-        parts.append(f"[MODEL_SETTINGS]{settings_json}[/MODEL_SETTINGS]")
-    parts.append(f"[INST]{user_prompt}[/INST]")
-    if prefill_empty_think:
-        parts.append("[THINK][/THINK]")
-    return "".join(parts)
+        msgs.append({"role": "system", "content": system_prompt})
+    msgs.append({"role": "user", "content": user_prompt})
+    return format_mistral5_messages(msgs, reasoning_effort=reasoning_effort, prefill_empty_think=prefill_empty_think)
 
 
 def strip_mistral_thinking(text: str) -> tuple[str, int]:

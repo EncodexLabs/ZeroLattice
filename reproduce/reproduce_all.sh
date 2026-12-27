@@ -9,7 +9,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 echo "[1/4] Verifying SHA256 checksums of frozen benchmark artifacts..."
-(cd "${SCRIPT_DIR}/results_frozen" && shasum -a 256 -c SHA256SUMS.txt)
+(
+  cd "${SCRIPT_DIR}/results_frozen"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum -c SHA256SUMS.txt
+  else
+    shasum -a 256 -c SHA256SUMS.txt
+  fi
+)
 
 echo "[2/4] Generating LaTeX macros & tables from frozen JSONs..."
 python3 "${SCRIPT_DIR}/make_tables.py"

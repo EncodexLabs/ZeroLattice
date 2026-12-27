@@ -1,4 +1,4 @@
-"""Encodex ZeroLattice CLI — serve | run | quantize | export-safetensors | eval | doctor | smoke-test | audit-zero-offload."""
+"""Encodex ZeroLattice CLI — serve | run | export-safetensors | eval | doctor | smoke-test | audit-zero-offload | quantize."""
 
 from __future__ import annotations
 
@@ -6,10 +6,37 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+
+def _add_model_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "model_dir",
+        nargs="?",
+        default=None,
+        help="Local SafeTensors directory or HF repo ID (e.g. EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw).",
+    )
+    parser.add_argument(
+        "--model",
+        dest="model_opt",
+        default=None,
+        help="Same as positional model_dir (supported for copy-paste flag compatibility).",
+    )
+
+
+def _resolve_model_arg(parser: argparse.ArgumentParser, args: argparse.Namespace) -> str:
+    pos = args.model_dir
+    opt = args.model_opt
+    if pos and opt and pos != opt:
+        parser.error(f"Conflicting model arguments: positional={pos!r} vs --model={opt!r}.")
+    chosen = opt or pos
+    if not chosen:
+        parser.error("Model path or HF repo ID is required (pass positional model_dir or --model <id>).")
+    return str(chosen)
 
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
@@ -120,10 +147,11 @@ def _cmd_export_safetensors(args: argparse.Namespace) -> int:
     )
 
 
-def _cmd_serve(args: argparse.Namespace) -> int:
+def _cmd_serve(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     from zerolattice.server import serve_openai
+    model_dir = _resolve_model_arg(parser, args)
     return serve_openai(
-        model_dir=args.model_dir,
+        model_dir=model_dir,
         host=args.host,
         port=args.port,
         max_ctx=args.max_ctx,
@@ -131,20 +159,60 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    from zerolattice.server import run_single_prompt
+    model_dir = _resolve_model_arg(parser, args)
+    return run_single_prompt(model_dir, args.prompt, max_new_tokens=args.max_tokens)
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    """Run the real SHA256-verified `reproduce/` harness and optional SafeTensors checkpoint audit."""
+    if args.model_dir:
+        from zerolattice.zero_offload_audit import audit_safetensors_dir
+        audit_res = audit_safetensors_dir(args.model_dir)
+        print(json.dumps(audit_res, indent=2))
+        if not audit_res.get("valid_safetensors_only"):
+            return 1
+        if args.suite == "audit":
+            return 0
+
+    if args.suite == "audit":
+        print("[zerolattice eval] --suite audit requires --model-dir <path>.", file=sys.stderr)
+        return 2
+
+    repro_script = Path(__file__).resolve().parent.parent / "reproduce" / "reproduce_all.sh"
+    if not repro_script.exists():
+        print(f"[zerolattice eval] Could not locate reproduction harness at {repro_script}.", file=sys.stderr)
+        return 2
+
+    bash = shutil.which("bash")
+    if not bash:
+        print("[zerolattice eval] `bash` is required to execute reproduce/reproduce_all.sh.", file=sys.stderr)
+        return 2
+
+    print(f"[zerolattice eval] Running reproduction harness ({args.suite}): {repro_script}", flush=True)
+    proc = subprocess.run([bash, str(repro_script)], check=False)
+    return int(proc.returncode)
+
+
+def _cmd_quantize(args: argparse.Namespace) -> int:
+    print(
+        "[zerolattice quantize] Not yet bundled in v0.1.0 (roadmap: v0.2.0).\n"
+        "  v0.1.0 ships the complete inference engine (`serve`, `run`), pure SafeTensors export/audit\n"
+        "  (`export-safetensors`, `audit-zero-offload`), CPU-tested quantization primitives\n"
+        "  (`zerolattice.ldlq`, `zerolattice.heal`, `zerolattice.codebooks`), frozen recipes (`recipes/`),\n"
+        "  and the SHA256-verified reproduction harness (`zerolattice eval`).\n"
+        f"  Requested args were: base_model={args.base_model!r}, recipe={args.recipe!r}, out_dir={args.out_dir!r}.",
+        file=sys.stderr,
+    )
+    return 2
+
+
 def _cmd_audit(args: argparse.Namespace) -> int:
     from zerolattice.zero_offload_audit import audit_safetensors_dir
     res = audit_safetensors_dir(args.model_dir)
     print(json.dumps(res, indent=2))
     return 0 if res.get("valid_safetensors_only") else 1
-
-
-def _cmd_placeholder(name: str, args: argparse.Namespace) -> int:
-    print(f"[zerolattice {name}] Delegating to packaged model config: {vars(args)}")
-    if name == "run":
-        from zerolattice.server import run_single_prompt
-        return run_single_prompt(args.model_dir, args.prompt, max_new_tokens=args.max_tokens)
-    print(f"[zerolattice {name}] See `reproduce/reproduce_all.sh` and `docs/` for full pipeline flags.")
-    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -171,30 +239,33 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--skip-verify", action="store_true")
     pe.set_defaults(fn=_cmd_export_safetensors)
 
-    psv = sub.add_parser("serve", help="Start OpenAI-compatible /v1/chat/completions server with sequential kernel warmup.")
-    psv.add_argument("model_dir", help="Local SafeTensors directory or HF repo ID (e.g. EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw)")
+    psv = sub.add_parser("serve", help="Start OpenAI-compatible /v1/chat/completions server with SSE streaming & kernel warmup.")
+    _add_model_args(psv)
     psv.add_argument("--host", default="127.0.0.1")
     psv.add_argument("--port", type=int, default=8000)
     psv.add_argument("--max-ctx", type=int, default=131072)
     psv.add_argument("--reasoning-effort", choices=("low", "high", "max"), default="high")
-    psv.set_defaults(fn=_cmd_serve)
+    psv.set_defaults(fn=lambda a: _cmd_serve(a, psv))
 
     pr = sub.add_parser("run", help="Run a single local prompt generation.")
-    pr.add_argument("model_dir")
+    _add_model_args(pr)
     pr.add_argument("--prompt", required=True)
     pr.add_argument("--max-tokens", type=int, default=512)
-    pr.set_defaults(fn=lambda a: _cmd_placeholder("run", a))
+    pr.set_defaults(fn=lambda a: _cmd_run(a, pr))
 
-    pq = sub.add_parser("quantize", help="Quantize a hybrid MoE model with ZeroLattice (LDLQ w1 + 3-gain RTN w2 + H4).")
+    pq = sub.add_parser(
+        "quantize",
+        help="End-to-end quantization CLI (roadmap v0.2.0; v0.1.0 ships inference, export, frozen recipes & ldlq/heal primitives).",
+    )
     pq.add_argument("--base-model", required=True)
     pq.add_argument("--recipe", required=True)
     pq.add_argument("--out-dir", required=True)
-    pq.set_defaults(fn=lambda a: _cmd_placeholder("quantize", a))
+    pq.set_defaults(fn=_cmd_quantize)
 
-    pev = sub.add_parser("eval", help="Run reproducible benchmark harness.")
-    pev.add_argument("--model-dir", required=True)
-    pev.add_argument("--suite", default="smoke")
-    pev.set_defaults(fn=lambda a: _cmd_placeholder("eval", a))
+    pev = sub.add_parser("eval", help="Run SHA256-verified reproduce/ harness (and optional SafeTensors audit).")
+    pev.add_argument("--model-dir", default=None, help="Optional SafeTensors checkpoint directory to audit before repro.")
+    pev.add_argument("--suite", choices=("repro", "smoke", "audit"), default="repro")
+    pev.set_defaults(fn=_cmd_eval)
 
     pa = sub.add_parser("audit-zero-offload", help="Verify pure SafeTensors integrity and zero host offload.")
     pa.add_argument("model_dir")

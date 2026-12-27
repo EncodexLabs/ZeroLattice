@@ -9,12 +9,13 @@ tags:
   - qwen3
   - rtx-5090
   - zerolattice
-  - safetensors
+  - recipes
 library_name: zerolattice
-pipeline_tag: text-generation
 ---
 
-# Qwen3-30B-A3B-Instruct-2507 — Encodex ZeroLattice (Cross-Architecture Proof)
+# Qwen3-30B-A3B-Instruct-2507 — Encodex ZeroLattice (Recipes & Cross-Architecture Proof)
+
+> **Status — Recipes & Benchmark Proof Only (SafeTensors Weights Forthcoming):** This repository currently hosts the verified cross-architecture quantization recipes (`qwen3_30b_recipes.json`) and benchmark proof for `Qwen3-30B-A3B-Instruct-2507`. Exported pure `.safetensors` weight shards are **not yet uploaded** here; for ready-to-serve pure SafeTensors weights today, see [`EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw).
 
 **Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
 

@@ -488,25 +488,7 @@ class M5CUDAGraphDecoder:
         gen_rng.manual_seed(int(seed))
 
         def _sample(lg_1d: torch.Tensor) -> int:
-            if temperature <= 0.0:
-                return int(torch.argmax(lg_1d).item())
-            x = lg_1d.float() / float(temperature)
-            if min_p > 0.0:
-                probs = torch.softmax(x, dim=-1)
-                pmax = probs.max()
-                x = torch.where(probs >= (float(min_p) * pmax), x, torch.full_like(x, -float("inf")))
-            if 0.0 < top_p < 1.0:
-                sorted_x, sorted_idx = torch.sort(x, descending=True)
-                sp = torch.softmax(sorted_x, dim=-1)
-                cs = torch.cumsum(sp, dim=-1)
-                mask = (cs - sp) > float(top_p)
-                mask[0] = False
-                sorted_x = sorted_x.masked_fill(mask, -float("inf"))
-                probs_f = torch.softmax(sorted_x, dim=-1)
-                pick = int(torch.multinomial(probs_f, num_samples=1, generator=gen_rng).item())
-                return int(sorted_idx[pick].item())
-            probs_f = torch.softmax(x, dim=-1)
-            return int(torch.multinomial(probs_f, num_samples=1, generator=gen_rng).item())
+            return _sample_logits(lg_1d, temperature=temperature, top_p=top_p, min_p=min_p, gen_rng=gen_rng)
 
         torch.cuda.synchronize()
         tp0 = torch.cuda.Event(enable_timing=True)
@@ -550,6 +532,57 @@ class M5CUDAGraphDecoder:
         return gen, prefill_s, decode_s, closed_forced
 
     @torch.inference_mode()
+    def generate_stream(
+        self,
+        input_ids: torch.Tensor,
+        max_new_tokens: int = 4096,
+        eos_token_ids: tuple[int, ...] = (2,),
+        temperature: float = 1.0,
+        top_p: float = 1.0,
+        min_p: float = 0.005,
+        seed: int = 20261226,
+        think_budget: int | None = None,
+        think_open_id: int = 34,
+        think_close_id: int = 35,
+    ):
+        """Yield generated token IDs live from the CUDA Graph decoder for true SSE streaming."""
+        ids = input_ids.reshape(-1).to(self.dev)
+        T = int(ids.shape[0])
+        cap_len = self._pick_bucket(T + max_new_tokens + 4)
+        g = self._ensure_graph(cap_len)
+        gen_rng = torch.Generator(device=self.dev)
+        gen_rng.manual_seed(int(seed))
+
+        lg0 = self._prefill_into_static(ids)
+        first_tok = _sample_logits(lg0, temperature=temperature, top_p=top_p, min_p=min_p, gen_rng=gen_rng)
+        yield first_tok
+
+        in_think = (first_tok == think_open_id)
+        closed_forced = False
+        if first_tok in eos_token_ids or max_new_tokens <= 1:
+            return
+
+        prev_tok = first_tok
+        for step_i in range(max_new_tokens - 1):
+            self.tok_buf.fill_(prev_tok)
+            self.pos_buf.fill_(T + step_i)
+            g.replay()
+            if think_budget is not None and in_think and not closed_forced and (step_i + 1) >= int(think_budget):
+                nt = think_close_id
+                in_think = False
+                closed_forced = True
+            else:
+                nt = _sample_logits(self.logits_buf, temperature=temperature, top_p=top_p, min_p=min_p, gen_rng=gen_rng)
+                if nt == think_open_id:
+                    in_think = True
+                elif nt == think_close_id:
+                    in_think = False
+            yield nt
+            prev_tok = nt
+            if nt in eos_token_ids:
+                break
+
+    @torch.inference_mode()
     def verify_replay_16t(self, prompt_ids: torch.Tensor, n_steps: int = 16) -> dict[str, Any]:
         """Exact 16-step forced-token CUDA Graph replay parity vs eager PyTorch reference."""
         ids = prompt_ids.reshape(-1).to(self.dev)
@@ -588,6 +621,35 @@ class M5CUDAGraphDecoder:
             "top1_match": f"{top1_match}/{n_steps}",
             "top1_agree": round(top1_match / n_steps, 4),
         }
+
+
+def _sample_logits(
+    lg_1d: torch.Tensor,
+    *,
+    temperature: float,
+    top_p: float,
+    min_p: float,
+    gen_rng: torch.Generator,
+) -> int:
+    if temperature <= 0.0:
+        return int(torch.argmax(lg_1d).item())
+    x = lg_1d.float() / float(temperature)
+    if min_p > 0.0:
+        probs = torch.softmax(x, dim=-1)
+        pmax = probs.max()
+        x = torch.where(probs >= (float(min_p) * pmax), x, torch.full_like(x, -float("inf")))
+    if 0.0 < top_p < 1.0:
+        sorted_x, sorted_idx = torch.sort(x, descending=True)
+        sp = torch.softmax(sorted_x, dim=-1)
+        cs = torch.cumsum(sp, dim=-1)
+        mask = (cs - sp) > float(top_p)
+        mask[0] = False
+        sorted_x = sorted_x.masked_fill(mask, -float("inf"))
+        probs_f = torch.softmax(sorted_x, dim=-1)
+        pick = int(torch.multinomial(probs_f, num_samples=1, generator=gen_rng).item())
+        return int(sorted_idx[pick].item())
+    probs_f = torch.softmax(x, dim=-1)
+    return int(torch.multinomial(probs_f, num_samples=1, generator=gen_rng).item())
 
 
 def select_graph_bucket(needed_tokens: int, max_ctx: int = 131072) -> int:

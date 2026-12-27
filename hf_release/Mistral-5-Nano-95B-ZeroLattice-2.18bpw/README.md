@@ -34,8 +34,10 @@ pipeline_tag: text-generation
 ```bash
 git clone https://github.com/EncodexLabs/ZeroLattice && cd ZeroLattice && pip install -e .
 zerolattice doctor --clear-triton-cache
-zerolattice serve --model ./Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
+zerolattice serve --model EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
 ```
+
+Supports both `--model <id-or-dir>` and positional `<id-or-dir>`, OpenAI **SSE streaming** (`"stream": true`), and **multi-turn `messages`** (Open WebUI, Cline, Roo Code).
 
 ## SafeTensors Export Audit
 

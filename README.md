@@ -16,14 +16,26 @@
 ## 3-Command Quickstart (Open WebUI / Cline / Roo Code)
 
 ```bash
-pip install -e .
+git clone https://github.com/EncodexLabs/ZeroLattice && cd ZeroLattice && pip install -e .
 zerolattice doctor --clear-triton-cache
-zerolattice serve --model ./Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
+zerolattice serve --model EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
 ```
 
-Plug `http://localhost:8000/v1` into **Open WebUI**, **Cline**, or **Roo Code** as any OpenAI-compatible endpoint. `zerolattice serve` calls sequential `warmup_kernels()` before binding the HTTP socket and preserves Mistral's official `[THINK]`/`[/THINK]` template (`preserve_thinking=True`).
+Plug `http://localhost:8000/v1` into **Open WebUI**, **Cline**, or **Roo Code** as any OpenAI-compatible endpoint. Both `--model <path-or-hf-id>` and positional `<path-or-hf-id>` are accepted; `zerolattice serve` auto-downloads pure `.safetensors` shards from Hugging Face when given a repo ID, runs sequential `warmup_kernels()` before binding the HTTP socket, supports **SSE streaming** (`"stream": true`), and encodes **multi-turn `messages`** preserving `system`, `user`, `assistant`, and `tool` roles (`preserve_thinking=True`).
 
 > **Note:** Checkpoints ship strictly as **pure sharded `.safetensors`** (`7` shards, `26.79 GiB`, **`0` `.pt`/`.bin` pickle files**). On startup, `zero_offload_audit` verifies `cpu_tensors == 0` and zero disk offload.
+
+### CLI Scope (`v0.1.0`)
+
+| Command | Status in `v0.1.0` |
+| --- | --- |
+| `zerolattice doctor [--clear-triton-cache]` | Full — GPU / `sm_120` vs `sm_121` / Triton / SafeTensors check |
+| `zerolattice smoke-test [--cpu-only]` | Full — codebook + SafeTensors round-trip (+ optional GPU check) |
+| `zerolattice serve [--model] <id_or_dir>` | Full — OpenAI-compatible `/v1/chat/completions` with SSE streaming & multi-turn roles |
+| `zerolattice run [--model] <id_or_dir> --prompt ...` | Full — single-prompt local generation |
+| `zerolattice export-safetensors` / `audit-zero-offload` | Full — sharded pure SafeTensors export & zero-pickle / zero-offload audit |
+| `zerolattice eval [--model-dir ...]` | Full — runs SHA256-verified `reproduce/reproduce_all.sh` (+ optional checkpoint audit) |
+| `zerolattice quantize` | Roadmap **`v0.2.0`** (returns exit code `2` cleanly; `v0.1.0` includes frozen `recipes/` and CPU-tested `zerolattice.{ldlq,heal,codebooks}` primitives) |
 
 ---
 
