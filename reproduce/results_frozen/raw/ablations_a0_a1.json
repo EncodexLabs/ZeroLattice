@@ -1,0 +1,50 @@
+{
+  "A0_naive_2b_RTN": {
+    "name": "A0_naive_2b_RTN",
+    "mode": "a0_rtn2b",
+    "fidelity_32p": {
+      "last_tok_kl_topk64": 4.84225,
+      "top1_agree": 0.0,
+      "all_tok_kl_fullvocab": 4.94833,
+      "all_top1_agree": 0.1607,
+      "router_top10_overlap": 0.38892
+    },
+    "elapsed_s": 331.5
+  },
+  "A1a_gvq256_exact_zero": {
+    "name": "A1a_gvq256_exact_zero",
+    "mode": "a1a_exact_zero",
+    "fidelity_32p": {
+      "last_tok_kl_topk64": 0.7356,
+      "top1_agree": 0.4375,
+      "all_tok_kl_fullvocab": 0.63889,
+      "all_top1_agree": 0.7105,
+      "router_top10_overlap": 0.82929
+    },
+    "elapsed_s": 2440.1
+  },
+  "A1b_gvq256_no_zero_identical_geom": {
+    "name": "A1b_gvq256_no_zero_identical_geom",
+    "mode": "a1b_no_zero",
+    "fidelity_32p": {
+      "last_tok_kl_topk64": 0.71309,
+      "top1_agree": 0.4688,
+      "all_tok_kl_fullvocab": 0.63078,
+      "all_top1_agree": 0.7116,
+      "router_top10_overlap": 0.82927
+    },
+    "elapsed_s": 568.6
+  },
+  "A1c_e8_2b": {
+    "name": "A1c_e8_2b",
+    "mode": "a1c_e8_2b",
+    "fidelity_32p": {
+      "last_tok_kl_topk64": 1.01157,
+      "top1_agree": 0.4688,
+      "all_tok_kl_fullvocab": 0.69731,
+      "all_top1_agree": 0.7079,
+      "router_top10_overlap": 0.81595
+    },
+    "elapsed_s": 724.5
+  }
+}

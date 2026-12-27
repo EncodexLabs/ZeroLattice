@@ -1,0 +1,73 @@
+{
+  "model_repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+  "model_file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+  "size_bytes": 26760020512,
+  "size_gb": 26.76,
+  "llama_version": "version: 1.2.0-dev (build 13689, commit 3eb48dc7e)\nbuilt with Clang 22.1.8 for Windows x86_64",
+  "llama_bench_short": "| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |\n| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |\n| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | CUDA       | 999 |   1 |           pp512 |     5134.24 ± 173.99 |\n| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | CUDA       | 999 |   1 |           tg128 |        193.06 ± 2.75 |\n\nbuild: 3eb48dc7e (13689)\n\nggml_cuda_init: found 1 CUDA devices (Total VRAM: 32606 MiB):\nggml_cuda_init: driver 13.3, runtime 12.4\n  Device 0: NVIDIA GeForce RTX 5090, compute capability 12.0, VMM: yes, VRAM: 32606 MiB\nload_backend: loaded CUDA backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-cuda.dll\nload_backend: loaded RPC backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-rpc.dll\nload_backend: loaded CPU backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-cpu-haswell.dll\n",
+  "ctx_sweep": [
+    {
+      "ctx": 8192,
+      "returncode": -9,
+      "oom_or_alloc_fail": false,
+      "peak_nvsmi_mib": 26637,
+      "offloaded_layers": null,
+      "cpu_model_buf": null,
+      "cuda_model_buf": null,
+      "kv_bufs": [],
+      "elapsed_s": 182.8,
+      "log_tail": "TIMEOUT"
+    },
+    {
+      "ctx": 32768,
+      "returncode": -9,
+      "oom_or_alloc_fail": false,
+      "peak_nvsmi_mib": 26877,
+      "offloaded_layers": null,
+      "cpu_model_buf": null,
+      "cuda_model_buf": null,
+      "kv_bufs": [],
+      "elapsed_s": 182.8,
+      "log_tail": "TIMEOUT"
+    },
+    {
+      "ctx": 65536,
+      "returncode": -9,
+      "oom_or_alloc_fail": false,
+      "peak_nvsmi_mib": 27191,
+      "offloaded_layers": null,
+      "cpu_model_buf": null,
+      "cuda_model_buf": null,
+      "kv_bufs": [],
+      "elapsed_s": 182.8,
+      "log_tail": "TIMEOUT"
+    },
+    {
+      "ctx": 131072,
+      "returncode": -9,
+      "oom_or_alloc_fail": false,
+      "peak_nvsmi_mib": 27837,
+      "offloaded_layers": null,
+      "cpu_model_buf": null,
+      "cuda_model_buf": null,
+      "kv_bufs": [],
+      "elapsed_s": 182.9,
+      "log_tail": "TIMEOUT"
+    }
+  ],
+  "verbose_128k_single_turn": {
+    "cmd_flags": "-ngl 999 -c 131072 -n 4 -fa on -st --verbose",
+    "exit_code": 0,
+    "offloaded_layers": "41/41",
+    "cuda0_model_buf_mib": 25070.0,
+    "cpu_mapped_model_buf_mib": 432.0,
+    "cuda0_dsa_kv_buf_mib": 1024.0,
+    "cuda0_indexer_kv_buf_mib": 256.0,
+    "cuda0_rs_buf_mib": 54.19,
+    "cuda0_compute_buf_mib": 524.0,
+    "cuda_host_compute_buf_mib": 158.02,
+    "cuda0_total_alloc_mib": 26928.0,
+    "cuda0_free_mib": 3842.0,
+    "note": "Initial ctx_sweep timed out waiting for interactive stdin (-st missing), but verbose -st re-check exited 0: UD-IQ2_XXS fits 128k on RTX 5090 at 26,928 MiB allocated (27,837 MiB NVSMI) with 432 MiB CPU_Mapped model buffer + 158.02 MiB CUDA_Host compute buffer."
+  }
+}

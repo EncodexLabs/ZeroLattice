@@ -1,0 +1,826 @@
+{
+  "schema_version": 2,
+  "headline_name": "Encodex ZeroLattice",
+  "model_repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "public_repo": "EncodexLabs/ZeroLattice",
+  "hf_org": "https://huggingface.co/EncodexLabs",
+  "authors": [
+    "Chafik Moucharaf",
+    "Ashish Gupta",
+    "Prayush Adhikari"
+  ],
+  "contact": "chafik.moucharaf@encodex.ai",
+  "licenses": {
+    "core_and_weights": "MIT No-Claude License (MITNC-1.0) + Apache-2.0 / commercial on request",
+    "reproduce": "Apache-2.0",
+    "paper_figures_tables": "CC-BY-4.0"
+  },
+  "models": {
+    "native_mxfp4_teacher": {
+      "label": "Native MXFP4 (mistralai)",
+      "source_type": "Measured (local 2-tier offload) + [Published] Mistral card",
+      "source_url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "size_gb": 58.1,
+      "size_gib": 54.11,
+      "moe_bpw": 4.25,
+      "on_gpu_gb": 56.46,
+      "offload_status": "2-tier VRAM+RAM offload (9/28 MoE GPU, 19/28 streamed)",
+      "vram_peak_nvsmi_mib": 32152,
+      "wikitext2_ppl": 5.5228,
+      "kld_mean": 0.0,
+      "top1_match": 1.0,
+      "decode_tok_s_short": 3.277,
+      "decode_tok_s_32k": 3.308,
+      "prefill_tok_s_8k": 232.41,
+      "local_external_paired": {
+        "bfcl_v3_pair25_greedy": {
+          "file": "raw/bfcl_v3_teacher_pair_greedy.jsonl",
+          "passed": 25,
+          "total": 25,
+          "skipped_too_long": 0,
+          "rate": 1.0,
+          "pct": 100.0,
+          "bootstrap_95_ci": [
+            1.0,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.8668,
+            1.0
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": [
+            1024
+          ],
+          "think_budget_observed": [
+            512
+          ],
+          "mean_decode_tok_s": 3.34,
+          "json_parse_fail_count": 0,
+          "json_parse_fail_rate": 0.0,
+          "by_split": {
+            "simple": "25/25"
+          }
+        },
+        "humanevalplus_pair25_greedy": {
+          "file": "raw/humanevalplus_teacher_pair_greedy.jsonl",
+          "passed": 25,
+          "total": 25,
+          "skipped_too_long": 0,
+          "rate": 1.0,
+          "pct": 100.0,
+          "bootstrap_95_ci": [
+            1.0,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.8668,
+            1.0
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": [
+            1536
+          ],
+          "think_budget_observed": [
+            1024
+          ],
+          "mean_decode_tok_s": 3.36
+        }
+      },
+      "published_ista_base_scores": {
+        "source_url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+        "protocol": "reasoning_effort=high, temp=1.0, top_p=1.0, min_p=0.005, vLLM fork",
+        "aime25_avg16_pct": 93.96,
+        "gpqa_d_avg3_pct": 89.56,
+        "lcb_v6_avg3_pct": 88.57,
+        "tb_2_1_pct": 86.52,
+        "deepswe_1_1_pct": 70.8
+      },
+      "internal_dev_82": {
+        "passed": 79,
+        "total": 82,
+        "coding": "25/25",
+        "math": "25/25",
+        "logic": "17/20",
+        "needle": "12/12"
+      }
+    },
+    "zerolattice_2_18bpw": {
+      "label": "Encodex ZeroLattice (Ours)",
+      "source_type": "Measured (1x RTX 5090, 0% host offload)",
+      "ckpt_dir": "results/v2_m5_ckpt_shards",
+      "recipe": "m5_v2_gvq256_w1ldlq_w2rtn_dsaFP8_sharedFP8_b14mxfp4_7xvip16_15xvip16",
+      "size_bytes": 28761672828,
+      "size_gb": 28.7617,
+      "size_gib": 26.7864,
+      "moe_bpw": 2.1773,
+      "offload_status": "100% Pure VRAM (0% host offload, emb + 128k KV on GPU)",
+      "zero_offload_ok": true,
+      "quant_gpu_hours": 0.45,
+      "quant_hardware": "1x RTX 5090 (consumer GPU)",
+      "vram_128k_nvsmi_steady_mib": 29599.0,
+      "vram_peak_nvsmi_transient_mib": 30743.0,
+      "vram_peak_pytorch_alloc_mib": 29193.7,
+      "vram_peak_nvsmi_sealed_prefix_mib": 30640,
+      "wikitext2": {
+        "teacher_ppl": 5.5228,
+        "student_ppl": 6.4512,
+        "ppl_delta": 0.9284,
+        "kld_mean": 0.18087,
+        "kld_median": 0.07337,
+        "kld_p95": 0.67587,
+        "kld_max_spike": 7.2776,
+        "top1_match": 0.83813,
+        "top5_match": 0.97809
+      },
+      "internal_32p_fidelity_eager": {
+        "last_tok_kl_topk64": 0.22183,
+        "all_tok_kl_fullvocab": 0.18476,
+        "top1_agree": 0.75,
+        "router_top10_overlap": 0.89926
+      },
+      "internal_32p_fidelity_chunkprefill": {
+        "last_tok_kl_topk64": 0.25889,
+        "top1_agree": 0.75,
+        "all_tok_kl_fullvocab": 0.19098,
+        "all_top1_agree": 0.8363,
+        "router_top10_overlap": 0.89875
+      },
+      "external_benchmarks": {
+        "aime25": {
+          "file": "raw/aime25_student.jsonl",
+          "passed": 29,
+          "total": 30,
+          "skipped_too_long": 0,
+          "rate": 0.9667,
+          "pct": 96.67,
+          "bootstrap_95_ci": [
+            0.9,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.8333,
+            0.9941
+          ],
+          "forced_think_close_count": 3,
+          "forced_think_close_rate": 0.1,
+          "max_new_tokens_observed": [
+            24576
+          ],
+          "think_budget_observed": [
+            20480
+          ],
+          "mean_decode_tok_s": 110.1,
+          "protocol": "single-run pass@1 (official sampling: temp=1.0, top_p=1.0, min_p=0.005)",
+          "grading_scope": "full 30 problems, exact integer match"
+        },
+        "gpqa": {
+          "file": "raw/gpqa_student.jsonl",
+          "passed": 175,
+          "total": 198,
+          "skipped_too_long": 0,
+          "rate": 0.8838,
+          "pct": 88.38,
+          "bootstrap_95_ci": [
+            0.8384,
+            0.9242
+          ],
+          "wilson_95_ci": [
+            0.8317,
+            0.9213
+          ],
+          "forced_think_close_count": 28,
+          "forced_think_close_rate": 0.1414,
+          "max_new_tokens_observed": [
+            16384
+          ],
+          "think_budget_observed": [
+            12288
+          ],
+          "mean_decode_tok_s": 110.22,
+          "protocol": "single-run pass@1 (official sampling: temp=1.0, top_p=1.0, min_p=0.005)",
+          "grading_scope": "full 198 questions, A/B/C/D match"
+        },
+        "humanevalplus": {
+          "file": "raw/humanevalplus_student.jsonl",
+          "passed": 151,
+          "total": 164,
+          "skipped_too_long": 0,
+          "rate": 0.9207,
+          "pct": 92.07,
+          "bootstrap_95_ci": [
+            0.878,
+            0.9573
+          ],
+          "wilson_95_ci": [
+            0.8691,
+            0.9531
+          ],
+          "forced_think_close_count": 9,
+          "forced_think_close_rate": 0.0549,
+          "max_new_tokens_observed": null,
+          "think_budget_observed": null,
+          "mean_decode_tok_s": 115.66,
+          "protocol": "single-run pass@1 (official sampling, effort=low)",
+          "grading_scope": "full 164 EvalPlus unit tests"
+        },
+        "math500_strat200": {
+          "file": "raw/math500_strat200_student.jsonl",
+          "passed": 199,
+          "total": 200,
+          "skipped_too_long": 0,
+          "rate": 0.995,
+          "pct": 99.5,
+          "bootstrap_95_ci": [
+            0.985,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.9722,
+            0.9991
+          ],
+          "forced_think_close_count": 3,
+          "forced_think_close_rate": 0.015,
+          "max_new_tokens_observed": [
+            16384
+          ],
+          "think_budget_observed": [
+            12288
+          ],
+          "mean_decode_tok_s": 110.53,
+          "protocol": "single-run pass@1 (official sampling: temp=1.0, top_p=1.0, min_p=0.005)",
+          "grading_scope": "stratified 200 items, Hendrycks/SymPy equivalence (raw naive regex also archived)",
+          "raw_naive_parser_passed": 152,
+          "raw_naive_parser_pct": 76.0,
+          "rescore_file": "raw/math500_strat200_rescored.json"
+        },
+        "lcb_v6": {
+          "file": "raw/lcb_v6_student.jsonl",
+          "passed": 163,
+          "total": 175,
+          "skipped_too_long": 0,
+          "rate": 0.9314,
+          "pct": 93.14,
+          "bootstrap_95_ci": [
+            0.8914,
+            0.9657
+          ],
+          "wilson_95_ci": [
+            0.884,
+            0.9603
+          ],
+          "forced_think_close_count": 51,
+          "forced_think_close_rate": 0.2914,
+          "max_new_tokens_observed": [
+            20480
+          ],
+          "think_budget_observed": [
+            16384
+          ],
+          "mean_decode_tok_s": 109.64,
+          "protocol": "single-run pass@1 (official sampling: temp=1.0, top_p=1.0, min_p=0.005)",
+          "grading_scope": "public_test_cases (test6.jsonl, 2025-01-04..2025-04-06, 175 problems)"
+        },
+        "bfcl_v3": {
+          "file": "raw/bfcl_v3_student.jsonl",
+          "passed": 282,
+          "total": 300,
+          "skipped_too_long": 0,
+          "rate": 0.94,
+          "pct": 94.0,
+          "bootstrap_95_ci": [
+            0.9133,
+            0.9633
+          ],
+          "wilson_95_ci": [
+            0.9072,
+            0.9617
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": null,
+          "think_budget_observed": null,
+          "mean_decode_tok_s": 118.21,
+          "json_parse_fail_count": 1,
+          "json_parse_fail_rate": 0.0033,
+          "by_split": {
+            "multiple": "83/90",
+            "parallel": "84/90",
+            "simple": "115/120"
+          },
+          "protocol": "single-run pass@1 (greedy, effort=low)",
+          "grading_scope": "300 deterministic calls (120 simple, 90 multiple, 90 parallel)"
+        },
+        "mrcr": {
+          "file": "raw/mrcr_student.jsonl",
+          "passed": 19,
+          "total": 20,
+          "skipped_too_long": 0,
+          "rate": 0.95,
+          "pct": 95.0,
+          "bootstrap_95_ci": [
+            0.85,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.7639,
+            0.9911
+          ],
+          "forced_think_close_count": 15,
+          "forced_think_close_rate": 0.75,
+          "max_new_tokens_observed": null,
+          "think_budget_observed": null,
+          "mean_decode_tok_s": 111.15,
+          "by_tier": {
+            "32k_128k": {
+              "passed": 9,
+              "total": 10,
+              "rate": 0.9
+            },
+            "8k_32k": {
+              "passed": 10,
+              "total": 10,
+              "rate": 1.0
+            }
+          },
+          "protocol": "single-run pass@1 (greedy, effort=low)",
+          "grading_scope": "20 two-needle items (Tekken v15 seq_len up to 58,830t; 5/10 '32k_128k' items are 24.9k-30.9k tokens)"
+        },
+        "niah_fresh": {
+          "file": "raw/niah_fresh_student.jsonl",
+          "passed": 15,
+          "total": 15,
+          "skipped_too_long": 0,
+          "rate": 1.0,
+          "pct": 100.0,
+          "bootstrap_95_ci": [
+            1.0,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.7961,
+            1.0
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": null,
+          "think_budget_observed": null,
+          "mean_decode_tok_s": 109.6,
+          "by_ctx": {
+            "4k": "3/3",
+            "16k": "3/3",
+            "32k": "3/3",
+            "64k": "3/3",
+            "125k": "3/3"
+          },
+          "protocol": "single-run pass@1 (greedy, effort=low, empty-think prefill)",
+          "grading_scope": "15 seeded needles (4k-128k x 10/50/90%, max seq_len=127,977t)"
+        }
+      },
+      "local_external_paired_greedy": {
+        "bfcl_v3": {
+          "file": "raw/bfcl_v3_student_pair_greedy.jsonl",
+          "passed": 24,
+          "total": 25,
+          "skipped_too_long": 0,
+          "rate": 0.96,
+          "pct": 96.0,
+          "bootstrap_95_ci": [
+            0.88,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.8046,
+            0.9929
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": [
+            1024
+          ],
+          "think_budget_observed": [
+            512
+          ],
+          "mean_decode_tok_s": 118.47,
+          "json_parse_fail_count": 0,
+          "json_parse_fail_rate": 0.0,
+          "by_split": {
+            "simple": "24/25"
+          }
+        },
+        "humanevalplus": {
+          "file": "raw/humanevalplus_student_pair_greedy.jsonl",
+          "passed": 24,
+          "total": 25,
+          "skipped_too_long": 0,
+          "rate": 0.96,
+          "pct": 96.0,
+          "bootstrap_95_ci": [
+            0.88,
+            1.0
+          ],
+          "wilson_95_ci": [
+            0.8046,
+            0.9929
+          ],
+          "forced_think_close_count": 0,
+          "forced_think_close_rate": 0.0,
+          "max_new_tokens_observed": [
+            1536
+          ],
+          "think_budget_observed": [
+            1024
+          ],
+          "mean_decode_tok_s": 118.99
+        }
+      },
+      "hardware_tiers": {
+        "short_128t": {
+          "seq_len": 135,
+          "repeats": 3,
+          "new_tokens_per_rep": 256,
+          "ttft_ms_mean": 202.0,
+          "prefill_tok_s_mean": 668.4,
+          "prefill_tok_s_std": 24.5,
+          "prefill_var_pct": 3.66,
+          "decode_tok_s_mean": 119.84,
+          "decode_tok_s_std": 0.07,
+          "decode_var_pct": 0.05,
+          "tpot_median_ms": 8.33,
+          "tpot_p95_ms": 8.44,
+          "active_bytes_per_tok": 3945766928,
+          "effective_gbs": 472.9,
+          "pct_gddr7_roofline_1564_9": 30.2,
+          "power_mean_w": 271.7,
+          "power_delta_above_idle_w": 244.0,
+          "joules_per_tok": 2.27,
+          "tok_s_per_watt": 0.441,
+          "temp_peak_c": 54.0,
+          "clock_sm_mean_mhz": 2741.0,
+          "clock_mem_mean_mhz": 13801.0,
+          "nvsmi_peak_mib": 29757.0,
+          "nvsmi_samples": 12
+        },
+        "ctx_8k": {
+          "seq_len": 8181,
+          "repeats": 3,
+          "new_tokens_per_rep": 256,
+          "ttft_ms_mean": 3975.5,
+          "prefill_tok_s_mean": 2057.9,
+          "prefill_tok_s_std": 2.5,
+          "prefill_var_pct": 0.12,
+          "decode_tok_s_mean": 113.16,
+          "decode_tok_s_std": 0.07,
+          "decode_var_pct": 0.06,
+          "tpot_median_ms": 8.81,
+          "tpot_p95_ms": 8.95,
+          "active_bytes_per_tok": 3962344016,
+          "effective_gbs": 448.4,
+          "pct_gddr7_roofline_1564_9": 28.7,
+          "power_mean_w": 270.3,
+          "power_delta_above_idle_w": 242.6,
+          "joules_per_tok": 2.39,
+          "tok_s_per_watt": 0.419,
+          "temp_peak_c": 56.0,
+          "clock_sm_mean_mhz": 2747.0,
+          "clock_mem_mean_mhz": 13801.0,
+          "nvsmi_peak_mib": 29591.0,
+          "nvsmi_samples": 12
+        },
+        "ctx_32k": {
+          "seq_len": 32778,
+          "repeats": 2,
+          "new_tokens_per_rep": 256,
+          "ttft_ms_mean": 18044.5,
+          "prefill_tok_s_mean": 1816.5,
+          "prefill_tok_s_std": 2.1,
+          "prefill_var_pct": 0.12,
+          "decode_tok_s_mean": 112.8,
+          "decode_tok_s_std": 0.02,
+          "decode_var_pct": 0.02,
+          "tpot_median_ms": 8.85,
+          "tpot_p95_ms": 8.98,
+          "active_bytes_per_tok": 3988318448,
+          "effective_gbs": 449.9,
+          "pct_gddr7_roofline_1564_9": 28.7,
+          "power_mean_w": 266.3,
+          "power_delta_above_idle_w": 238.7,
+          "joules_per_tok": 2.36,
+          "tok_s_per_watt": 0.424,
+          "temp_peak_c": 60.0,
+          "clock_sm_mean_mhz": 2746.0,
+          "clock_mem_mean_mhz": 13801.0,
+          "nvsmi_peak_mib": 29593.0,
+          "nvsmi_samples": 8
+        },
+        "ctx_64k": {
+          "seq_len": 65529,
+          "repeats": 2,
+          "new_tokens_per_rep": 256,
+          "ttft_ms_mean": 36203.6,
+          "prefill_tok_s_mean": 1810.0,
+          "prefill_tok_s_std": 1.6,
+          "prefill_var_pct": 0.09,
+          "decode_tok_s_mean": 110.62,
+          "decode_tok_s_std": 0.04,
+          "decode_var_pct": 0.03,
+          "tpot_median_ms": 9.01,
+          "tpot_p95_ms": 9.16,
+          "active_bytes_per_tok": 4022903504,
+          "effective_gbs": 445.0,
+          "pct_gddr7_roofline_1564_9": 28.4,
+          "power_mean_w": 282.7,
+          "power_delta_above_idle_w": 255.0,
+          "joules_per_tok": 2.56,
+          "tok_s_per_watt": 0.391,
+          "temp_peak_c": 62.0,
+          "clock_sm_mean_mhz": 2750.0,
+          "clock_mem_mean_mhz": 13801.0,
+          "nvsmi_peak_mib": 29599.0,
+          "nvsmi_samples": 9
+        },
+        "ctx_128k": {
+          "seq_len": 129006,
+          "repeats": 2,
+          "new_tokens_per_rep": 256,
+          "ttft_ms_mean": 71502.4,
+          "prefill_tok_s_mean": 1804.2,
+          "prefill_tok_s_std": 1.2,
+          "prefill_var_pct": 0.06,
+          "decode_tok_s_mean": 110.08,
+          "decode_tok_s_std": 0.08,
+          "decode_var_pct": 0.07,
+          "tpot_median_ms": 9.06,
+          "tpot_p95_ms": 9.2,
+          "active_bytes_per_tok": 4089935216,
+          "effective_gbs": 450.2,
+          "pct_gddr7_roofline_1564_9": 28.8,
+          "power_mean_w": 299.4,
+          "power_delta_above_idle_w": 271.7,
+          "joules_per_tok": 2.72,
+          "tok_s_per_watt": 0.368,
+          "temp_peak_c": 64.0,
+          "clock_sm_mean_mhz": 2744.0,
+          "clock_mem_mean_mhz": 13801.0,
+          "nvsmi_peak_mib": 29599.0,
+          "nvsmi_samples": 9
+        }
+      },
+      "internal_dev_82": {
+        "passed": 76,
+        "total": 82,
+        "coding": "25/25",
+        "math": "25/25",
+        "logic": "15/20",
+        "needle": "11/12",
+        "long_ctx_proofs": {
+          "32k": {
+            "label": "32k",
+            "seq_len": 32791,
+            "passed": true,
+            "prefill_tok_s": 82.0,
+            "decode_tok_s": 111.3,
+            "gen_toks": 16,
+            "final_preview": "FINAL_ANSWER: KRYPT-32K-5182"
+          },
+          "64k": {
+            "label": "64k",
+            "seq_len": 65547,
+            "passed": true,
+            "prefill_tok_s": 76.3,
+            "decode_tok_s": 107.46,
+            "gen_toks": 16,
+            "final_preview": "FINAL_ANSWER: KRYPT-64K-7394"
+          },
+          "128k": {
+            "label": "128k",
+            "seq_len": 129007,
+            "passed": true,
+            "prefill_tok_s": 77.1,
+            "decode_tok_s": 109.21,
+            "gen_toks": 16,
+            "final_preview": "FINAL_ANSWER: KRYPT-128K-9261"
+          }
+        }
+      }
+    },
+    "ista_gsq_rco_iq2_xxs": {
+      "label": "ISTA-DASLab GSQ-RCO IQ2_XXS [Published]",
+      "source_type": "[Published] Hugging Face model card",
+      "source_url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "paper_urls": [
+        "https://arxiv.org/abs/2604.18556",
+        "https://arxiv.org/abs/2605.00649"
+      ],
+      "protocol": "reasoning_effort=high, temp=1.0, top_p=1.0, min_p=0.005; dequantized weights in Mistral vLLM fork; emb 1.61 GB BF16 kept in CPU RAM by llama.cpp",
+      "size_gb": 28.14,
+      "on_gpu_gb": 26.51,
+      "cpu_emb_gb": 1.61,
+      "avg_bpw_excl_emb": 2.25,
+      "offload_status": "llama.cpp keeps 1.61 GB BF16 token_embd on CPU RAM",
+      "quant_gpu_hours_published": "24+ GPU-hr est. on 8x H200 cluster (arXiv:2604.18556 reports ~10h 8B / ~68h 70B dense)",
+      "aime25_avg16_pct": 93.33,
+      "gpqa_d_avg3_pct": 88.89,
+      "lcb_v6_avg3_pct": 89.71,
+      "tb_2_1_pct": 82.02,
+      "deepswe_1_1_pct": 57.52,
+      "task_avg_pct": 82.29,
+      "recovery_pct": 95.8
+    },
+    "ista_gsq_rco_iq2_xs": {
+      "label": "ISTA-DASLab GSQ-RCO IQ2_XS [Published]",
+      "source_type": "[Published] Hugging Face model card",
+      "source_url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "size_gb": 31.09,
+      "on_gpu_gb": 29.46,
+      "cpu_emb_gb": 1.61,
+      "avg_bpw_excl_emb": 2.5,
+      "offload_status": "llama.cpp keeps 1.61 GB BF16 token_embd on CPU RAM",
+      "aime25_avg16_pct": 91.67,
+      "gpqa_d_avg3_pct": 90.74,
+      "lcb_v6_avg3_pct": 88.0,
+      "tb_2_1_pct": 77.53,
+      "deepswe_1_1_pct": 60.18,
+      "task_avg_pct": 81.62,
+      "recovery_pct": 95.0
+    },
+    "unsloth_ud_iq2_xxs": {
+      "label": "Unsloth UD-IQ2_XXS [Published + local VRAM spot]",
+      "source_type": "[Published] unsloth.ai docs + local llama.cpp VRAM spot-check",
+      "source_url": "https://unsloth.ai/docs/models/mistral-5-nemochonk",
+      "hf_url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "sha256": "72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839",
+      "size_gb": 26.76,
+      "kld_mean_published": 0.2286,
+      "top1_match_published": 0.8184,
+      "code_top1_published": 0.892,
+      "math_top1_published": 0.917,
+      "multilingual_top1_published": 0.776,
+      "long32k_top1_published": 0.823,
+      "long128k_top1_published": 0.915,
+      "kld_ref_note": "vs UD-Q8_K_XL lossless reference (Unsloth Dynamic v3.1)",
+      "decode_tok_s_short_published": 172.0,
+      "context_note_published": "Unsloth recommends 'with a shorter context' on 32 GB setups",
+      "local_vram_spotcheck": {
+        "model_repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "model_file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+        "size_bytes": 26760020512,
+        "size_gb": 26.76,
+        "llama_version": "version: 1.2.0-dev (build 13689, commit 3eb48dc7e)\nbuilt with Clang 22.1.8 for Windows x86_64",
+        "llama_bench_short": "| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |\n| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |\n| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | CUDA       | 999 |   1 |           pp512 |     5134.24 \u00b1 173.99 |\n| nemochonk ?B IQ2_XXS - 2.0625 bpw |  24.90 GiB |    95.19 B | CUDA       | 999 |   1 |           tg128 |        193.06 \u00b1 2.75 |\n\nbuild: 3eb48dc7e (13689)\n\nggml_cuda_init: found 1 CUDA devices (Total VRAM: 32606 MiB):\nggml_cuda_init: driver 13.3, runtime 12.4\n  Device 0: NVIDIA GeForce RTX 5090, compute capability 12.0, VMM: yes, VRAM: 32606 MiB\nload_backend: loaded CUDA backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-cuda.dll\nload_backend: loaded RPC backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-rpc.dll\nload_backend: loaded CPU backend from <WORKSTATION>\\encodex-llm-lab\\tools\\llama.cpp\\ggml-cpu-haswell.dll\n",
+        "ctx_sweep": [
+          {
+            "ctx": 8192,
+            "returncode": -9,
+            "oom_or_alloc_fail": false,
+            "peak_nvsmi_mib": 26637,
+            "offloaded_layers": null,
+            "cpu_model_buf": null,
+            "cuda_model_buf": null,
+            "kv_bufs": [],
+            "elapsed_s": 182.8,
+            "log_tail": "TIMEOUT"
+          },
+          {
+            "ctx": 32768,
+            "returncode": -9,
+            "oom_or_alloc_fail": false,
+            "peak_nvsmi_mib": 26877,
+            "offloaded_layers": null,
+            "cpu_model_buf": null,
+            "cuda_model_buf": null,
+            "kv_bufs": [],
+            "elapsed_s": 182.8,
+            "log_tail": "TIMEOUT"
+          },
+          {
+            "ctx": 65536,
+            "returncode": -9,
+            "oom_or_alloc_fail": false,
+            "peak_nvsmi_mib": 27191,
+            "offloaded_layers": null,
+            "cpu_model_buf": null,
+            "cuda_model_buf": null,
+            "kv_bufs": [],
+            "elapsed_s": 182.8,
+            "log_tail": "TIMEOUT"
+          },
+          {
+            "ctx": 131072,
+            "returncode": -9,
+            "oom_or_alloc_fail": false,
+            "peak_nvsmi_mib": 27837,
+            "offloaded_layers": null,
+            "cpu_model_buf": null,
+            "cuda_model_buf": null,
+            "kv_bufs": [],
+            "elapsed_s": 182.9,
+            "log_tail": "TIMEOUT"
+          }
+        ],
+        "verbose_128k_single_turn": {
+          "cmd_flags": "-ngl 999 -c 131072 -n 4 -fa on -st --verbose",
+          "exit_code": 0,
+          "offloaded_layers": "41/41",
+          "cuda0_model_buf_mib": 25070.0,
+          "cpu_mapped_model_buf_mib": 432.0,
+          "cuda0_dsa_kv_buf_mib": 1024.0,
+          "cuda0_indexer_kv_buf_mib": 256.0,
+          "cuda0_rs_buf_mib": 54.19,
+          "cuda0_compute_buf_mib": 524.0,
+          "cuda_host_compute_buf_mib": 158.02,
+          "cuda0_total_alloc_mib": 26928.0,
+          "cuda0_free_mib": 3842.0,
+          "note": "Initial ctx_sweep timed out waiting for interactive stdin (-st missing), but verbose -st re-check exited 0: UD-IQ2_XXS fits 128k on RTX 5090 at 26,928 MiB allocated (27,837 MiB NVSMI) with 432 MiB CPU_Mapped model buffer + 158.02 MiB CUDA_Host compute buffer."
+        }
+      }
+    },
+    "strata_compact": {
+      "label": "Strata 0.2.35 Compact [Published, RAM-offloaded]",
+      "source_type": "[Published] HF model card (hybrid VRAM+RAM offloaded \u2014 NOT pure VRAM)",
+      "source_url": "https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata",
+      "sha256": "27d479070590101277acbeed0efdc0c525b0ee06bbc5b14d464e208560a60812",
+      "size_gb": 38.15,
+      "size_gib": 35.53,
+      "moe_bpw": 2.92,
+      "offload_status": "Hybrid VRAM (10-12+ GB) + DDR5 RAM (32 GB rec.)",
+      "kld_mean_golden36": 0.0418,
+      "top1_golden36": 0.9458,
+      "top5_golden36": 0.9974,
+      "decode_tok_s_5090": 242.0,
+      "decode_tok_s_5090_dmtp5": 285.0,
+      "prefill_tok_s_4k_5090": 3840.0
+    },
+    "strata_ultra": {
+      "label": "Strata 0.2.35 Ultra [Published, RAM-offloaded]",
+      "source_type": "[Published] HF model card (hybrid VRAM+RAM offloaded \u2014 NOT pure VRAM)",
+      "source_url": "https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata",
+      "sha256": "ee07f145f15acf958082bae3028c328d13b88d1acc2140597dc1cffc2c84eb1c",
+      "size_gb": 50.7,
+      "size_gib": 47.22,
+      "moe_bpw": 4.02,
+      "offload_status": "Hybrid VRAM (10-16+ GB) + DDR5 RAM (48 GB rec.)",
+      "kld_mean_golden36": 0.0097,
+      "top1_golden36": 0.9825,
+      "top5_golden36": 0.999,
+      "decode_tok_s_5090": 214.0,
+      "decode_tok_s_5090_dmtp5": 238.0,
+      "prefill_tok_s_4k_5090": 2935.0
+    }
+  },
+  "disclosures": {
+    "internal_82_dev_overlap": "16 of 82 internal tasks overlapped prior dev screens; Coding & Math hit a 25/25 ceiling on both native MXFP4 and ZeroLattice. Anchored strictly as an internal regression suite, NEVER a blind headline benchmark.",
+    "internal_32p_selection_role": "The 32-prompt fidelity suite influenced checkpoint/recipe acceptance and is reported separately from untouched WikiText-2 KLD and external 2026 benchmarks.",
+    "published_protocol_note": "Rival cells marked [Published] come verbatim from each author's public card/docs with protocol footnotes; direct KLD comparisons note reference/corpus differences honestly.",
+    "official_reasoning_budgets": {
+      "sampling": "temperature=1.0, top_p=1.0, min_p=0.005, reasoning_effort=high",
+      "aime25": {
+        "max_new_tokens": 24576,
+        "think_budget": 20480
+      },
+      "gpqa": {
+        "max_new_tokens": 16384,
+        "think_budget": 12288
+      },
+      "math500_strat200": {
+        "max_new_tokens": 16384,
+        "think_budget": 12288
+      },
+      "lcb_v6": {
+        "max_new_tokens": 20480,
+        "think_budget": 16384
+      }
+    }
+  },
+  "thinking_budget_ablation_note": {
+    "summary": "Earlier capped runs caused severe forced </THINK> truncations (fc=1) that artificially depressed accuracy; they are archived strictly for transparency and NEVER mixed into headline tables. All headline reasoning suites were re-run cleanly from scratch (--reset) at official Mistral 5 Nano budgets.",
+    "archived_capped_runs": {
+      "aime25_student_capped6912": {
+        "file": "raw/archived_capped_runs/aime25_student_capped6912.jsonl",
+        "passed": 24,
+        "total": 30,
+        "pct": 80.0,
+        "forced_think_close_count": 9,
+        "forced_think_close_rate": 0.3,
+        "nofc_passed": 21,
+        "nofc_total": 21,
+        "nofc_pct": 100.0,
+        "excluded_from_main_tables": true
+      },
+      "gpqa_student_capped3328": {
+        "file": "raw/archived_capped_runs/gpqa_student_capped3328.jsonl",
+        "passed": 98,
+        "total": 126,
+        "pct": 77.78,
+        "forced_think_close_count": 71,
+        "forced_think_close_rate": 0.5635,
+        "nofc_passed": 52,
+        "nofc_total": 55,
+        "nofc_pct": 94.55,
+        "excluded_from_main_tables": true
+      }
+    }
+  }
+}

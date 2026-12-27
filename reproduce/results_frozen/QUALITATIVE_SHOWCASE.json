@@ -1,0 +1,50 @@
+[
+  {
+    "axis": "Hard Coding",
+    "suite": "lcb_v6",
+    "task_id": "abc387_f",
+    "selection_policy": "First item matching hard_any in raw JSONL (zero cherry-picking).",
+    "zerolattice": {
+      "passed": true,
+      "gen_toks": 15827,
+      "decode_tok_s": 109.35,
+      "error": "",
+      "output_raw": "```python\nimport sys\nfrom collections import deque\nfrom array import array\n\nMOD = 998244353\n\n\ndef main():\n    data = list(map(int, sys.stdin.buffer.read().split()))\n    n, m = data[0], data[1]\n    a = [x - 1 for x in data[2:]]\n\n    children = [[] for _ in range(n)]\n    indeg = [0] * n\n    for v, p in enumerate(a):\n        children[p].append(v)\n        indeg[p] += 1\n\n    # Repeatedly remove nodes with indegree 0. The remaining nodes are exactly\n    # the directed cycles.\n    q = deque(v for v in range(n) if indeg[v] == 0)\n    removed = [False] * n\n    order = []\n\n    while q:\n        v = q.popleft()\n        removed[v] = True\n        order.append(v)\n\n        p = a[v]\n        indeg[p] -= 1\n        if indeg[p] == 0:\n            q.append(p)\n\n    # For a non-cycle node v, dp[v][k] is the number of assignments in its\n    # subtree when its parent has value k. Children precede parents in order.\n    dp = [None] * n\n    js = range(1, m + 1)\n\n    for v in order:\n        if not children[v]:\n            # A leaf can take any value from 1 through k.\n            dp[v] = array('I', range(m + 1))\n            continue\n\n        g = [1] * (m + 1)\n        for c in children[v]:\n            fc = dp[c]\n  "
+    },
+    "native_mxfp4_teacher": "N/T (published rival scores cited; not run locally)",
+    "ista_gsq_rco_iq2_xxs": "N/T (published aggregate scores only; raw generations not released on HF)",
+    "unsloth_ud_iq2_xxs": "N/T (published KLD/Top-1 aggregates only; raw generations not released on HF)"
+  },
+  {
+    "axis": "Hard Math",
+    "suite": "math500_strat200",
+    "task_id": "test/intermediate_algebra/232.json",
+    "selection_policy": "First item matching level5_any in raw JSONL (zero cherry-picking).",
+    "zerolattice": {
+      "passed": true,
+      "gen_toks": 1699,
+      "decode_tok_s": 110.58,
+      "error": "",
+      "output_raw": "We have\n\\[\n|a+bi|=\\sqrt{a^2+b^2},\n\\]\nso the condition is equivalent to\n\\[\na^2+b^2\\le 25.\n\\]\nThus \\(a,b\\in\\{-5,\\dots,5\\}\\). For each value of \\(|a|\\), we count the possible integers \\(b\\):\n\n\\[\n\\begin{array}{c|c|c|c}\na & \\text{Condition on }b & \\text{Choices for }b & \\text{Total}\\\\ \\hline\n0 & b^2\\le25 & -5,\\dots,5 & 11\\\\\n\\pm1 & b^2\\le24 & -4,\\dots,4 & 2\\cdot9=18\\\\\n\\pm2 & b^2\\le21 & -4,\\dots,4 & 2\\cdot9=18\\\\\n\\pm3 & b^2\\le16 & -4,\\dots,4 & 2\\cdot9=18\\\\\n\\pm4 & b^2\\le9 & -3,\\dots,3 & 2\\cdot7=14\\\\\n\\pm5 & b^2\\le0 & b=0 & 2\\cdot1=2\n\\end{array}\n\\]\n\nTherefore, the total number of ordered pairs is\n\\[\n11+18+18+18+14+2=\\boxed{81}.\n\\]"
+    },
+    "native_mxfp4_teacher": "N/T (published rival scores cited; not run locally)",
+    "ista_gsq_rco_iq2_xxs": "N/T (published aggregate scores only; raw generations not released on HF)",
+    "unsloth_ud_iq2_xxs": "N/T (published KLD/Top-1 aggregates only; raw generations not released on HF)"
+  },
+  {
+    "axis": "Tool-Call / JSON",
+    "suite": "bfcl_v3",
+    "task_id": "parallel_170",
+    "selection_policy": "First item matching parallel_any in raw JSONL (zero cherry-picking).",
+    "zerolattice": {
+      "passed": true,
+      "gen_toks": 474,
+      "decode_tok_s": 118.72,
+      "error": "",
+      "output_raw": "[{\"name\": \"calculate_compound_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.025, \"time\": 2, \"n\": 4}}, {\"name\": \"calculate_compound_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.025, \"time\": 3, \"n\": 4}}, {\"name\": \"calculate_compound_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.025, \"time\": 5, \"n\": 4}}]"
+    },
+    "native_mxfp4_teacher": "N/T (published rival scores cited; not run locally)",
+    "ista_gsq_rco_iq2_xxs": "N/T (published aggregate scores only; raw generations not released on HF)",
+    "unsloth_ud_iq2_xxs": "N/T (published KLD/Top-1 aggregates only; raw generations not released on HF)"
+  }
+]

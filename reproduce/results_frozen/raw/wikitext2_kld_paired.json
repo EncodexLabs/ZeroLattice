@@ -1,0 +1,28 @@
+{
+  "dataset": "Salesforce/wikitext (wikitext-2-raw-v1 test)",
+  "windows": 8,
+  "window_len": 2048,
+  "total_tokens_scored": 16384,
+  "vocab_size": 262144,
+  "teacher_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview (native MXFP4)",
+  "student_ckpt": "results/v2_m5_ckpt_shards",
+  "wikitext2": {
+    "teacher_ppl": 5.5228,
+    "student_ppl": 6.4512,
+    "ppl_delta": 0.9284,
+    "kld_mean": 0.18087,
+    "kld_median": 0.07337,
+    "kld_p95": 0.67587,
+    "kld_max_spike": 7.2776,
+    "top1_match": 0.83813,
+    "top5_match": 0.97809
+  },
+  "internal_32p_fidelity_selection_suite": {
+    "last_tok_kl_topk64": 0.25889,
+    "top1_agree": 0.75,
+    "all_tok_kl_fullvocab": 0.19098,
+    "all_top1_agree": 0.8363,
+    "router_top10_overlap": 0.89875
+  },
+  "elapsed_s": 53.3
+}

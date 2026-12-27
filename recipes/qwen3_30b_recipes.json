@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "sub9": {
+    "size_gb": 8.6332,
+    "moe_bpw": 2.0625,
+    "moe_fmt": "e8_2b",
+    "healing": "LDLQ+H4",
+    "adaptive_top_p": 0.9,
+    "kv_cache": "S5b_CausalSnap_50_20_K8V4"
+  },
+  "flagship": {
+    "size_gb": 10.7035,
+    "moe_bpw": 2.6338,
+    "moe_fmt": "TriaPrima (e8_2b+nvfp4)",
+    "healing": "LDLQ+H4",
+    "adaptive_top_p": 0.9,
+    "kv_cache": "S5b_CausalSnap_50_20_K8V4"
+  }
+}

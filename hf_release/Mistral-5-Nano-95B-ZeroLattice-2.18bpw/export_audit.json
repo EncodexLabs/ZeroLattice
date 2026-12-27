@@ -1,0 +1,40 @@
+{
+  "export_dir": "results/hf_safetensors_export",
+  "num_shards": 7,
+  "shards": [
+    "model-00001-of-00007.safetensors",
+    "model-00002-of-00007.safetensors",
+    "model-00003-of-00007.safetensors",
+    "model-00004-of-00007.safetensors",
+    "model-00005-of-00007.safetensors",
+    "model-00006-of-00007.safetensors",
+    "model-00007-of-00007.safetensors"
+  ],
+  "total_bytes": 28761820696,
+  "total_gib": 26.7865,
+  "total_gb": 28.7618,
+  "pickle_files": [],
+  "load_seconds": 12.7,
+  "zero_offload_ok": true,
+  "cpu_tensors": 0,
+  "vram_allocated_mib": 27429.5,
+  "nvsmi_post_reload": "28741, 32607, NVIDIA GeForce RTX 5090",
+  "reload_prefill_ms_8t": 187.47,
+  "reload_decode_tok_s_128t": 120.51,
+  "sample_tokens": [
+    1234,
+    1166,
+    1165,
+    1234,
+    1166,
+    1182,
+    1234,
+    1166,
+    1171,
+    1234,
+    1166,
+    1184
+  ],
+  "parity_verified": "EXACT (0 diffs)",
+  "status": "PASS"
+}

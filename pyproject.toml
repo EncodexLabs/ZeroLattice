@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zerolattice"
+version = "0.1.0"
+description = "Sub-2.2-bit pure-VRAM single-GPU inference & SafeTensors quantization for 95B hybrid MoE models (Blackwell sm_120+)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MITNC-1.0" }
+authors = [
+  { name = "Chafik Moucharaf", email = "chafik.moucharaf@encodex.ai" },
+  { name = "Ashish Gupta" },
+  { name = "Prayush Adhikari" },
+]
+dependencies = [
+  "numpy>=1.26",
+  "safetensors>=0.4.5",
+  "huggingface_hub>=0.25",
+  "transformers>=4.48",
+  "torch>=2.5",
+  "triton>=3.2; sys_platform == 'linux'",
+  "triton-windows>=3.2; sys_platform == 'win32'",
+  "scipy>=1.11",
+  "sympy>=1.12",
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+mistral = ["mistral-common>=1.5"]
+dev = ["pytest>=8.0", "matplotlib>=3.8"]
+
+[project.scripts]
+zerolattice = "zerolattice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["zerolattice*"]

@@ -1,0 +1,178 @@
+{
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261226,
+  "confidence_level": 0.95,
+  "zerolattice_external_cis": {
+    "aime25": {
+      "bootstrap_95_ci": [
+        0.9,
+        1.0
+      ],
+      "wilson_95_ci": [
+        0.8333,
+        0.9941
+      ],
+      "rate": 0.9667,
+      "k_n": "29/30"
+    },
+    "gpqa": {
+      "bootstrap_95_ci": [
+        0.8384,
+        0.9242
+      ],
+      "wilson_95_ci": [
+        0.8317,
+        0.9213
+      ],
+      "rate": 0.8838,
+      "k_n": "175/198"
+    },
+    "humanevalplus": {
+      "bootstrap_95_ci": [
+        0.878,
+        0.9573
+      ],
+      "wilson_95_ci": [
+        0.8691,
+        0.9531
+      ],
+      "rate": 0.9207,
+      "k_n": "151/164"
+    },
+    "math500_strat200": {
+      "bootstrap_95_ci": [
+        0.985,
+        1.0
+      ],
+      "wilson_95_ci": [
+        0.9722,
+        0.9991
+      ],
+      "rate": 0.995,
+      "k_n": "199/200"
+    },
+    "lcb_v6": {
+      "bootstrap_95_ci": [
+        0.8914,
+        0.9657
+      ],
+      "wilson_95_ci": [
+        0.884,
+        0.9603
+      ],
+      "rate": 0.9314,
+      "k_n": "163/175"
+    },
+    "bfcl_v3": {
+      "bootstrap_95_ci": [
+        0.9133,
+        0.9633
+      ],
+      "wilson_95_ci": [
+        0.9072,
+        0.9617
+      ],
+      "rate": 0.94,
+      "k_n": "282/300"
+    },
+    "mrcr": {
+      "bootstrap_95_ci": [
+        0.85,
+        1.0
+      ],
+      "wilson_95_ci": [
+        0.7639,
+        0.9911
+      ],
+      "rate": 0.95,
+      "k_n": "19/20"
+    },
+    "niah_fresh": {
+      "bootstrap_95_ci": [
+        1.0,
+        1.0
+      ],
+      "wilson_95_ci": [
+        0.7961,
+        1.0
+      ],
+      "rate": 1.0,
+      "k_n": "15/15"
+    }
+  },
+  "teacher_external_cis": {},
+  "paired_greedy_25_cis": {
+    "zerolattice": {
+      "bfcl_v3": {
+        "bootstrap_95_ci": [
+          0.88,
+          1.0
+        ],
+        "wilson_95_ci": [
+          0.8046,
+          0.9929
+        ],
+        "rate": 0.96,
+        "k_n": "24/25"
+      },
+      "humanevalplus": {
+        "bootstrap_95_ci": [
+          0.88,
+          1.0
+        ],
+        "wilson_95_ci": [
+          0.8046,
+          0.9929
+        ],
+        "rate": 0.96,
+        "k_n": "24/25"
+      }
+    },
+    "teacher": {
+      "bfcl_v3": {
+        "bootstrap_95_ci": [
+          1.0,
+          1.0
+        ],
+        "wilson_95_ci": [
+          0.8668,
+          1.0
+        ],
+        "rate": 1.0,
+        "k_n": "25/25"
+      },
+      "humanevalplus": {
+        "bootstrap_95_ci": [
+          1.0,
+          1.0
+        ],
+        "wilson_95_ci": [
+          0.8668,
+          1.0
+        ],
+        "rate": 1.0,
+        "k_n": "25/25"
+      }
+    }
+  },
+  "mcnemar_exact": {
+    "zerolattice_vs_native_bfcl_v3_pair25": {
+      "n_paired": 25,
+      "a_only": 0,
+      "b_only": 1,
+      "p_exact": 1.0
+    },
+    "zerolattice_vs_native_humanevalplus_pair25": {
+      "n_paired": 25,
+      "a_only": 0,
+      "b_only": 1,
+      "p_exact": 1.0
+    },
+    "zerolattice_vs_native_internal82": {
+      "n_paired": 82,
+      "a_only": 1,
+      "b_only": 4,
+      "p_exact": 0.375
+    }
+  }
+}
