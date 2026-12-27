@@ -18,6 +18,8 @@ pipeline_tag: text-generation
 
 **Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
 
+![Encodex ZeroLattice — Qwen3-30B-A3B (Half of Q4, 97% of BF16)](./cover.png)
+
 ## TL;DR
 
 - Demonstrates that **Encodex ZeroLattice** transfers cleanly beyond hybrid `GDP+DSA` models to standard **dense-attention MoE** (`Qwen3-30B-A3B-Instruct-2507`, 48 layers, 128 experts, top-8).

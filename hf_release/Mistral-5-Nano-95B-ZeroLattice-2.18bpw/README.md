@@ -21,6 +21,8 @@ pipeline_tag: text-generation
 
 **Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Project:** [encodex.ai/zerolattice](https://encodex.ai/zerolattice)
 
+![Encodex ZeroLattice — Mistral 5 Nano 95.2B (Half the Size, Zero Compromise)](./cover.png)
+
 ## TL;DR
 
 - **Fits `95.2B` total / `6.7B` active parameters + full 128k context purely inside `1× RTX 5090` (`26.79 GiB`, `29,599 MiB` steady 128k decode, `0%` host offload).**
