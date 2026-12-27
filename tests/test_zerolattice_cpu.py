@@ -268,3 +268,24 @@ def test_ldlq_and_heal_cpu_primitives() -> None:
     assert multiplicative_scale(0.01, 10.0, clamp_abs=0.5) == pytest.approx(0.01 * np.exp(0.5))
     vec = apply_log_scale_vector(np.array([0.01, 0.02]), np.array([-5.0, 5.0]), clamp_abs=0.5)
     assert np.allclose(vec, np.array([0.01 * np.exp(-0.5), 0.02 * np.exp(0.5)], dtype=np.float32))
+
+
+def test_doctor_clear_cache_outputs_valid_json_stdout(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from zerolattice.cli import main as cli_main
+
+    cache_dir = tmp_path / "triton_cache"
+    cache_dir.mkdir()
+    (cache_dir / "dummy.cubin").write_bytes(b"ok")
+    monkeypatch.setenv("TRITON_CACHE_DIR", str(cache_dir))
+
+    rc = cli_main(["doctor", "--clear-triton-cache"])
+    captured = capsys.readouterr()
+    assert rc == 0
+    payload = json.loads(captured.out)
+    assert payload["triton_cache_dir"] == str(cache_dir)
+    assert "Cleared Triton cache" in captured.err
+    assert not cache_dir.exists()

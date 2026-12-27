@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Sub-2.2-bit pure-VRAM single-GPU inference & SafeTensors quantization for 95B hybrid MoE models (Blackwell sm_120+)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MITNC-1.0" }
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE", "PAPER_LICENSE", "COMMERCIAL_LICENSE.md", "reproduce/LICENSE"]
 authors = [
   { name = "Chafik Moucharaf", email = "chafik.moucharaf@encodex.ai" },
   { name = "Ashish Gupta" },
@@ -28,6 +29,7 @@ dependencies = [
   "fastapi>=0.115",
   "uvicorn>=0.30",
   "pydantic>=2.7",
+  "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
