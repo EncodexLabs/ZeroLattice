@@ -12,7 +12,7 @@ tags:
 
 # Encodex ZeroLattice — Frozen Benchmark & Telemetry Dataset
 
-**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Models:** [EncodexLabs Collection](https://huggingface.co/EncodexLabs)
+**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Models:** [EncodexLabs Collection](https://huggingface.co/EncodexLabs)
 
 ## TL;DR
 
@@ -48,6 +48,7 @@ bash reproduce/reproduce_all.sh
   title   = {Encodex ZeroLattice: Sub-2.2-Bit Single-GPU Inference for 95B Hybrid Mixture-of-Experts Models via Double-Quantization Lattice Coding and Sparse Activation Preservation},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   journal = {arXiv preprint arXiv:26XX.XXXXX},
+  doi     = {10.5281/zenodo.25685996},
   year    = {2026},
   url     = {https://encodex.ai/zerolattice}
 }

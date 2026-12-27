@@ -29,5 +29,5 @@ keywords:
   - rtx-5090
   - safetensors
   - llm-inference
-# doi: "[TODO: Zenodo DOI]"
+doi: "10.5281/zenodo.25685996"
 # preferred-citation: arXiv:26XX.XXXXX

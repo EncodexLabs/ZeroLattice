@@ -5,11 +5,12 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/Engine%20%26%20Weights-MITNC--1.0-blue)](LICENSE)
 [![Eval Harness: Apache-2.0](https://img.shields.io/badge/reproduce%2F-Apache--2.0-green)](reproduce/LICENSE)
 [![Paper: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Figures-CC--BY--4.0-lightgrey)](PAPER_LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
 [![arXiv: Placeholder](https://img.shields.io/badge/arXiv-26XX.XXXXX-b31b1b)](#citation)
 
 ![Encodex ZeroLattice Pareto Frontier](paper/figures/fig1_pareto_frontier.png)
 
-**Paper:** [ZeroLattice_Paper.pdf](paper/ZeroLattice_Paper.pdf) · **arXiv:** `arxiv:26XX.XXXXX` *(placeholder until publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Weights & Dataset:** [huggingface.co/EncodexLabs](https://huggingface.co/EncodexLabs) · **Project Page:** [encodex.ai/zerolattice](https://encodex.ai/zerolattice)
+**Paper:** [ZeroLattice_Paper.pdf](paper/ZeroLattice_Paper.pdf) · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **arXiv:** `arxiv:26XX.XXXXX` *(placeholder until publication)* · **Weights & Dataset:** [huggingface.co/EncodexLabs](https://huggingface.co/EncodexLabs) · **Project Page:** [encodex.ai/zerolattice](https://encodex.ai/zerolattice)
 
 ---
 
@@ -114,6 +115,7 @@ Verifies all 26 `SHA256SUMS.txt` entries, regenerates all 6 LaTeX tables/macros 
   title   = {Encodex ZeroLattice: Sub-2.2-Bit Single-GPU Inference for 95B Hybrid Mixture-of-Experts Models via Double-Quantization Lattice Coding and Sparse Activation Preservation},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   journal = {arXiv preprint arXiv:26XX.XXXXX},
+  doi     = {10.5281/zenodo.25685996},
   year    = {2026},
   url     = {https://encodex.ai/zerolattice}
 }

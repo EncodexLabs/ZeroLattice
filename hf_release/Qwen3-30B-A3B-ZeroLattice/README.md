@@ -17,7 +17,7 @@ library_name: zerolattice
 
 > **Status — Recipes & Benchmark Proof Only (SafeTensors Weights Forthcoming):** This repository currently hosts the verified cross-architecture quantization recipes (`qwen3_30b_recipes.json`) and benchmark proof for `Qwen3-30B-A3B-Instruct-2507`. Exported pure `.safetensors` weight shards are **not yet uploaded** here; for ready-to-serve pure SafeTensors weights today, see [`EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw).
 
-**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** `[TODO: Zenodo DOI]` · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
+**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
 
 ![Encodex ZeroLattice — Qwen3-30B-A3B (Half of Q4, 97% of BF16)](./cover.png)
 
@@ -63,6 +63,7 @@ Recomputed strictly from per-task JSONs (see `EncodexLabs/ZeroLattice-Benchmarks
   title   = {Encodex ZeroLattice: Sub-2.2-Bit Single-GPU Inference for 95B Hybrid Mixture-of-Experts Models via Double-Quantization Lattice Coding and Sparse Activation Preservation},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   journal = {arXiv preprint arXiv:26XX.XXXXX},
+  doi     = {10.5281/zenodo.25685996},
   year    = {2026},
   url     = {https://encodex.ai/zerolattice}
 }
