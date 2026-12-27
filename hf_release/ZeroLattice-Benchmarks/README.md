@@ -5,6 +5,10 @@ tags:
   - quantization
   - evaluation
   - zerolattice
+  - nemochonk
+  - mistral
+  - mistral-5-nano
+  - qwen3
   - rtx-5090
   - energy
   - kld
@@ -12,7 +16,7 @@ tags:
 
 # Encodex ZeroLattice — Frozen Benchmark & Telemetry Dataset
 
-**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Models:** [EncodexLabs Collection](https://huggingface.co/EncodexLabs)
+**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Models:** [NemoChonk-Nano-95B (Mistral 5 Nano)](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) · [Qwen3-30B-A3B-Instruct-2507](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice)
 
 ## TL;DR
 

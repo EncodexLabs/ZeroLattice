@@ -133,8 +133,8 @@ def test_cli_accepts_positional_and_flag_model() -> None:
     parser = build_parser()
     for subcmd in ("serve", "run"):
         extra = ["--prompt", "hi"] if subcmd == "run" else []
-        a_pos = parser.parse_args([subcmd, "EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw", *extra])
-        assert _resolve_model_arg(parser, a_pos) == "EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw"
+        a_pos = parser.parse_args([subcmd, "EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw", *extra])
+        assert _resolve_model_arg(parser, a_pos) == "EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw"
         a_flag = parser.parse_args([subcmd, "--model", "./local-dir", *extra])
         assert _resolve_model_arg(parser, a_flag) == "./local-dir"
         # Negative controls: missing model or conflicting positional vs --model MUST fail.

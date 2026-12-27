@@ -1,6 +1,6 @@
 # Encodex ZeroLattice
 
-**Sub-2.2-bit single-GPU inference for 95.2B hybrid Mixture-of-Experts models — full 128k context, 0% host offload, `< 0.45` GPU-hour quantization on one RTX 5090.**
+**Sub-2.2-bit single-GPU inference for `NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano, 95.2B hybrid MoE) — full 128k context, 0% host offload, `< 0.45` GPU-hour quantization on one RTX 5090.**
 
 [![License: MITNC-1.0](https://img.shields.io/badge/Engine%20%26%20Weights-MITNC--1.0-blue)](LICENSE)
 [![Eval Harness: Apache-2.0](https://img.shields.io/badge/reproduce%2F-Apache--2.0-green)](reproduce/LICENSE)
@@ -19,7 +19,7 @@
 ```bash
 git clone https://github.com/EncodexLabs/ZeroLattice && cd ZeroLattice && pip install -e .
 zerolattice doctor --clear-triton-cache
-zerolattice serve --model EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
+zerolattice serve --model EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
 ```
 
 Plug `http://localhost:8000/v1` into **Open WebUI**, **Cline**, or **Roo Code** as any OpenAI-compatible endpoint. Both `--model <path-or-hf-id>` and positional `<path-or-hf-id>` are accepted; `zerolattice serve` auto-downloads pure `.safetensors` shards from Hugging Face when given a repo ID, runs sequential `warmup_kernels()` before binding the HTTP socket, supports **SSE streaming** (`"stream": true`), and encodes **multi-turn `messages`** preserving `system`, `user`, `assistant`, and `tool` roles (`preserve_thinking=True`).

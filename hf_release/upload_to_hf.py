@@ -12,8 +12,8 @@ from pathlib import Path
 
 ORG = "EncodexLabs"
 REPOS = [
-    ("model", f"{ORG}/Mistral-5-Nano-95B-ZeroLattice-2.18bpw", "Mistral-5-Nano-95B-ZeroLattice-2.18bpw"),
-    ("model", f"{ORG}/Qwen3-30B-A3B-ZeroLattice", "Qwen3-30B-A3B-ZeroLattice"),
+    ("model", f"{ORG}/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw", "NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw"),
+    ("model", f"{ORG}/Qwen3-30B-A3B-Instruct-2507-ZeroLattice", "Qwen3-30B-A3B-Instruct-2507-ZeroLattice"),
     ("dataset", f"{ORG}/ZeroLattice-Benchmarks", "ZeroLattice-Benchmarks"),
 ]
 
@@ -59,13 +59,13 @@ def main() -> int:
         api.create_repo(repo_id=repo_id, repo_type=rtype, exist_ok=True, private=False)
         api.upload_folder(folder_path=str(base / sub), repo_id=repo_id, repo_type=rtype)
     if args.weights_dir:
-        api.upload_folder(folder_path=str(args.weights_dir), repo_id=f"{ORG}/Mistral-5-Nano-95B-ZeroLattice-2.18bpw", repo_type="model")
+        api.upload_folder(folder_path=str(args.weights_dir), repo_id=f"{ORG}/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw", repo_type="model")
     if args.dataset_dir:
         api.upload_folder(folder_path=str(args.dataset_dir), repo_id=f"{ORG}/ZeroLattice-Benchmarks", repo_type="dataset")
     col = api.create_collection(
-        title="Encodex ZeroLattice — Sub-2.2-Bit Single-GPU Hybrid MoE",
+        title="ZeroLattice: NemoChonk-Nano-95B (Mistral 5) & Qwen3",
         namespace=ORG,
-        description="Pure-VRAM 95.2B Mistral 5 Nano (2.18 bpw SafeTensors), Qwen3-30B-A3B, and open raw benchmark JSONLs.",
+        description="2.18 bpw SafeTensors for NemoChonk-Nano-95B-A7B (Mistral 5 Nano, 128k on 1x RTX 5090), Qwen3-30B-A3B-2507 recipes & benchmarks.",
         exists_ok=True,
     )
     for rtype, repo_id, _ in REPOS:

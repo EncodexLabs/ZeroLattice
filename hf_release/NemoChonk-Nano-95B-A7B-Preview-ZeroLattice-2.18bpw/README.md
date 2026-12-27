@@ -3,8 +3,13 @@ license: other
 license_name: mitnc-1.0
 license_link: https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE
 base_model: mistralai/NemoChonk-Nano-95B-A7B-Preview
+base_model_relation: quantized
 tags:
+  - nemochonk
+  - mistral
+  - mistral-5-nano
   - quantization
+  - 2-bit
   - moe
   - rtx-5090
   - zerolattice
@@ -13,11 +18,13 @@ tags:
   - safetensors
   - blackwell
   - triton
+  - 128k-context
+  - single-gpu
 library_name: zerolattice
 pipeline_tag: text-generation
 ---
 
-# Mistral 5 Nano (95.2B) — Encodex ZeroLattice 2.18 bpw (Pure SafeTensors)
+# NemoChonk-Nano-95B-A7B-Preview (Mistral 5 Nano) — Encodex ZeroLattice 2.18 bpw (Pure SafeTensors)
 
 **Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Project:** [encodex.ai/zerolattice](https://encodex.ai/zerolattice)
 
@@ -34,7 +41,7 @@ pipeline_tag: text-generation
 ```bash
 git clone https://github.com/EncodexLabs/ZeroLattice && cd ZeroLattice && pip install -e .
 zerolattice doctor --clear-triton-cache
-zerolattice serve --model EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
+zerolattice serve --model EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw --host 0.0.0.0 --port 8000
 ```
 
 Supports both `--model <id-or-dir>` and positional `<id-or-dir>`, OpenAI **SSE streaming** (`"stream": true`), and **multi-turn `messages`** (Open WebUI, Cline, Roo Code).

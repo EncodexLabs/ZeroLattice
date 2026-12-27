@@ -18,7 +18,7 @@ def _add_model_args(parser: argparse.ArgumentParser) -> None:
         "model_dir",
         nargs="?",
         default=None,
-        help="Local SafeTensors directory or HF repo ID (e.g. EncodexLabs/Mistral-5-Nano-95B-ZeroLattice-2.18bpw).",
+        help="Local SafeTensors directory or HF repo ID (e.g. EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw).",
     )
     parser.add_argument(
         "--model",
