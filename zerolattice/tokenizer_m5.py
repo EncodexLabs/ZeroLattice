@@ -251,7 +251,8 @@ def format_mistral5_messages(
 
     parts = ["<s>"]
     if sys_parts:
-        parts.append(f"[SYSTEM_PROMPT]{'\n\n'.join(sys_parts)}[/SYSTEM_PROMPT]")
+        sys_text = "\n\n".join(sys_parts)
+        parts.append(f"[SYSTEM_PROMPT]{sys_text}[/SYSTEM_PROMPT]")
     if reasoning_effort:
         settings_json = json.dumps({"reasoning_effort": reasoning_effort})
         parts.append(f"[MODEL_SETTINGS]{settings_json}[/MODEL_SETTINGS]")
@@ -260,7 +261,8 @@ def format_mistral5_messages(
 
     def _flush_user() -> None:
         if pending_user:
-            parts.append(f"[INST]{'\n\n'.join(pending_user)}[/INST]")
+            user_text = "\n\n".join(pending_user)
+            parts.append(f"[INST]{user_text}[/INST]")
             pending_user.clear()
 
     last_role = ""
