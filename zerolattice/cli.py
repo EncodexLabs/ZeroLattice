@@ -206,10 +206,10 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 
 def _cmd_quantize(args: argparse.Namespace) -> int:
     print(
-        "[zerolattice quantize] Not yet bundled in v0.1.0 (roadmap: v0.2.0).\n"
-        "  v0.1.0 ships the complete inference engine (`serve`, `run`), pure SafeTensors export/audit\n"
-        "  (`export-safetensors`, `audit-zero-offload`), CPU-tested quantization primitives\n"
-        "  (`zerolattice.ldlq`, `zerolattice.heal`, `zerolattice.codebooks`), frozen recipes (`recipes/`),\n"
+        "[zerolattice quantize] Not yet bundled as a standalone CLI in v2.0.0 (roadmap: v2.1).\n"
+        "  v2.0.0 ships the complete C++20 sm_120a & Python inference runtime (`zerolattice_cpp/`, `serve`, `run`),\n"
+        "  pure SafeTensors export/audit (`export-safetensors`, `audit-zero-offload`), CPU-tested quantization\n"
+        "  primitives (`zerolattice.ldlq`, `zerolattice.heal`, `zerolattice.codebooks`), frozen recipes (`recipes/`),\n"
         "  and the SHA256-verified reproduction harness (`zerolattice eval`).\n"
         f"  Requested args were: base_model={args.base_model!r}, recipe={args.recipe!r}, out_dir={args.out_dir!r}.",
         file=sys.stderr,
@@ -264,7 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pq = sub.add_parser(
         "quantize",
-        help="End-to-end quantization CLI (roadmap v0.2.0; v0.1.0 ships inference, export, frozen recipes & ldlq/heal primitives).",
+        help="End-to-end quantization CLI (roadmap v2.1; v2.0.0 ships inference, export, frozen recipes & ldlq/heal primitives).",
     )
     pq.add_argument("--base-model", required=True)
     pq.add_argument("--recipe", required=True)

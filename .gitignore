@@ -10,5 +10,7 @@ venv/
 *.pth
 *.bin
 *.pkl
+*.zlbin
+zerolattice_cpp/build/
 reproduce/generated/
 .DS_Store

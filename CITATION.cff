@@ -1,33 +1,36 @@
 cff-version: 1.2.0
-title: "Encodex ZeroLattice: Sub-2.2-Bit Single-GPU Inference for 95B Hybrid Mixture-of-Experts Models"
-message: "If you use ZeroLattice, its benchmarks, or its SafeTensors checkpoints, please cite this work."
+title: "ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090"
+message: "If you use ZeroLattice v2, its C++20 sm_120a runtime, benchmarks, workstation optimization playbook, or SafeTensors checkpoints, please cite this work."
 type: software
+version: "2.0.0"
+date-released: "2026-12-29"
 authors:
   - family-names: Moucharaf
     given-names: Chafik
     email: chafik.moucharaf@encodex.ai
     affiliation: Encodex Research
-    # orcid: "[TODO: Chafik ORCID]"
   - family-names: Gupta
     given-names: Ashish
     affiliation: Encodex Research
-    # orcid: "[TODO: Ashish ORCID]"
   - family-names: Adhikari
     given-names: Prayush
     affiliation: Encodex Research
-    # orcid: "[TODO: Prayush ORCID]"
 repository-code: "https://github.com/EncodexLabs/ZeroLattice"
 url: "https://encodex.ai/zerolattice"
-license: "MITNC-1.0"
+license-url: "https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE"
 keywords:
-  - quantization
-  - mixture-of-experts
-  - mxfp4
-  - nvfp4
-  - triton
   - blackwell
   - rtx-5090
-  - safetensors
-  - llm-inference
+  - sm_120a
+  - 2-bit-kv
+  - mtp
+  - long-context
+  - cpp20
+  - openai-compatible
+  - mcp
+  - workstation-optimization
+  - mixture-of-experts
+  - quantization
+  - hugetlb
+  - io_uring
 doi: "10.5281/zenodo.25685996"
-# preferred-citation: arXiv:26XX.XXXXX

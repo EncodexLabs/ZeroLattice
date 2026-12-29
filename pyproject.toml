@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zerolattice"
-version = "0.1.0"
-description = "Sub-2.2-bit pure-VRAM single-GPU inference & SafeTensors quantization for 95B hybrid MoE models (Blackwell sm_120+)."
+version = "2.0.0"
+description = "ZeroLattice v2: Full-stack single-GPU inference systems for 95B hybrid MoE models at 2.0M context on one RTX 5090 (sm_120a C++20 runtime, 0.495 GiB MTP-3, HugeTLB/io_uring)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-MITNC-1.0"
@@ -29,11 +29,12 @@ dependencies = [
   "fastapi>=0.115",
   "uvicorn>=0.30",
   "pydantic>=2.7",
+  "httpx>=0.27",
   "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
-serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7", "httpx>=0.27"]
 mistral = ["mistral-common>=1.5"]
 dev = ["pytest>=8.0", "matplotlib>=3.8", "httpx>=0.27"]
 
@@ -42,4 +43,4 @@ zerolattice = "zerolattice.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["zerolattice*"]
+include = ["zerolattice*", "engine_v3*"]

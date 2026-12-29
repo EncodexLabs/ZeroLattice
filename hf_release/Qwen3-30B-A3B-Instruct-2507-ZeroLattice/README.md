@@ -6,69 +6,39 @@ base_model: Qwen/Qwen3-30B-A3B-Instruct-2507
 base_model_relation: quantized
 tags:
   - qwen3
-  - qwen
-  - quantization
-  - 2-bit
-  - moe
+  - blackwell
   - rtx-5090
-  - zerolattice
+  - sm_120a
+  - quantization
+  - 2-bit-kv
+  - mtp
+  - long-context
+  - cpp20
+  - workstation-optimization
+  - moe
   - recipes
-  - single-gpu
 library_name: zerolattice
 ---
 
-# Qwen3-30B-A3B-Instruct-2507 — Encodex ZeroLattice (Recipes & Cross-Architecture Proof)
+# Qwen3-30B-A3B-Instruct-2507 — ZeroLattice v2 Recipes & Cross-Architecture Proof
 
-> **Status — Recipes & Benchmark Proof Only (SafeTensors Weights Forthcoming):** This repository currently hosts the verified cross-architecture quantization recipes (`qwen3_30b_recipes.json`) and benchmark proof for `Qwen3-30B-A3B-Instruct-2507`. Exported pure `.safetensors` weight shards are **not yet uploaded** here; for ready-to-serve pure SafeTensors weights today, see [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw).
+| System (`Qwen3-30B-A3B`, Internal Dev/Regression Suite `/82`*) | GB | MoE bpw | lastKL | Top-1 | /82* | tok/s |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BF16 Teacher (2-tier offload) | `61.07` | `16.00` | `0.0000` | `100.0%` | `70/82` | `1.4` |
+| `llama.cpp Q4_K_M (-fa on)` | `18.56` | — | `0.0306` | `93.8%` | `69/82` | `348.8` |
+| `llama.cpp UD-IQ1_S (-fa on)` | `9.05` | — | `0.7055` | `62.5%` | `60/82` | `349.1` |
+| **ZeroLattice Sub9 (`e8_2b LDLQ+H4`)** | **`8.63`** | **`2.06`** | **`0.1751`** | **`90.6%`** | `65/82` | `98.8` (Py/Triton) |
+| **ZeroLattice Flagship (`TriaPrima LDLQ+H4`)** | **`10.70`** | **`2.63`** | **`0.1794`** | **`87.5%`** | `68/82` | `86.0` (Py/Triton) |
 
-**Paper:** `arxiv:26XX.XXXXX` *(placeholder until arXiv publication)* · **Zenodo DOI:** [10.5281/zenodo.25685996](https://doi.org/10.5281/zenodo.25685996) (concept: [10.5281/zenodo.25685994](https://doi.org/10.5281/zenodo.25685994)) · **Code:** [EncodexLabs/ZeroLattice](https://github.com/EncodexLabs/ZeroLattice) · **Dataset:** [EncodexLabs/ZeroLattice-Benchmarks](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
+*\*Internal development/regression suite (`16/82` dev-overlap disclosed; NOT an external blind leaderboard benchmark). Distribution-level `lastKL` and `Top-1` are untouched teacher-student fidelity measurements.*
 
-![Encodex ZeroLattice — Qwen3-30B-A3B (Half of Q4, 97% of BF16)](./cover.png)
+> **Status — Recipes & Proof Only:** Hosts verified quantization recipes (`qwen3_30b_recipes.json`) and cross-architecture proof showing ZeroLattice transfers cleanly to dense-attention MoE models (`docs/MODEL_ADAPTATION_GUIDE.md`). For ready-to-serve pure `.safetensors` weights + `0.495 GiB MTP-3`, see [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw).
 
-## TL;DR
+**ZeroLattice v2 Ecosystem:** [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) (`v2.0.0`) · [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · [`ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · [Paper PDF](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper_v2.pdf) · [`llms.txt`](llms.txt)
 
-- Demonstrates that **Encodex ZeroLattice** transfers cleanly beyond hybrid `GDP+DSA` models to standard **dense-attention MoE** (`Qwen3-30B-A3B-Instruct-2507`, 48 layers, 128 experts, top-8).
-- **Sub9 (`8.63 GB`, `2.06 bpw`)**: `65/82` (+5 tasks over `llama.cpp UD-IQ1_S` at `60/82` while saving `0.42 GB`).
-- **Flagship (`10.70 GB`, `2.63 bpw`)**: `68/82` (within 1 task of `18.56 GB Q4_K_M` at `69/82` and 2 tasks of `61.07 GB BF16` at `70/82`).
+![Encodex ZeroLattice — Qwen3-30B-A3B](./cover.png)
 
-## 3-Line Quickstart
-
-```bash
-git clone https://github.com/EncodexLabs/ZeroLattice && cd ZeroLattice && pip install -e .
-zerolattice doctor --clear-triton-cache
-# See recipes/qwen3_30b_recipes.json for exact per-layer precision recipe
-```
-
-## Cross-Architecture Results (Internal 82-Task Suite; `16/82` Dev-Overlap Disclosed)
-
-Recomputed strictly from per-task JSONs (see `EncodexLabs/ZeroLattice-Benchmarks`):
-
-| System | GB | MoE bpw | /82 | Code | Math | Logic | Needle | lastKL | tok/s | NVSMI MiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| BF16 Teacher (2-tier offload) | 61.07 | 16.00 | 70/82 | 22/25 | 24/25 | 13/20 | 11/12 | 0.0000 | 1.4 | 27,939 |
-| `llama.cpp Q4_K_M (-fa on)` | 18.56 | -- | 69/82 | 21/25 | 24/25 | 13/20 | 11/12 | 0.0306 | 348.8 | 23,346 |
-| `llama.cpp UD-IQ1_S (-fa on)` | 9.05 | -- | 60/82 | 17/25 | 22/25 | 12/20 | 9/12 | 0.7055 | 349.1 | 14,314 |
-| ZeroLattice Sub9 (`e8_2b LDLQ+H4`) | 8.63 | 2.06 | 65/82 | 19/25 | 23/25 | 12/20 | 11/12 | 0.1751 | 98.8 | 21,791 |
-| ZeroLattice Flagship (`TriaPrima LDLQ+H4`) | 10.70 | 2.63 | 68/82 | 21/25 | 23/25 | 13/20 | 11/12 | 0.1794 | 86.0 | 23,919 |
-
-## Limitations & Disclosure
-
-- Evaluated on our internal 82-task regression suite (`16/82` dev-overlap disclosed; not a blind external leaderboard benchmark).
-- `llama.cpp` C++ kernels remain faster (`348.8–349.1 tok/s` vs. `86.0–98.8 tok/s` Python/Triton).
-
-## License
-
-**MIT No-Claude License (`MITNC-1.0`)**. **`Apache-2.0` / commercial licensing** available on request via `chafik.moucharaf@encodex.ai`. Repro harness: `Apache-2.0`. Paper/figures: `CC-BY-4.0`.
-
-## BibTeX
-
-```bibtex
-@article{moucharaf2026zerolattice,
-  title   = {Encodex ZeroLattice: Sub-2.2-Bit Single-GPU Inference for 95B Hybrid Mixture-of-Experts Models via Double-Quantization Lattice Coding and Sparse Activation Preservation},
-  author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
-  journal = {arXiv preprint arXiv:26XX.XXXXX},
-  doi     = {10.5281/zenodo.25685996},
-  year    = {2026},
-  url     = {https://encodex.ai/zerolattice}
-}
-```
+## Notes & License
+- Credits **QuIP / QuIP# / QTIP** for RHT, Block-LDLQ, and 8D vector codebooks; `0^8` headline retired.
+- C++20 `sm_120a` runtime ports directly to Qwen3 via the ~10% model adapter (`docs/MODEL_ADAPTATION_GUIDE.md`); Qwen3 rows above measure the Python/Triton pack verifier.
+- **License:** **`MIT No-Claude License (MITNC-1.0)`** + **`COMMERCIAL_LICENSE.md`** (`Apache-2.0` commercial dual license via `chafik.moucharaf@encodex.ai`). Upstream model: `Qwen/Qwen3-30B-A3B-Instruct-2507` (`Apache-2.0`).

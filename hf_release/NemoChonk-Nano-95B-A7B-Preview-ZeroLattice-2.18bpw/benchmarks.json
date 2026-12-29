@@ -1,0 +1,1580 @@
+{
+  "schema": "zerolattice.benchmarks.v2",
+  "version": "2.0.0",
+  "date": "2026-12-29",
+  "base_engine_tag": "engine-m09-done",
+  "base_engine_commit": "3634e8f6cea83d4ec8103110fbb41c132d3acad7",
+  "zl_prefill_hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
+  "zl_prefill_hotfix_note": "Removed unused dsa_pf_quant_append_fp8_kernel in dv.is_zl2 branch and passed ws.dsa_wi_raw to zl2_pf_box_coarse_kernel and zl2_pf_fine_score_kernel; added dsa_zl2_prefill_2560_idx test + spec warmup in NIAH.",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "arch": "sm_120a",
+    "sms": 170,
+    "l2_mib": 96,
+    "vram_mib": 32607,
+    "gddr7_peak_spec_gbps": 1564.9,
+    "gddr7_stock_copy_gbps": 1510.54,
+    "cpu": "AMD Ryzen 9 5950X 16C/32T (CCD0 0-7,16-23; CCD1 8-15,24-31)",
+    "ram": "64 GB DDR4 (3000 MT/s non-XMP) + 28 GiB HugeTLB 2 MiB",
+    "nvme": "Crucial P5 Plus (CPU-direct M.2_1, ext4)",
+    "os": "Ubuntu 26.04.1 LTS (kernel 7.0.0-48-generic)",
+    "driver": "nvidia-open 620.70.10",
+    "cuda": "13.5.79",
+    "power_limit_w": 420.0,
+    "power_limit_telemetry_note": "NVIDIA's hardware-locked 420.00 W moving-average board power cap permits brief (<1 s) 432-438 W instantaneous telemetry peaks in raw nvidia-smi polling while max_power_limit_w remains locked at 420.0 W.",
+    "headline_clocks": "factory_stock_420w (mem=13801 MHz, P0_gpc=0, P0_mem=0, NO -lmc)"
+  },
+  "model": {
+    "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "params_total_b": 95.2,
+    "params_active_b": 6.7,
+    "moe_bpw": 2.1773,
+    "safetensors_base_gib": 26.7865,
+    "zlbin_base_gib": 26.5191,
+    "lm_shortlist_gib": 0.4224,
+    "mtp_1bit_gib": 0.4952,
+    "mtp_1bit_bpw": 1.125,
+    "mtp_1bit_bytes": 531761544,
+    "zlbin_total_gib": 27.4371,
+    "zlbin_total_bytes": 29460394752,
+    "zero_offload_ok": true,
+    "vision_loader": "deferred_to_v2.1 (text/code-only v2.0; 30-layer Pixtral tower untouched)"
+  },
+  "headline_stock_420w": {
+    "clocks": "factory_stock_420w",
+    "zerolattice_v2": {
+      "raw_b1_fp8_graph_profile_tok_s": 332.9,
+      "raw_b1_fp8_graph_profile_best_tok_s": 335.68,
+      "raw_b1_fp8_eff_bw_full_pct": 82.6,
+      "raw_b1_fp8_eff_bw_sl_pct": 73.6,
+      "raw_b1_fp8_test_engine_stream_tok_s": 320.432,
+      "raw_b1_fp8_test_engine_graph_tok_s": 320.52,
+      "raw_b2_fp8_agg_tok_s": 516.765,
+      "raw_b4_fp8_agg_tok_s": 940.148,
+      "raw_b4_fp8_graph_agg_tok_s": 943.447,
+      "raw_b4_16k_fp8_graph_agg_tok_s": 882.01,
+      "raw_b8_fp8_stream_agg_tok_s": 1742.03,
+      "raw_b8_fp8_graph_agg_tok_s": 1745.58,
+      "raw_128k_b1_fp8_tok_s": 255.294,
+      "raw_b1_zl2_tok_s": 313.815,
+      "raw_b8_zl2_agg_tok_s": 1689.4,
+      "raw_128k_b1_zl2_tok_s": 272.676,
+      "swarm_b8_shared100k_zl2_graph_agg_tok_s": 1512.05,
+      "swarm_b8_shared100k_zl2_graph_best_agg_tok_s": 1519.33,
+      "swarm_live_shared100k_zl2_c1024": {
+        "B8_agg_tok_s": 867.58,
+        "B16_agg_tok_s": 943.11,
+        "B32_agg_tok_s": 965.66,
+        "before_staggered_B8_agg_tok_s": 478.8
+      },
+      "swarm_live_shared100k_zl2_c2048": {
+        "swarm": {
+          "B8_shared_100k": {
+            "agents": 8,
+            "total_output_toks": 512,
+            "wall_s": 0.648,
+            "agg_tok_s": 790.42,
+            "per_stream_tok_s": 98.8,
+            "all_prefix_cached": true,
+            "warm_s": 13.13
+          },
+          "B16_shared_100k": {
+            "agents": 16,
+            "total_output_toks": 1024,
+            "wall_s": 1.115,
+            "agg_tok_s": 918.4,
+            "per_stream_tok_s": 57.4,
+            "all_prefix_cached": true,
+            "warm_s": 12.89
+          },
+          "B32_shared_100k": {
+            "agents": 32,
+            "total_output_toks": 2048,
+            "wall_s": 2.167,
+            "agg_tok_s": 945.25,
+            "per_stream_tok_s": 29.54,
+            "all_prefix_cached": true,
+            "warm_s": 12.96
+          }
+        },
+        "telemetry": {
+          "peak_vram_mib": 30073.0,
+          "peak_core_temp_c": 58.0,
+          "peak_power_w": 437.6,
+          "max_power_limit_w": 420.0,
+          "samples": 132
+        },
+        "zero_page_leak": true
+      },
+      "spec_accepted_only": {
+        "novel0_hybrid_k4_profile_tok_s": 504.64,
+        "novel1_hybrid_k4_profile_tok_s": 313.51,
+        "novel1_dspark_optin_profile_tok_s": 350.74,
+        "code_edit_fp8_test_engine_tok_s": 1830,
+        "code_edit_fp8_eq_nonspec": true,
+        "code_edit_zl2_test_engine_tok_s": 1796.91,
+        "code_edit_zl2_eq_nonspec": true,
+        "novel0_fp8_test_engine_tok_s": 456.467,
+        "novel1_fp8_test_engine_tok_s": 359.774,
+        "code_edit_w3_reposuffix_tok_s": 2235.13,
+        "code_edit_w3_sam_tok_s": 1894.23
+      },
+      "prefill_tok_s": {
+        "t2048_kernel_stock": 10069.7,
+        "t2048_kernel_pre_hotfix_stock": 10122.7,
+        "fp8_32k_kernel_stock": 8669.2,
+        "fp8_32k_kernel_pre_hotfix_stock": 8721.5,
+        "zl2_32k_kernel_stock": 8441.7,
+        "zl2_32k_kernel_pre_hotfix_stock": 8486.1,
+        "fp8_32k_det_max_abs": 0.0,
+        "zl2_32k_det_max_abs": 0.0,
+        "fp8_32k_c2048_live": 8425.6,
+        "zl2_32k_c2048_live": 8223.4
+      },
+      "rss_mib_zl2": 422.02,
+      "boot_to_ready_s": 3.5,
+      "lm_head_shortlist_ms": 0.2594,
+      "lm_head_shortlist_kl_fp64": 3.25e-12,
+      "kv_bytes_per_tok_fp8": 5280,
+      "kv_bytes_per_tok_zl2": 1424,
+      "kv_shrink_ratio": 3.71
+    },
+    "llamacpp_ud_iq2_xxs_linux_cuda": {
+      "pp512_tok_s": 4468.98,
+      "pp512_std": 37.33,
+      "commit": "8899c49",
+      "model_size_bytes": 26740742716,
+      "model_type": "nemochonk ?B IQ2_XXS - 2.0625 bpw",
+      "pp2048_tok_s": 4952.95,
+      "pp2048_std": 93.15,
+      "pp8192_tok_s": 4644.22,
+      "pp8192_std": 126.09,
+      "tg128_tok_s": 202.98,
+      "tg128_std": 5.42,
+      "pp32768_tok_s": 4524.96,
+      "wikitext2_ppl": {
+        "ppl": 6.1252,
+        "ppl_std": 0.17041,
+        "chunks": 8,
+        "n_ctx": 2048,
+        "tokens": 16384
+      },
+      "fit_128k": true,
+      "server_cmd": "llama-server -m NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf -ngl 999 -fa 1 -np 1 -c 131072 --no-warmup --jinja",
+      "n_cpu_moe": 0,
+      "gpu_resident_model_gib": 24.9,
+      "vram_used_128k_mib": 27705,
+      "kv_cache_dtype": "f16",
+      "kv_cache_caveat": "Default F16 KV cache used for llama.cpp; Q8_0 KV quantization could further reduce VRAM or shift throughput slightly.",
+      "notes": "Measured on identical Linux RTX 5090, factory stock 420.00 W, nvidia-open 620.70.10, CUDA 13.5, 100% GPU-resident (-ngl 999 -fa 1 -np 1 -c 131072, n_cpu_moe=0)."
+    },
+    "native_mxfp4_teacher_ref": {
+      "size_gb": 58.1,
+      "wikitext2_ppl": 5.5228,
+      "decode_tok_s_2tier_offload": 3.28,
+      "prefill_8k_2tier_offload": 232.41,
+      "note": "58.1 GB exceeds single 32 GB GPU; measured via 2-tier RAM+VRAM offload"
+    }
+  },
+  "quality_and_fidelity": {
+    "wikitext2_16384t_full_vocab": {
+      "teacher_ppl": 5.5228,
+      "student_ppl": 6.4512,
+      "ppl_delta": 0.9284,
+      "kld_mean": 0.18087,
+      "kld_median": 0.07337,
+      "kld_p95": 0.67587,
+      "kld_max_spike": 7.2776,
+      "top1_match": 0.83813,
+      "top5_match": 0.97809
+    },
+    "aime25_avg16_stock_420w": {
+      "n_problems": 30,
+      "samples_per_problem": 16,
+      "total_rollouts": 480,
+      "total_passed": 448,
+      "avg_pct": 93.33,
+      "wilson_95_ci_rollout": [
+        90.74,
+        95.24
+      ],
+      "maj_at_k": "29/30",
+      "pass_at_k": "30/30",
+      "mean_gen_toks": 5607.0,
+      "mean_decode_tok_s": 127.93,
+      "hit_max_count": 0,
+      "elapsed_s": 2695.1,
+      "telemetry": {
+        "peak_vram_mib": 30609.0,
+        "peak_core_temp_c": 64.6,
+        "peak_power_w": 432.7,
+        "max_power_limit_w": 420.0,
+        "samples": 2641
+      },
+      "zero_page_leak": true
+    },
+    "lcb_v6_private_stock_420w": {
+      "difficulty_filter": "all",
+      "n_problems": 175,
+      "samples_per_problem": 3,
+      "hidden_private_tests": true,
+      "max_new_tokens": 32768,
+      "think_budget": 28672,
+      "total_passed": 469,
+      "total_rollouts": 525,
+      "total_private_tests_checked": 19611,
+      "avg_pct": 89.33,
+      "wilson_95_ci_rollout": [
+        86.4,
+        91.69
+      ],
+      "pass_at_k": "161/175",
+      "by_difficulty": {
+        "easy": {
+          "passed": 129,
+          "total": 129,
+          "pct": 100.0,
+          "ci95": [
+            97.11,
+            100.0
+          ]
+        },
+        "medium": {
+          "passed": 150,
+          "total": 156,
+          "pct": 96.15,
+          "ci95": [
+            91.86,
+            98.23
+          ]
+        },
+        "hard": {
+          "passed": 190,
+          "total": 240,
+          "pct": 79.17,
+          "ci95": [
+            73.59,
+            83.83
+          ]
+        }
+      },
+      "mean_gen_toks": 11050.0,
+      "mean_decode_tok_s": 120.94,
+      "hit_max_count": 4,
+      "elapsed_s": 8066.1,
+      "telemetry": {
+        "peak_vram_mib": 31007.0,
+        "peak_core_temp_c": 65.4,
+        "peak_power_w": 435.5,
+        "max_power_limit_w": 420.0,
+        "samples": 7871
+      },
+      "zero_page_leak": true
+    },
+    "mrcr_full_stock_420w": {
+      "passed": 19,
+      "total": 20,
+      "pct": 95.0,
+      "ci95": [
+        76.39,
+        99.11
+      ],
+      "mean_seq_matcher": 0.9496,
+      "mean_decode_tok_s": 284.31,
+      "max_prompt_tokens": 58830,
+      "max_new_tokens": 4096,
+      "elapsed_s": 110.8,
+      "telemetry": {
+        "peak_vram_mib": 30515.0,
+        "peak_core_temp_c": 61.0,
+        "peak_power_w": 437.9,
+        "max_power_limit_w": 420.0,
+        "samples": 258
+      },
+      "zero_page_leak": true,
+      "subset_disclosure": "20/30 context-bounded subset of OpenAI-MRCR (max prompt 58,830 tokens; 10 prompts exceeding 128k excluded from the default 128k FP8 profile)."
+    },
+    "swebench_verified_50_head_to_head": {
+      "dataset": "SWE-bench/SWE-bench_Verified",
+      "split": "test",
+      "seed": 20261228,
+      "stratification": "Deterministic 50-task slice stratified across all 12 repositories",
+      "n_instances": 50,
+      "context_window": 131072,
+      "harness": "mini-swe-agent 3.1.0 (swebench.yaml native tools, official step_limit=250, max_tokens=8192, temperature=0.0)",
+      "evaluator": "swebench 5.0.2 official Docker evaluator (OrbStack linux/amd64 Rosetta)",
+      "instance_ids": [
+        "astropy__astropy-13033",
+        "astropy__astropy-13453",
+        "django__django-11163",
+        "django__django-11211",
+        "django__django-11265",
+        "django__django-11292",
+        "django__django-11532",
+        "django__django-12039",
+        "django__django-12304",
+        "django__django-13406",
+        "django__django-13516",
+        "django__django-13569",
+        "django__django-13794",
+        "django__django-14608",
+        "django__django-14787",
+        "django__django-15368",
+        "django__django-15382",
+        "django__django-15814",
+        "django__django-15930",
+        "django__django-16145",
+        "django__django-16333",
+        "django__django-16569",
+        "django__django-7530",
+        "matplotlib__matplotlib-14623",
+        "matplotlib__matplotlib-24970",
+        "matplotlib__matplotlib-26113",
+        "mwaskom__seaborn-3187",
+        "pallets__flask-5014",
+        "psf__requests-5414",
+        "pydata__xarray-4356",
+        "pydata__xarray-6744",
+        "pylint-dev__pylint-4551",
+        "pytest-dev__pytest-5787",
+        "pytest-dev__pytest-7205",
+        "scikit-learn__scikit-learn-14053",
+        "scikit-learn__scikit-learn-15100",
+        "scikit-learn__scikit-learn-25973",
+        "sphinx-doc__sphinx-11510",
+        "sphinx-doc__sphinx-7454",
+        "sphinx-doc__sphinx-8621",
+        "sphinx-doc__sphinx-8638",
+        "sphinx-doc__sphinx-9230",
+        "sympy__sympy-13878",
+        "sympy__sympy-14711",
+        "sympy__sympy-15599",
+        "sympy__sympy-16450",
+        "sympy__sympy-19783",
+        "sympy__sympy-22456",
+        "sympy__sympy-22914",
+        "sympy__sympy-24066"
+      ],
+      "zerolattice_v2_fp8": {
+        "resolved": 41,
+        "total": 50,
+        "pct": 82.0,
+        "wilson_95_ci": [
+          69.2,
+          90.23
+        ],
+        "empty_patches": 0,
+        "errors": 0,
+        "gen_wall_time_s_initial50": 3611,
+        "gen_wall_time_s_incl_rerun2": 4354,
+        "mean_api_calls": 20.08,
+        "total_prompt_tokens": 30196323,
+        "prefix_cache_hit_pct": 92.26,
+        "total_completion_tokens": 687789,
+        "max_prompt_tokens_seen": 117458,
+        "spec_stats": {
+          "steps_total": 295117,
+          "accepted_tokens_total": 727686,
+          "accepted_per_step": 2.47
+        },
+        "step_limit_50_audit": {
+          "resolved": 39,
+          "pct": 78.0,
+          "wilson_95_ci": [
+            64.76,
+            87.25
+          ],
+          "empty_patch_ids": [
+            "django__django-15382",
+            "sympy__sympy-13878"
+          ],
+          "gen_wall_time_s": 3611,
+          "note": "Initial run used conservative step_limit=50 override; 2 tasks hit LimitsExceeded with empty patch while llama.cpp had 0 LimitsExceeded (max_api_calls=49). Re-running ONLY those 2 truncated tasks at official swebench.yaml default step_limit=250 resolved 2/2."
+        },
+        "rerun_2_at_step_limit_250": {
+          "django__django-15382": {
+            "exit_status": "Submitted",
+            "api_calls": 37,
+            "resolved": true
+          },
+          "sympy__sympy-13878": {
+            "exit_status": "Submitted",
+            "api_calls": 26,
+            "resolved": true
+          }
+        },
+        "resolved_ids": [
+          "astropy__astropy-13453",
+          "django__django-11163",
+          "django__django-11211",
+          "django__django-11292",
+          "django__django-12039",
+          "django__django-12304",
+          "django__django-13516",
+          "django__django-13569",
+          "django__django-14608",
+          "django__django-14787",
+          "django__django-15368",
+          "django__django-15382",
+          "django__django-15814",
+          "django__django-15930",
+          "django__django-16145",
+          "django__django-16333",
+          "django__django-16569",
+          "django__django-7530",
+          "matplotlib__matplotlib-14623",
+          "matplotlib__matplotlib-24970",
+          "matplotlib__matplotlib-26113",
+          "pallets__flask-5014",
+          "psf__requests-5414",
+          "pydata__xarray-4356",
+          "pydata__xarray-6744",
+          "pytest-dev__pytest-5787",
+          "scikit-learn__scikit-learn-14053",
+          "scikit-learn__scikit-learn-15100",
+          "scikit-learn__scikit-learn-25973",
+          "sphinx-doc__sphinx-7454",
+          "sphinx-doc__sphinx-8621",
+          "sphinx-doc__sphinx-8638",
+          "sphinx-doc__sphinx-9230",
+          "sympy__sympy-13878",
+          "sympy__sympy-14711",
+          "sympy__sympy-15599",
+          "sympy__sympy-16450",
+          "sympy__sympy-19783",
+          "sympy__sympy-22456",
+          "sympy__sympy-22914",
+          "sympy__sympy-24066"
+        ],
+        "unresolved_ids": [
+          "astropy__astropy-13033",
+          "django__django-11265",
+          "django__django-11532",
+          "django__django-13406",
+          "django__django-13794",
+          "mwaskom__seaborn-3187",
+          "pylint-dev__pylint-4551",
+          "pytest-dev__pytest-7205",
+          "sphinx-doc__sphinx-11510"
+        ]
+      },
+      "llamacpp_ud_iq2_xxs": {
+        "commit": "8899c49",
+        "server_cmd": "llama-server -m NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf -ngl 999 -fa 1 -np 1 -c 131072 --no-warmup --jinja (n_cpu_moe=0, 100% GPU-resident 24.90 GiB model, 27,705 MiB VRAM, default F16 KV cache)",
+        "resolved": 42,
+        "total": 50,
+        "pct": 84.0,
+        "wilson_95_ci": [
+          71.49,
+          91.66
+        ],
+        "empty_patches": 0,
+        "errors": 0,
+        "gen_wall_time_s": 5565,
+        "mean_api_calls": 17.08,
+        "max_api_calls": 49,
+        "total_prompt_tokens": 23685237,
+        "prefix_cache_hit_pct": 94.7,
+        "total_completion_tokens": 560763,
+        "max_prompt_tokens_seen": 118107,
+        "resolved_ids": [
+          "astropy__astropy-13453",
+          "django__django-11163",
+          "django__django-11211",
+          "django__django-11292",
+          "django__django-12039",
+          "django__django-12304",
+          "django__django-13516",
+          "django__django-13569",
+          "django__django-14608",
+          "django__django-14787",
+          "django__django-15368",
+          "django__django-15382",
+          "django__django-15814",
+          "django__django-15930",
+          "django__django-16145",
+          "django__django-16333",
+          "django__django-16569",
+          "django__django-7530",
+          "matplotlib__matplotlib-14623",
+          "matplotlib__matplotlib-24970",
+          "matplotlib__matplotlib-26113",
+          "mwaskom__seaborn-3187",
+          "pallets__flask-5014",
+          "psf__requests-5414",
+          "pydata__xarray-4356",
+          "pydata__xarray-6744",
+          "pytest-dev__pytest-5787",
+          "scikit-learn__scikit-learn-14053",
+          "scikit-learn__scikit-learn-15100",
+          "scikit-learn__scikit-learn-25973",
+          "sphinx-doc__sphinx-7454",
+          "sphinx-doc__sphinx-8621",
+          "sphinx-doc__sphinx-8638",
+          "sphinx-doc__sphinx-9230",
+          "sympy__sympy-13878",
+          "sympy__sympy-14711",
+          "sympy__sympy-15599",
+          "sympy__sympy-16450",
+          "sympy__sympy-19783",
+          "sympy__sympy-22456",
+          "sympy__sympy-22914",
+          "sympy__sympy-24066"
+        ],
+        "unresolved_ids": [
+          "astropy__astropy-13033",
+          "django__django-11265",
+          "django__django-11532",
+          "django__django-13406",
+          "django__django-13794",
+          "pylint-dev__pylint-4551",
+          "pytest-dev__pytest-7205",
+          "sphinx-doc__sphinx-11510"
+        ]
+      },
+      "paired_comparison": {
+        "both_resolved": 41,
+        "zl_only_count": 0,
+        "llama_only_count": 1,
+        "mcnemar_exact_p": 1.0,
+        "zl_wall_speedup_initial50": 1.54,
+        "zl_wall_speedup_incl_rerun2": 1.28,
+        "zl_eff_comp_tok_s": 190.47,
+        "llama_eff_comp_tok_s": 100.77,
+        "zl_only_ids": [],
+        "llama_only_ids": [
+          "mwaskom__seaborn-3187"
+        ],
+        "step_limit_50_mcnemar_p": 0.25
+      }
+    },
+    "terminal_bench_2_0_head_to_head": {
+      "dataset": "terminal-bench@2.0",
+      "seed": 20261228,
+      "stratification": "Deterministic 50-task slice stratified across 16 categories",
+      "n_tasks": 50,
+      "agent": "harbor 0.31.0 terminus-2 (parser_name=json, max_turns=60, temperature=0.0, max_input_tokens=131072, max_tokens=8192)",
+      "task_ids": [
+        "build-cython-ext",
+        "cancel-async-tasks",
+        "chess-best-move",
+        "circuit-fibsqrt",
+        "cobol-modernization",
+        "compile-compcert",
+        "configure-git-webserver",
+        "constraints-scheduling",
+        "distribution-search",
+        "dna-assembly",
+        "extract-elf",
+        "feal-linear-cryptanalysis",
+        "financial-document-processor",
+        "fix-code-vulnerability",
+        "fix-git",
+        "gcode-to-text",
+        "gpt2-codegolf",
+        "headless-terminal",
+        "hf-model-inference",
+        "kv-store-grpc",
+        "large-scale-text-editing",
+        "largest-eigenval",
+        "llm-inference-batching-scheduler",
+        "mailman",
+        "make-doom-for-mips",
+        "make-mips-interpreter",
+        "mcmc-sampling-stan",
+        "merge-diff-arc-agi-task",
+        "modernize-scientific-stack",
+        "mteb-leaderboard",
+        "multi-source-data-merger",
+        "nginx-request-logging",
+        "password-recovery",
+        "path-tracing-reverse",
+        "polyglot-c-py",
+        "portfolio-optimization",
+        "pypi-server",
+        "pytorch-model-recovery",
+        "qemu-startup",
+        "raman-fitting",
+        "rstan-to-pystan",
+        "sanitize-git-repo",
+        "sparql-university",
+        "sqlite-db-truncate",
+        "torch-tensor-parallelism",
+        "train-fasttext",
+        "tune-mjcf",
+        "video-processing",
+        "vulnerable-secret",
+        "winning-avg-corewars"
+      ],
+      "zerolattice_v2_fp8": {
+        "passed": 28,
+        "total": 50,
+        "pct": 56.0,
+        "wilson_95_ci": [
+          42.31,
+          68.84
+        ],
+        "by_difficulty": {
+          "easy": {
+            "passed": 2,
+            "total": 2,
+            "pct": 100.0
+          },
+          "medium": {
+            "passed": 21,
+            "total": 31,
+            "pct": 67.74
+          },
+          "hard": {
+            "passed": 5,
+            "total": 17,
+            "pct": 29.41
+          }
+        },
+        "exceptions": {
+          "AgentTimeoutError": 18
+        },
+        "wall_s": 17322,
+        "sum_task_wall_s": 45085.7,
+        "spec_stats": {
+          "steps_total": 514507,
+          "accepted_tokens_total": 1186074,
+          "accepted_per_step": 2.31,
+          "throttled_steps_total": 113740
+        }
+      },
+      "llamacpp_ud_iq2_xxs": {
+        "commit": "8899c49",
+        "server_cmd": "llama-server -m NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf -ngl 999 -fa 1 -np 1 -c 131072 --no-warmup --jinja",
+        "passed": 32,
+        "total": 50,
+        "pct": 64.0,
+        "wilson_95_ci": [
+          50.14,
+          75.86
+        ],
+        "by_difficulty": {
+          "easy": {
+            "passed": 2,
+            "total": 2,
+            "pct": 100.0
+          },
+          "medium": {
+            "passed": 22,
+            "total": 31,
+            "pct": 70.97
+          },
+          "hard": {
+            "passed": 8,
+            "total": 17,
+            "pct": 47.06
+          }
+        },
+        "exceptions": {
+          "AgentTimeoutError": 10
+        },
+        "sum_task_wall_s": 36044.9,
+        "protocol_note": "8 clean non-timeout tasks preserved from initial -n 1 pass + 42 tasks run at -n 3 with llm_call_kwargs={max_tokens:8192} (re-running 3 unbounded-loop timeouts cleanly)."
+      },
+      "paired_comparison": {
+        "both_passed": 26,
+        "zl_only_count": 2,
+        "llama_only_count": 6,
+        "mcnemar_exact_p": 0.2891,
+        "zl_only_ids": [
+          "chess-best-move",
+          "extract-elf"
+        ],
+        "llama_only_ids": [
+          "configure-git-webserver",
+          "financial-document-processor",
+          "mcmc-sampling-stan",
+          "nginx-request-logging",
+          "password-recovery",
+          "rstan-to-pystan"
+        ]
+      }
+    },
+    "niah_full_window_stock_420w": {
+      "128k": {
+        "prompt_len": 131072,
+        "passed": true,
+        "passed_final_only": true,
+        "spec": true,
+        "load_shortlist": true,
+        "load_mtp": true,
+        "pp_tok_s": 7633.5,
+        "dec_tok_s": 47.97,
+        "gen_toks": 67,
+        "output_preview": "FINAL_ANSWER: ZLAT-V2-128K-5504",
+        "gdp_health": {
+          "ssm_finite": true,
+          "ssm_rms": 0.061798,
+          "ssm_max_abs": 22.6457
+        },
+        "peak_vram_mib": 29893.0,
+        "peak_core_temp_c": 57.9,
+        "peak_power_w": 434.6,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "500k": {
+        "prompt_len": 500000,
+        "passed": true,
+        "passed_final_only": true,
+        "spec": true,
+        "load_shortlist": true,
+        "load_mtp": true,
+        "pp_tok_s": 7071.6,
+        "dec_tok_s": 41.88,
+        "gen_toks": 69,
+        "output_preview": "FINAL_ANSWER: ZLAT-V2-500K-3819",
+        "gdp_health": {
+          "ssm_finite": true,
+          "ssm_rms": 0.058626,
+          "ssm_max_abs": 23.2
+        },
+        "peak_vram_mib": 30417.0,
+        "peak_core_temp_c": 62.8,
+        "peak_power_w": 435.7,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "1m": {
+        "prompt_len": 1048576,
+        "passed": false,
+        "passed_final_only": false,
+        "spec": false,
+        "load_shortlist": false,
+        "load_mtp": false,
+        "pp_tok_s": 6579.1,
+        "dec_tok_s": 256.53,
+        "gen_toks": 1024,
+        "output_preview": "[THINK]The user is asking for the exact value of CRITICAL_AUDIT_KEY buried in the records. Looking at the log, I can see:\n\n[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...\n\nWait, let me look more carefully. The log shows:\n\"[log_1m=004838] repo=infra svc=auth shard=01 sta",
+        "gdp_health": {
+          "ssm_finite": true,
+          "ssm_rms": 0.062509,
+          "ssm_max_abs": 21.3897
+        },
+        "peak_vram_mib": 30001.0,
+        "peak_core_temp_c": 65.0,
+        "peak_power_w": 432.5,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "1_5m": {
+        "prompt_len": 1572864,
+        "passed": false,
+        "passed_final_only": false,
+        "spec": false,
+        "load_shortlist": false,
+        "load_mtp": false,
+        "pp_tok_s": 6132.4,
+        "dec_tok_s": 250.71,
+        "gen_toks": 191,
+        "output_preview": "FINAL ANSWER: 7f3a9c2e-4b81-4d6f-9e27-0a5c8d1f6b42",
+        "gdp_health": {
+          "ssm_finite": true,
+          "ssm_rms": 0.055667,
+          "ssm_max_abs": 20.2075
+        },
+        "peak_vram_mib": 30715.0,
+        "peak_core_temp_c": 65.8,
+        "peak_power_w": 433.2,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "2_0m": {
+        "prompt_len": 2097152,
+        "passed": true,
+        "passed_final_only": true,
+        "spec": false,
+        "load_shortlist": false,
+        "load_mtp": false,
+        "pp_tok_s": 5756.0,
+        "dec_tok_s": 244.22,
+        "gen_toks": 155,
+        "output_preview": "FINAL_ANSWER: HYPER-2M-ZL2-9042",
+        "gdp_health": {
+          "ssm_finite": true,
+          "ssm_rms": 0.053852,
+          "ssm_max_abs": 18.4903
+        },
+        "peak_vram_mib": 31421.0,
+        "peak_core_temp_c": 66.5,
+        "peak_power_w": 436.9,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "3x500k_distinct": {
+        "sessions": [
+          {
+            "project": "dev_a",
+            "passed": true,
+            "pp_tok_s": 7195.8,
+            "dec_tok_s": 278.99
+          },
+          {
+            "project": "dev_b",
+            "passed": false,
+            "pp_tok_s": 7143.0,
+            "dec_tok_s": 275.58
+          },
+          {
+            "project": "dev_c",
+            "passed": false,
+            "pp_tok_s": 7101.2,
+            "dec_tok_s": 275.38
+          }
+        ],
+        "passed": "1/3",
+        "live_vram_mib": 31565.3,
+        "peak_vram_mib": 31565.3,
+        "poller_peak_vram_mib": 31127.0,
+        "peak_core_temp_c": 62.0,
+        "peak_power_w": 433.2,
+        "power_limit_w": 420.0,
+        "zero_page_leak": true
+      },
+      "hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
+      "decode_speed_note": "128k (47.97 tok/s) and 500k (41.88 tok/s) ran with spec=True where length-bucket SpecVerifyEngine::ensure_verify_graph CUDA Graph recapture (~1.5 s) folded into short 67-69-token decode_ms, whereas 1M-2.0M ran spec=False (244.22-256.53 tok/s).",
+      "sensitivity_and_prior_chunk1024_note": "At chunk_size=2048 post-hotfix, 128k, 500k, and 2.0M (2,097,152 tokens, HYPER-2M-ZL2-9042) pass verbatim while 1.0M and 1.5M miss their single needle (all windows finite ssm_rms and zero_page_leak=True). Earlier chunk_size=1024 verification passed 1.0M verbatim (OMEGA-M08-1M-6429, 29,743 MiB) and partitioned 3x500k (reserved_pages=7900, 30,509 MiB, 3/3), whereas unpartitioned chunk_size=2048 3x500k passed 1/3 (31,565.3 MiB, zero_page_leak=True) \u2014 illustrating 2.15 bpw single-needle sensitivity at 1M+.",
+      "prior_chunk1024_verified": {
+        "niah_1m_chunk1024": {
+          "prompt_len": 1048576,
+          "needle": "OMEGA-M08-1M-6429",
+          "pass": true,
+          "gen_toks": 105,
+          "output": "FINAL_ANSWER: OMEGA-M08-1M-6429",
+          "pp_tok_s": 5988.7,
+          "dec_tok_s": 232.05,
+          "gdp_health": {
+            "ssm_finite": true,
+            "ssm_rms": 0.06192,
+            "ssm_max_abs": 23.3524
+          },
+          "init_vram_mib": 30175.1,
+          "telemetry": {
+            "peak_vram_mib": 29743.0,
+            "peak_core_temp_c": 65.0,
+            "peak_power_w": 426.4,
+            "max_power_limit_w": 420.0,
+            "samples": 347
+          },
+          "end_free_pages": 16511,
+          "zero_page_leak": true
+        },
+        "niah_3x500k_partitioned_chunk1024": {
+          "passed": "3/3",
+          "reserved_pages": 7900,
+          "chunk_size": 1024,
+          "peak_vram_mib": 30509.0,
+          "zero_page_leak": true
+        }
+      }
+    },
+    "upstream_mxfp4_model_card_reference": {
+      "source": "mistralai/NemoChonk-Nano-95B-A7B-Preview model card (native MXFP4, Max effort, H100/H200)",
+      "note": "FrontierCode 2.0, SWE-Atlas, and Terminal-Bench 4.1 (AA) are private/closed Artificial Analysis leaderboards unavailable for local execution. Shown strictly as upstream native-MXFP4 reference alongside our 100% public, locally reproduced benchmarks.",
+      "artificial_analysis_intelligence_index_v5_0_2": 35.6,
+      "frontiercode_2_0_aa": 28.2,
+      "frontiercode_2_0_vibe": 19.2,
+      "terminal_bench_4_1_aa": 32.8,
+      "terminal_bench_4_1_vibe": 25.8,
+      "swe_atlas_qna_aa": 48.4,
+      "closed_leaderboards_not_locally_run": [
+        "FrontierCode 2.0",
+        "SWE-Atlas",
+        "Terminal-Bench 4.1 (AA)"
+      ]
+    },
+    "dual_profile_kv_comparison": {
+      "fp8_default": {
+        "bfcl_v3": {
+          "passed": 278,
+          "total": 300,
+          "pct": 92.67,
+          "elapsed_s": 78.2,
+          "mean_decode_tok_s": 122.96,
+          "json_parse_fails": 0,
+          "live_tekken_v15_10": {
+            "passed": 10,
+            "total": 10,
+            "details": [
+              {
+                "tool": "get_weather",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "lookup_port",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "read_file",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "git_status",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "calc_sum",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "find_user",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "get_temp",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "list_dir",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "fetch_url",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "run_test",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              }
+            ]
+          },
+          "category_split": {
+            "simple": 120,
+            "multiple": 90,
+            "parallel": 90
+          }
+        },
+        "aime25_pass1": {
+          "passed": 29,
+          "total": 30,
+          "pct": 96.67,
+          "elapsed_s": 281.5,
+          "mean_decode_tok_s": 159.25
+        },
+        "math500_l5": {
+          "passed": 52,
+          "total": 54,
+          "pct": 96.3,
+          "elapsed_s": 269.0,
+          "mean_decode_tok_s": 157.96,
+          "raw_passed": 38,
+          "raw_pct": 70.37,
+          "subset_disclosure": "54/134 deterministic Level-5 slice of MATH-500 (official Hendrycks/SymPy grader; raw regex 38/54)"
+        },
+        "mrcr_20": {
+          "passed": 18,
+          "total": 20,
+          "pct": 90.0,
+          "elapsed_s": 99.9,
+          "mean_decode_tok_s": 209.28
+        },
+        "lcb_v6_hard_pub_s1": {
+          "passed": 66,
+          "total": 80,
+          "pct": 82.5,
+          "elapsed_s": 1768.3,
+          "mean_decode_tok_s": 155.72
+        },
+        "lcb_v6_hard_pub_s2": {
+          "passed": 62,
+          "total": 80,
+          "pct": 77.5,
+          "elapsed_s": 1787.6,
+          "mean_decode_tok_s": 155.41
+        },
+        "zero_regression_control": "zero regression; temp=1.0 variance"
+      },
+      "zl2_ultra_long": {
+        "bfcl_v3": {
+          "passed": 279,
+          "total": 300,
+          "pct": 93.0,
+          "elapsed_s": 81.5,
+          "mean_decode_tok_s": 120.57,
+          "json_parse_fails": 0,
+          "live_tekken_v15_10": {
+            "passed": 8,
+            "total": 10,
+            "details": [
+              {
+                "tool": "get_weather",
+                "call_ok": true,
+                "follow_up_ok": false,
+                "passed": false
+              },
+              {
+                "tool": "lookup_port",
+                "call_ok": true,
+                "follow_up_ok": false,
+                "passed": false
+              },
+              {
+                "tool": "read_file",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "git_status",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "calc_sum",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "find_user",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "get_temp",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "list_dir",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "fetch_url",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              },
+              {
+                "tool": "run_test",
+                "call_ok": true,
+                "follow_up_ok": true,
+                "passed": true
+              }
+            ]
+          }
+        },
+        "aime25_pass1": {
+          "passed": 28,
+          "total": 30,
+          "pct": 93.33,
+          "elapsed_s": 316.8,
+          "mean_decode_tok_s": 154.68
+        },
+        "math500_l5": {
+          "passed": 52,
+          "total": 54,
+          "pct": 96.3,
+          "elapsed_s": 285.0,
+          "mean_decode_tok_s": 154.16,
+          "raw_passed": 38,
+          "raw_pct": 70.37
+        },
+        "mrcr_20": {
+          "passed": 15,
+          "total": 20,
+          "pct": 75.0,
+          "elapsed_s": 102.4,
+          "mean_decode_tok_s": 175.45
+        },
+        "lcb_v6_hard_pub": {
+          "passed": 63,
+          "total": 80,
+          "pct": 78.75,
+          "elapsed_s": 1880.3,
+          "mean_decode_tok_s": 152.95
+        },
+        "niah_1m": {
+          "prompt_len": 1048576,
+          "needle": "OMEGA-M08-1M-6429",
+          "pass": true,
+          "gen_toks": 105,
+          "output": "FINAL_ANSWER: OMEGA-M08-1M-6429",
+          "pp_tok_s": 6007.9,
+          "dec_tok_s": 230.56,
+          "gdp_health": {
+            "ssm_finite": true,
+            "ssm_rms": 0.06192,
+            "ssm_max_abs": 23.3524
+          },
+          "init_vram_mib": 30175.1,
+          "telemetry": {
+            "peak_vram_mib": 29743.0,
+            "peak_core_temp_c": 64.5,
+            "peak_power_w": 432.5,
+            "max_power_limit_w": 420.0,
+            "samples": 348
+          },
+          "end_free_pages": 16511,
+          "zero_page_leak": true
+        }
+      }
+    },
+    "internal_ci_smoke_test_82": {
+      "disclosure": "Demoted to Internal CI Smoke Test (16/82 dev-overlap, NOT a blind leaderboard benchmark)",
+      "cpp_nonspec": "76/82",
+      "cpp_spec": "75/82"
+    },
+    "exact_zero_causal_ablation_footnote": {
+      "note": "Holding rows 1-255 and scale identical (0.023829) and replacing slot 0 (0^8 -> 1^8) modestly improved fidelity; QuIP/QuIP#/QTIP RHT + Block-LDLQ + 8D VQ geometry drove the main win. 0^8 headline is retired.",
+      "delta_last_kl_no_zero_minus_zero": -0.02251,
+      "delta_all_kl": -0.00811,
+      "delta_top1_pp": 3.13,
+      "delta_rtr10": -2e-05,
+      "raw": {
+        "definition": "A1b_no_zero minus A1a_exact_zero (positive KL delta => exact 0^8 helps; negative => exact 0^8 hurts)",
+        "d_last_tok_kl_topk64": -0.02251,
+        "d_all_tok_kl_fullvocab": -0.00811,
+        "d_top1_agree": 0.0313,
+        "d_router_top10_overlap": -2e-05
+      }
+    },
+    "qwen3_30b_cross_arch": {
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "suite_disclosure": "82-task internal development/regression suite (16/82 overlap w/ prior dev screens; needle max 31,930t). UD-IQ1_S recomputed strictly from per-task JSON = 60/82 (not 59/82).",
+      "entries": [
+        {
+          "id": "bf16_teacher",
+          "label": "Qwen3-30B-A3B BF16 Teacher (2-tier offload)",
+          "role": "reference",
+          "source_summary": "results/bf16_teacher.json",
+          "source_details": "results/bf16_teacher_details.json",
+          "size_gb": 61.067,
+          "moe_bpw_exact": 16.0,
+          "sealed_passed": 70,
+          "sealed_total": 82,
+          "sealed_pct": 85.37,
+          "coding": "22/25",
+          "math": "24/25",
+          "logic_json": "13/20",
+          "needle": "11/12",
+          "stress_16k_pass": null,
+          "last_tok_kl_vs_bf16": 0.0,
+          "all_tok_kl_fullvocab": null,
+          "top1_agree_vs_bf16": 1.0,
+          "router_top8_overlap": 1.0,
+          "decode_tok_s_short": 1.443,
+          "decode_tok_s_32k": 1.722,
+          "decode_tok_s_124k": null,
+          "vram_peak_nvsmi_mib": 27939
+        },
+        {
+          "id": "llamacpp_q4_k_m",
+          "label": "llama.cpp Q4_K_M (-fa on)",
+          "role": "baseline_4bit",
+          "source_summary": "results/llamacpp_q4_k_m.json",
+          "source_details": "results/llamacpp_q4_k_m_details.json",
+          "size_gb": 18.557,
+          "moe_bpw_exact": null,
+          "sealed_passed": 69,
+          "sealed_total": 82,
+          "sealed_pct": 84.15,
+          "coding": "21/25",
+          "math": "24/25",
+          "logic_json": "13/20",
+          "needle": "11/12",
+          "stress_16k_pass": null,
+          "last_tok_kl_vs_bf16": 0.0306,
+          "all_tok_kl_fullvocab": null,
+          "top1_agree_vs_bf16": 0.9375,
+          "router_top8_overlap": null,
+          "decode_tok_s_short": 348.82,
+          "decode_tok_s_32k": 197.45,
+          "decode_tok_s_124k": null,
+          "vram_peak_nvsmi_mib": 23346
+        },
+        {
+          "id": "llamacpp_ud_iq1_s",
+          "label": "llama.cpp UD-IQ1_S (-fa on)",
+          "role": "rival_sub2bit",
+          "source_summary": "results/llamacpp_sub2bit.json",
+          "source_details": "results/llamacpp_sub2bit_details.json",
+          "size_gb": 9.046,
+          "moe_bpw_exact": null,
+          "sealed_passed": 60,
+          "sealed_total": 82,
+          "sealed_pct": 73.17,
+          "coding": "17/25",
+          "math": "22/25",
+          "logic_json": "12/20",
+          "needle": "9/12",
+          "stress_16k_pass": null,
+          "last_tok_kl_vs_bf16": 0.7055,
+          "all_tok_kl_fullvocab": null,
+          "top1_agree_vs_bf16": 0.625,
+          "router_top8_overlap": null,
+          "decode_tok_s_short": 349.14,
+          "decode_tok_s_32k": 200.17,
+          "decode_tok_s_124k": null,
+          "vram_peak_nvsmi_mib": 14314
+        },
+        {
+          "id": "zerolattice_sub9",
+          "label": "Encodex ZeroLattice Sub9 (e8_2b LDLQ+H4)",
+          "role": "ours_sub9",
+          "source_summary": "results/m05_sub9_sealed.json",
+          "source_details": "results/m05_sub9_sealed_details.json",
+          "size_gb": 8.6332,
+          "moe_bpw_exact": 2.0625,
+          "sealed_passed": 65,
+          "sealed_total": 82,
+          "sealed_pct": 79.27,
+          "coding": "19/25",
+          "math": "23/25",
+          "logic_json": "12/20",
+          "needle": "11/12",
+          "stress_16k_pass": "2/2",
+          "last_tok_kl_vs_bf16": 0.1751,
+          "all_tok_kl_fullvocab": 0.23112,
+          "top1_agree_vs_bf16": 0.9062,
+          "router_top8_overlap": 0.8992,
+          "decode_tok_s_short": 98.85,
+          "decode_tok_s_32k": 89.32,
+          "decode_tok_s_124k": 75.65,
+          "vram_peak_nvsmi_mib": 21791
+        },
+        {
+          "id": "zerolattice_flagship",
+          "label": "Encodex ZeroLattice Flagship (TriaPrima LDLQ+H4)",
+          "role": "ours_flagship",
+          "source_summary": "results/m05_flagship_sealed.json",
+          "source_details": "results/m05_flagship_sealed_details.json",
+          "size_gb": 10.7035,
+          "moe_bpw_exact": 2.6338,
+          "sealed_passed": 68,
+          "sealed_total": 82,
+          "sealed_pct": 82.93,
+          "coding": "21/25",
+          "math": "23/25",
+          "logic_json": "13/20",
+          "needle": "11/12",
+          "stress_16k_pass": "2/2",
+          "last_tok_kl_vs_bf16": 0.17942,
+          "all_tok_kl_fullvocab": 0.17744,
+          "top1_agree_vs_bf16": 0.875,
+          "router_top8_overlap": 0.9166,
+          "decode_tok_s_short": 85.96,
+          "decode_tok_s_32k": 78.43,
+          "decode_tok_s_124k": 67.83,
+          "vram_peak_nvsmi_mib": 23919
+        }
+      ]
+    }
+  },
+  "workstation_coprocessor": {
+    "hugetlb_swap_gbps": {
+      "fp8_before": 5.79,
+      "fp8_after": 19.72,
+      "fp8_speedup": 3.41,
+      "zl2_before": 5.25,
+      "zl2_after": 14.67,
+      "zl2_speedup": 2.79,
+      "max_abs": 0.0
+    },
+    "prefix_3zone_diff": {
+      "hit_pct": 99.41,
+      "ttft_before_ms": 2371.74,
+      "ttft_after_ms": 94.44,
+      "speedup": 25.1
+    },
+    "tier3_nvme_500k": {
+      "cold_reload_ms": 114.29,
+      "gbps": 6.49,
+      "lmdb_reopen_ms": 0.1,
+      "live_restart_hit_pct": 99.52,
+      "live_ttft_ms": 123.69
+    },
+    "repo_suffix_sam": {
+      "w3_1m_bytes_per_tok": 12.3886,
+      "w3_repo_lookup_us": 0.0199986,
+      "w3_hotsam_lookup_us": 0.279999,
+      "w3_novel0_base_tok_s": 404.582,
+      "w3_novel0_sam_tok_s": 482.804,
+      "w3_novel0_graft_tok_s": 436.346,
+      "w3_novel1_base_tok_s": 383.835,
+      "w3_novel1_sam_tok_s": 383.883,
+      "w3_novel1_graft_tok_s": 370.941,
+      "w3_code_edit_base_tok_s": 1331.39,
+      "w3_code_edit_sam_tok_s": 1894.23,
+      "w3_code_edit_graft_tok_s": 1747.32,
+      "w3_code_edit_repo_tok_s": 2235.13,
+      "w4_cpu_mask_us": 0.4,
+      "w4_gpu_mask_kernel_us": 1.856,
+      "w4_json_jf_tok_s": 567.043,
+      "w4_json_jf_steps": 5,
+      "w4_json_jf_acc": 3,
+      "w4_json_plain_tok_s": 172.549,
+      "w4_json_plain_steps": 3,
+      "w4_json_plain_acc": 1,
+      "w4_speedup_vs_plain": 3.28628,
+      "zero_page_leak": true
+    },
+    "grammar_jump_forward": {
+      "cpp_cpu_mask_us": 0.4,
+      "cpp_gpu_mask_us": 1.856,
+      "json_jf_tok_s": 567.043,
+      "json_plain_tok_s": 172.549,
+      "speedup": 3.28628,
+      "llguidance_tekken_med_us": 20.92,
+      "caveat": "C++20 JsonGrammarGuide enforces valid JSON syntax + ordered required keys only (8/10 samples contained null; task_meta.id emitted int 1 for type:string). Strict full-CFG value typing lives in Python llguidance."
+    },
+    "xxh3_128_1m_ms": {
+      "cpp_raw": 0.1553,
+      "cpp_page_chain": 0.3636,
+      "py_raw": 0.0566
+    },
+    "sandbox_overlayfs": {
+      "parallel_4_ok": true,
+      "overlay_ok": true,
+      "lowerdir_clean": true,
+      "net_blocked": true,
+      "reset_ms_max": 0.23,
+      "tmpfs_total_gib": 6.0,
+      "tmpfs_used_mib": 0.0,
+      "parallel_elapsed_ms": [
+        12.2,
+        14.7,
+        13.6,
+        15.9
+      ]
+    },
+    "tool_prefetch": {
+      "tier_a_hit_ms": 0.12,
+      "tier_b_warmed": [
+        "hello.py"
+      ],
+      "stale_evicts": 1,
+      "rejected_mutating": 2,
+      "mismatch_miss": true
+    },
+    "effort_router": {
+      "onnx_path": "results/w8_models/w8_effort_int8_rr.onnx",
+      "ops": [
+        "Add",
+        "Cast",
+        "DynamicQuantizeLinear",
+        "MatMulInteger",
+        "Mul",
+        "Relu"
+      ],
+      "providers": [
+        "CPUExecutionProvider"
+      ],
+      "reduce_range": true,
+      "vram_delta_mib": 0.0,
+      "median_ms": 0.0827,
+      "decisions": {
+        "low": {
+          "tier": "low",
+          "max_tokens": 8192,
+          "think": 2048,
+          "ans": 2048,
+          "conf": 0.9904
+        },
+        "high": {
+          "tier": "high",
+          "max_tokens": 32768,
+          "think": 16384,
+          "ans": 8192,
+          "conf": 0.9011
+        },
+        "max": {
+          "tier": "max",
+          "max_tokens": 65536,
+          "think": 32768,
+          "ans": 16384,
+          "spawn_4branch": true,
+          "conf": 0.9966
+        }
+      }
+    },
+    "repo_brain": {
+      "files": 91,
+      "sync1_ms": 6922.24,
+      "sync2_ms": 7.33,
+      "query1_ms": 48.25,
+      "query2_ms": 52.14,
+      "vram_delta_mib": 0.0
+    },
+    "cpu_librarian": {
+      "eval_tok_s": 33.8,
+      "elapsed_ms": 3061.7,
+      "vram_delta_mib": 0.0
+    }
+  },
+  "soak_25min": {
+    "duration_s": 1504.59,
+    "waves_completed": 199,
+    "total_requests": 3382,
+    "total_errors": 0,
+    "cancels_total": 394,
+    "prefix_cache_hits": "585/588",
+    "prefix_cache_hit_pct": 99.5,
+    "tool_roundtrips": "197/197",
+    "hostile_probes": "197/197",
+    "parity_checkpoints": "10/10 semantic, 9/9 post-baseline bitwise",
+    "vram_steady_delta_mib": 0.0,
+    "peak_core_temp_c": 65.42,
+    "power_limit_w": 420.0,
+    "leaked_pages": 0,
+    "non_access_journal_errors": 0,
+    "hard_gates_passed": "10/10"
+  },
+  "progression_waterfall_stock_420w": [
+    {
+      "stage": "Py/Triton Linux",
+      "b1_tok_s": 124.5,
+      "b8_agg_tok_s": null,
+      "pp32k_tok_s": 2173.5
+    },
+    {
+      "stage": "Paged+RowFP8",
+      "b1_tok_s": 133.82,
+      "b8_agg_tok_s": 377.79,
+      "pp32k_tok_s": 4094.0
+    },
+    {
+      "stage": "sm_120a CUDA",
+      "b1_tok_s": 234.2,
+      "b8_agg_tok_s": 556.49,
+      "pp32k_tok_s": 3700.8
+    },
+    {
+      "stage": "Shortlist+G2",
+      "b1_tok_s": 261.09,
+      "b8_agg_tok_s": 606.92,
+      "pp32k_tok_s": 3817.9
+    },
+    {
+      "stage": "2-Stream+TC",
+      "b1_tok_s": 306.31,
+      "b8_agg_tok_s": 1628.18,
+      "pp32k_tok_s": 4085.5
+    },
+    {
+      "stage": "C++20 0-PyTorch",
+      "b1_tok_s": 305.23,
+      "b8_agg_tok_s": 1628.13,
+      "pp32k_tok_s": 8568.7
+    },
+    {
+      "stage": "Norm+Bucket+SL",
+      "b1_tok_s": 332.9,
+      "b8_agg_tok_s": 1745.58,
+      "pp32k_tok_s": 8669.2
+    }
+  ],
+  "appendix_b_daily_tuned_420w": {
+    "label": "Appendix B \u2014 Daily Efficiency Profile (NOT used in headline paper tables)",
+    "profile": {
+      "gpc_offset_mhz": 250,
+      "mem_offset_nvml": 3200,
+      "mem_offset_rep_mhz": 1600,
+      "mem_clock_mhz": 15401,
+      "max_gr_cap_mhz": 2790,
+      "power_limit_w": 420.0,
+      "active_pstate_compute": "P1",
+      "nvml_mem_unit_scale": 2,
+      "systemd_service": "rtx5090-silicon-tune.service"
+    },
+    "gate1_bw": {
+      "ok": true,
+      "med_gbps": 1669.55,
+      "bw_gain_pct": 10.53,
+      "cv_pct": 0.054,
+      "bw_ratio": 0.9904
+    },
+    "gate2_hammer": {
+      "ok": true,
+      "duration_s": 1800,
+      "passes": 49682,
+      "errs": 0,
+      "drop_pct": 0.132,
+      "peak_temp_c": 60.43,
+      "peak_power_w": 388.41
+    },
+    "gate3_gpu_burn": {
+      "ok": true,
+      "rc": 0,
+      "gpu_ok": true,
+      "max_errors": 0,
+      "abort_reason": null,
+      "steady_gflops": 89867.0,
+      "med_gr_mhz": 2190,
+      "med_mem_mhz": 15401,
+      "peak_temp_c": 64.46,
+      "peak_power_w": 420.07,
+      "peak_fan_pct": 98,
+      "xid_delta": 0,
+      "sw_thermal_seen": false,
+      "hw_thermal_seen": false,
+      "note": "Clean 300s exit confirmation following 40+ min continuous error-free deadlocked-pipe burn at 420W/64.5C/15401MHz/0 Xids"
+    },
+    "gate4_kernels": {
+      "ok": true,
+      "t2048_ms": 198.97,
+      "t2048_tok_s": 10292.8,
+      "fp8_32k_ms": 3767.12,
+      "fp8_32k_tok_s": 8698.4,
+      "fp8_det_max_abs": 0.0,
+      "zl2_32k_ms": 3869.27,
+      "zl2_32k_tok_s": 8468.8,
+      "zl2_det_max_abs": 0.0
+    },
+    "gate4_engine": {
+      "fp8_b1_stream_tok_s": 343.246,
+      "fp8_b1_graph_tok_s": 342.894,
+      "fp8_b4_stream_agg_tok_s": 997.695,
+      "fp8_b4_graph_agg_tok_s": 1001.64,
+      "fp8_b8_stream_agg_tok_s": 1829.88,
+      "fp8_b8_graph_agg_tok_s": 1828.07,
+      "zl2_b1_stream_tok_s": 330.644,
+      "zl2_b8_stream_agg_tok_s": 1775.55,
+      "zl2_128k_b1_graph_tok_s": 289.819,
+      "fp8_edit_eq1_tok_s": 1827,
+      "zl2_edit_eq1_tok_s": 1839.3,
+      "fp8_novel0_tok_s": 477.551,
+      "fp8_novel1_tok_s": 382.441
+    },
+    "parity_10x_live_sha256_match": "10/10",
+    "xid_count_total": 0,
+    "paired_apt_hold_packages": 63
+  },
+  "licenses": {
+    "core_engine_kernels_weights": "MITNC-1.0 + COMMERCIAL_LICENSE.md (Apache-2.0 commercial dual license)",
+    "upstream_model": "Mistral 5 Ecosystem Open-Weight License (modified MIT, 2026 - Mistral)",
+    "reproduce_tests_bench_dataset": "Apache-2.0",
+    "paper_figures_tables_docs": "CC-BY-4.0 (PAPER_LICENSE)",
+    "commercial_contact": "chafik.moucharaf@encodex.ai"
+  }
+}

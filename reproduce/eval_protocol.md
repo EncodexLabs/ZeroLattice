@@ -27,7 +27,7 @@ Rival entries marked `[Published]` cite verbatim numbers from each author's publ
 - `Strata 0.2.35` (`Compact 38.15 GB` / `Ultra 50.70 GB`): hybrid VRAM + DDR5 RAM offloaded engine (NOT pure VRAM); Golden-36 (`5,760t`) KLD/Top-1.
 
 ## 4. Hardware, Power & Roofline Logging
-- Single `RTX 5090` (`sm_120`, `32,607 MiB` physical VRAM, `1,564.9 GB/s` GDDR7 peak, `517.5 W` power limit).
+- Single `RTX 5090` (`sm_120a`, `32,607 MiB` physical VRAM, `1,564.9 GB/s` GDDR7 peak, factory-stock **`420.00 W`** longevity power limit for all `v2.0.0` headline benchmarks; historical `v1` Python/Triton archive files in `reproduce/results_frozen/` ran at stock `517.5 W`).
 - Telemetry polled continuously via:
   `nvidia-smi --query-gpu=timestamp,memory.used,power.draw,temperature.gpu,clocks.sm,clocks.mem,utilization.gpu --format=csv,nounits -l 1`
 - Expected thermal/driver latency tolerance across independent replications: **`±2–5%`** on TTFT, TPOT, and steady-state `tok/s`.

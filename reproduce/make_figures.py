@@ -1,6 +1,7 @@
-"""Stage 2 — 5 Publication-Quality Vector PDF + 300-DPI PNG Figures (Okabe-Ito Palette, pdf.fonttype=42).
+"""Historical v1 Archive Figure Generator — Reads reproduce/results_frozen/*.json only.
 
-Reads 100% programmatically from results/paper_frozen/*.json. Zero hardcoded fake data!
+For canonical ZeroLattice v2 figures, run `python3 paper/generate_figures_v2.py` (reads benchmarks.json).
+Outputs strictly to `reproduce/generated/v1/figures/` so canonical `paper/figures/` are never overwritten.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = ROOT / "reproduce" / "results_frozen"
-OUT = ROOT / "paper" / "figures"
+OUT = ROOT / "reproduce" / "generated" / "v1" / "figures"
 
 # Colorblind-safe Okabe-Ito academic palette
 C_BLUE = "#0072B2"

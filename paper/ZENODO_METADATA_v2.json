@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "title": "ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-29",
+    "version": "2.0.0",
+    "description": "Full-stack single-GPU inference systems paper combining 2.18 bpw ZeroLattice compression, 2.0M 2-bit rotated sparse KV (1,424 B/tok) with Dual-Profile FP8/ZL2 routing, zero-PyTorch Blackwell sm_120a C++20 runtime (2-stream MoE || Mixer overlap, mathematically lossless Cauchy-Schwarz lm_head shortlist, 0.495 GiB 1.125 bpw RHT-128 MTP-3 with exact 0.0 GDP rollback), and bare-metal Linux workstation optimization (HugeTLB, io_uring O_DIRECT slabs, ten CCD0/CCD1 workstation co-processor subsystems). Headline benchmarks run at factory-stock 420.00 W clocks on 1x RTX 5090.",
+    "creators": [
+      {"name": "Moucharaf, Chafik", "affiliation": "Encodex Research"},
+      {"name": "Gupta, Ashish", "affiliation": "Encodex Research"},
+      {"name": "Adhikari, Prayush", "affiliation": "Encodex Research"}
+    ],
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "keywords": [
+      "blackwell", "rtx-5090", "sm_120a", "2-bit-kv", "mtp", "long-context",
+      "cpp20", "mixture-of-experts", "quantization", "hugetlb", "io_uring",
+      "workstation-optimization", "single-gpu-inference"
+    ],
+    "related_identifiers": [
+      {"identifier": "https://github.com/EncodexLabs/ZeroLattice", "relation": "isSupplementedBy", "scheme": "url"},
+      {"identifier": "https://github.com/EncodexLabs/zerolattice_test_kernels", "relation": "isSupplementedBy", "scheme": "url"},
+      {"identifier": "https://huggingface.co/EncodexLabs", "relation": "isSupplementedBy", "scheme": "url"}
+    ],
+    "notes": "License Split: Paper/figures/tables/docs CC-BY-4.0; reproduce/, tests/, bench/ & ZeroLattice-Benchmarks Apache-2.0; core engine, kernels & quantized weights MITNC-1.0 with Apache-2.0 commercial dual license via chafik.moucharaf@encodex.ai. Upstream model: Mistral 5 Ecosystem Open-Weight License (2026 - Mistral)."
+  }
+}

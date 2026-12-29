@@ -151,7 +151,7 @@ def test_cli_quantize_honest_exit_and_eval_audit_flag(capsys: pytest.CaptureFixt
     aq = parser.parse_args(["quantize", "--base-model", "m", "--recipe", "r.json", "--out-dir", "out"])
     rc = aq.fn(aq)
     assert rc == 2
-    assert "v0.2.0" in capsys.readouterr().err
+    assert "v2.1" in capsys.readouterr().err
 
     ae = parser.parse_args(["eval", "--suite", "audit"])
     assert ae.fn(ae) == 2

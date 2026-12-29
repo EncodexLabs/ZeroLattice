@@ -1,0 +1,225 @@
+{
+  "schema": "zerolattice.release_manifest.v2",
+  "version": "2.0.0",
+  "base_engine_tag": "engine-m09-done",
+  "base_engine_commit": "3634e8f6cea83d4ec8103110fbb41c132d3acad7",
+  "mtp_export": {
+    "file": "mtp_1bit.safetensors",
+    "tensor_count": 31,
+    "bytes": 531761544,
+    "format": "mtp_1bit_rht128_v1",
+    "stats": {
+      "experts_bytes": 452984832,
+      "experts_mib": 432.0,
+      "dense_bytes": 78770688,
+      "dense_mib": 75.12,
+      "total_bytes": 531755520,
+      "total_mib": 507.12,
+      "total_gib": 0.4952,
+      "moe_bpw": 1.125,
+      "elapsed_s": 2.68
+    },
+    "orig_sha256_verified": {
+      "w1_bits": true,
+      "w1_sc": true,
+      "w2_bits": true,
+      "w2_sc": true
+    }
+  },
+  "artifacts": {
+    "mtp_1bit.safetensors": {
+      "bytes": 531761544,
+      "sha256": "15989dfcf073e89e489d6890dc6cc02aba3b826b69294bc872cacb62c7d514da"
+    },
+    "zerolattice_m5.zlbin": {
+      "bytes": 29460394752,
+      "sha256": "2b1197fc752c224b39ef9eeb0795ec1f41e59e5078ffaaa71c0d6a2134ca0cc0"
+    },
+    "m07_kernel_refs.bin": {
+      "bytes": 37295360,
+      "sha256": "578da05cb032230edf890125393f87ef337f8c4d96fda74ce5eafdfb48b905c6"
+    },
+    "m07_engine_refs.bin": {
+      "bytes": 120595456,
+      "sha256": "c77d3f949795fe5d31de0384c5fcd4a917faab307939cec89159303ce8bcae55"
+    },
+    "hf_safetensors/model-00001-of-00007.safetensors": {
+      "bytes": 4623789780,
+      "sha256": "d10525800e078c85026d4db74998cf90cbd04cf2f13fa2a5b42ae2106829f4ad"
+    },
+    "hf_safetensors/model-00002-of-00007.safetensors": {
+      "bytes": 4575357240,
+      "sha256": "0a568ef58724fbd2e604bb1a73cec72a43445119f50f09d71296934abdb8c1b3"
+    },
+    "hf_safetensors/model-00003-of-00007.safetensors": {
+      "bytes": 4589366572,
+      "sha256": "37a22e0a6f7569603283e4ef2e2f07d25cf0b8b0ef5995a9b427a06699e4b0ec"
+    },
+    "hf_safetensors/model-00004-of-00007.safetensors": {
+      "bytes": 4579852292,
+      "sha256": "96405090dfcacbba1ecdeac863e829e3369d33a042619973e9d38fd3b3eb68c0"
+    },
+    "hf_safetensors/model-00005-of-00007.safetensors": {
+      "bytes": 4607377932,
+      "sha256": "aeb5b3e865cd417a7f19d2e227706e42b55c56976b6c9dd23b1031a557744ebd"
+    },
+    "hf_safetensors/model-00006-of-00007.safetensors": {
+      "bytes": 4638124976,
+      "sha256": "f3fb447236c5e92911d72f578bb71c3456ca55cd119c959b95eff288f6f9aaf4"
+    },
+    "hf_safetensors/model-00007-of-00007.safetensors": {
+      "bytes": 1147951904,
+      "sha256": "7ae6972c39badaae68f2f984a2853b9dcbef18b304296ccc182bc50ff590dcc0"
+    },
+    "hf_safetensors/model.safetensors.index.json": {
+      "bytes": 140358,
+      "sha256": "75f69ad684eefc23134f786ace9c5b2de75f7d1b1b33fdcdf41f9b74c3c7610f"
+    },
+    "hf_safetensors/config.json": {
+      "bytes": 1137,
+      "sha256": "28b8e9479187149ffb2ce40b7e2dbc116feab24a981da3eb2ac47f2708ae6d37"
+    },
+    "hf_safetensors/params.json": {
+      "bytes": 3908,
+      "sha256": "71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297"
+    },
+    "hf_safetensors/chat_template.jinja": {
+      "bytes": 876,
+      "sha256": "0d15a6b5cb1db996c721bed891aae8fd9d21e3a61f91f4a5a4fbbb1e11b7fc3b"
+    },
+    "hf_safetensors/tekken.json": {
+      "bytes": 33528416,
+      "sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c"
+    },
+    "hf_safetensors/export_audit.json": {
+      "bytes": 951,
+      "sha256": "85aa3689f2079e8331f982a81d3fdca64cb8dc22eae565c2a554df70a03d8704"
+    },
+    "bin/zerolattice_profile": {
+      "bytes": 15458144,
+      "sha256": "e1ac00c5be63406ebcf0b7b1f1ffa2ab3e94a13100a129400ff29aa82cba310e"
+    },
+    "bin/zerolattice_server": {
+      "bytes": 15731456,
+      "sha256": "6363d1c5c0a4e538d22c175d349160ffa0402ab23443bae4a986924ba0965160"
+    },
+    "bin/zerolattice_test": {
+      "bytes": 137848,
+      "sha256": "d6c5f0120e1a6c2b36513f5e8c5eac52b304564524eb7c5de8a811099f74303b"
+    },
+    "bin/zerolattice_test_engine": {
+      "bytes": 15599656,
+      "sha256": "21c0e3e3382e1218fd3d47fe7a1f92a43f8d34d3baeca8713d3b076b320ebf64"
+    },
+    "bin/zerolattice_test_kernels": {
+      "bytes": 14498312,
+      "sha256": "734f106654389963cbb65c3a447f147ce30453cdf07325d853f0c67240250d2e"
+    },
+    "bin/zerolattice_test_tier3": {
+      "bytes": 15123280,
+      "sha256": "c346f11a12d0477e4830f675f49499a762664df34e609273d44b1d9942626937"
+    },
+    "bin/zerolattice_test_w3_w4": {
+      "bytes": 15409712,
+      "sha256": "c81a1fc30e54315e5928951a075907c61c0353f1a2fc263b575a7068ca5e9a05"
+    }
+  },
+  "zl_prefill_hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
+  "zl_prefill_hotfix_note": "Removed unused dsa_pf_quant_append_fp8_kernel in dv.is_zl2 branch and passed ws.dsa_wi_raw to zl2_pf_box_coarse_kernel and zl2_pf_fine_score_kernel; added dsa_zl2_prefill_2560_idx test + spec warmup in NIAH.",
+  "hotfix_binaries_sha256": {
+    "zerolattice_server": "003a3057f412763770a209a3739a417960c29ac4ffe7094cf5cae329ab1e67ae",
+    "zerolattice_test_kernels": "26c1ee255d5a29bc480015da508154b8ca48ea848bd7dd711382726756378322",
+    "zerolattice_test_engine": "31eace397f3599aa4b0a61881b10d36b18500db002797787e997afefefb2eae3",
+    "zerolattice_profile": "7405f2dba0690628e75db2b35c5b696b87324d0e9d51ffe5d0efe8542e868b6d",
+    "zerolattice_test_tier3": "a32825f3ee7ac68cd00d0a06225f5e5073f5a43a560c044362eabdfe7d3e9921",
+    "zerolattice_test_w3_w4": "eff8943d42e0563f58154eafcd71e493b229f1408beace702030a37183c124c5"
+  },
+  "date": "2026-12-29",
+  "release_tag": "v2.0.0",
+  "published_surface_artifacts": {
+    "benchmarks.json": {
+      "bytes": 50444,
+      "sha256": "2f8eb3d444eaa21cb41e3e7b9d8bc4105b13e118b91e441c5717f950f993edb8"
+    },
+    "llms.txt": {
+      "bytes": 5483,
+      "sha256": "7122b884250fe41da97b073c7a0e195c74b8ed43cc1435558e9c6b27748cefcb"
+    },
+    "CITATION.cff": {
+      "bytes": 1093,
+      "sha256": "5426ff31403d271fa1200fb7d41229b57211ceb1d76bc1f0f787322cc17ac02b"
+    },
+    "LICENSE": {
+      "bytes": 5946,
+      "sha256": "e72de6b061939f5dbe16c208db14e96f634a8aaf50b66bf70439f53fbd797522"
+    },
+    "COMMERCIAL_LICENSE.md": {
+      "bytes": 1873,
+      "sha256": "e003e82b819d47512ce5bc03b5eb8866f0dd54df674fabde76c34caa8195034f"
+    },
+    "PAPER_LICENSE": {
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "reproduce/LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "README.md": {
+      "bytes": 10766,
+      "sha256": "f23fe77a9c80e43d188b27589a03afe72d7ec38d12fcf4f6c12b1c4c2bc16059"
+    },
+    "paper/ZeroLattice_Paper_v2.pdf": {
+      "bytes": 330392,
+      "sha256": "f61e6f066f255e5bae6af6e2d944b25d71fb8f8ef8a8ccdacf8209d5162955fc"
+    },
+    "paper/arxiv_zerolattice_v2.tar.gz": {
+      "bytes": 157947,
+      "sha256": "d42e4abded7dcd181e7f8d3038b4429df870b81088fa8e6cbf16c808e9c41c81"
+    },
+    "paper/index.html": {
+      "bytes": 14251,
+      "sha256": "1fbe99c9626cd0eaf9cfd5239d9fcdef6443653141e5d55b0d98affd0e391921"
+    },
+    "paper/generated/metrics_v2.tex": {
+      "bytes": 2371,
+      "sha256": "cb737197915a96a9df5cb1e0680787b052b04314f3eb96d895bbc82e148946f1"
+    },
+    "paper/ZENODO_METADATA_v2.json": {
+      "bytes": 2126,
+      "sha256": "04dccdfbb3ed49c5ac05c1ef5833259c023a7236b77f0bae36c5236c495317ff"
+    },
+    "docs/END_TO_END_OPTIMIZATION.md": {
+      "bytes": 10102,
+      "sha256": "9dc764d464275354cb711e1c2b6a892c6451c988909c833d6ecc05be8da0660f"
+    },
+    "docs/HOW_WE_BUILT_IT.md": {
+      "bytes": 9585,
+      "sha256": "765c0bd65cbcef2e34a1039b176d290db6284479c79526c9e118afdf4f05391d"
+    },
+    "docs/ARCHITECTURE_END_TO_END.md": {
+      "bytes": 8169,
+      "sha256": "495246f753e3e63ecee10892214bed2d23ccbab3efbd76ac859f8fe2560a6381"
+    },
+    "docs/ROOFLINE_FORENSICS.md": {
+      "bytes": 5325,
+      "sha256": "1d542f2fa45fa56edc51885b13cf215964574b5ea15cf187c30b80423d591eef"
+    },
+    "docs/GRAVEYARD.md": {
+      "bytes": 30341,
+      "sha256": "67c09757d56c254955d21588f4b5d95d0784d4ca2496309264969387f1a2e7ce"
+    },
+    "docs/MODEL_ADAPTATION_GUIDE.md": {
+      "bytes": 4484,
+      "sha256": "9a0a56beec1f32bdf7abc541f8aace466dc0b57461f2c0ab11db87795267a51d"
+    }
+  },
+  "milestone_ledger_summary": {
+    "M01_to_M03": "Linux port, PagedDSAPool, RowFP8, 2.15 bpw ZL2 rotated sparse KV, 2.0M context fit",
+    "M04_to_M06": "sm_120a CUDA/PTX kernels, lossless Cauchy-Schwarz lm_head shortlist, 2-stream MoE || Mixer overlap (+16.9% B=1, 2.45x B=8)",
+    "M07": "Standalone zero-PyTorch C++20 runtime (422 MiB RSS, ~3.5s boot) + 0.495 GiB 1.125 bpw RHT-128 MTP-3 + exact 0.0 GDP rollback",
+    "M08": "25-min chaotic production soak (3,382 reqs, 10/10 gates, 0 errs, 0 leaks) + Dual-Profile FP8/ZL2 routing",
+    "M09": "Blackwell roofline & scheduler pass (332.90 B=1, 1,745.58 B=8, 867.58 live 100k swarm) + 10 workstation co-processor subsystems (HugeTLB, io_uring O_DIRECT, CCD0/CCD1) + Appendix B 420 W daily profile",
+    "v2_release": "zl_prefill.cu ZL2 indexer scale hotfix (53a841b) + full public external benchmarks (AIME25 avg@16, LCB v6 hidden avg@3, MRCR, head-to-head SWE-bench Verified & Terminal-Bench 2.0)"
+  }
+}

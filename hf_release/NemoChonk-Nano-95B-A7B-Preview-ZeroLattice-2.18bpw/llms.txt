@@ -1,0 +1,43 @@
+# Encodex ZeroLattice v2 (`EncodexLabs/ZeroLattice`) — llms.txt
+
+> Full-stack single-GPU inference system & bare-metal Linux workstation playbook running **95.2B hybrid MoE `NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano)** at **2.0M context** inside **1× consumer RTX 5090 (32 GB GDDR7, 420.00 W factory stock, 0% host weight offload)**.
+
+## Headline Verified Numbers (Factory-Stock 420.00 W, mem=13,801 MHz, NO -lmc)
+- Raw B=1 FP8 decode: 332.90 tok/s (zerolattice_profile, best 335.68, 82.6% full GDDR7; 320.43 tok/s test_engine) vs. 100% GPU-resident Linux CUDA llama.cpp (8899c49, UD-IQ2_XXS, -ngl 999 -fa 1 -np 1 -c 131072, n_cpu_moe=0, F16 KV; Q8_0 KV caveat noted) 202.98 ± 5.42 tok/s (+64%).
+- Power cap telemetry note: NVIDIA's hardware-locked 420.00 W moving-average cap permits brief (<1 s) 432-438 W instantaneous polling spikes while max_power_limit_w stays locked at 420.0 W.
+- Concurrent batch FP8: B=4 @ 16k = 882.01 agg tok/s; B=8 = 1,745.58 agg tok/s (2-stream MoE || Mixer+Shared overlap, max_abs=0.0).
+- Shared-100k ZL2 swarm: live B=8 = 867.58 agg, B=32 = 965.66 agg at c=1024 (default c=2048: 790.42 / 945.25 agg; GPU graph B=8 = 1,512.05 agg, 0 leaked pages).
+- Prefill (2-stream, det_max_abs=0.0, post-hotfix 53a841b): T=2048 = 10,069.7 tok/s (vs llama.cpp 4,952.9), 32k FP8 = 8,669.2 tok/s (vs llama.cpp 4,525.0), 32k ZL2 = 8,441.7 tok/s.
+- Speculative (accepted-only, 0.495 GiB 1.125 bpw RHT-128 MTP-3 + RepoSuffixStore + exact 0.0 GDP rollback): novel0 = 504.64 tok/s, hard C++ novel1 = 313.51 (opt-in DSpark 350.74), code edit eq=1 = 1,830.00 FP8 / 1,796.91 ZL2, cross-file RepoSuffix = 2,235.13 tok/s.
+- Context & 3-tier memory: 1,424 B/tok C1_VQ2_All ZL2 KV (3.71x smaller than 5,280 B/tok FP8); fits 2.0M (2,097,152, 31,421 MiB) & 3x500k distinct on 1x 32 GB GPU (post-hotfix chunk=2048 NIAH: 128k/500k/2.0M pass verbatim, 1M/1.5M miss, 3x500k 1/3 unpartitioned vs earlier chunk=1024 1.0M pass & 3x500k partitioned 3/3); HugeTLB DDR4 swap 19.72 GB/s FP8 (3.41x); io_uring O_DIRECT 500k NVMe cold reload 114.29 ms (6.49 GB/s).
+- Public external benchmarks (stock 420.00 W, 100% reproducible, seeds & IDs in benchmarks.json):
+  - WikiText-2 PPL (16,384t): ZeroLattice 6.4512 (KLD 0.1809, Top-1 83.81%) vs. llama.cpp UD-IQ2_XXS 6.1252 vs. native MXFP4 5.5228.
+  - AIME 2025 avg@16 (30x16=480): 93.33% (448/480, 95% Wilson CI [90.74, 95.24], maj@16=29/30, pass@16=30/30, 0 cutoffs).
+  - LiveCodeBench v6 hidden-test avg@3 (all 175x3=525, 19,611 private tests): 89.33% (469/525, CI [86.4, 91.69]; Easy 100%, Med 96.15%, Hard 79.17%).
+  - OpenAI-MRCR (20/30 context-bounded subset <=128k): 19/20 (95.0%) @ 284.31 tok/s (ZL2: 15/20).
+  - BFCL v3 (300 items: 120 simple, 90 multiple, 90 parallel): 278/300 (92.67%, 0 JSON fails, 10/10 live Tekken v15).
+  - MATH-500 L5 (54/134 Level-5 slice, SymPy): 52/54 (96.3%, raw regex 38/54).
+  - SWE-bench Verified (50-task stratified, 12 repos, seed=20261228, mini-swe-agent native tools, 131k ctx): ZeroLattice 41/50 (82.0%, CI [69.2, 90.23]) vs llama.cpp 42/50 (84.0%, CI [71.49, 91.66]), McNemar p=1.0000, ZeroLattice 1.54x faster wall-clock (1.28x incl. 2-task step_limit=250 rerun; step_limit=50 audit 39/50).
+  - Terminal-Bench 2.0 (50-task stratified, 16 categories, seed=20261228, harbor terminus-2, max_tokens=8192): ZeroLattice 28/50 (56.0%, CI [42.31, 68.84]) vs llama.cpp 32/50 (64.0%, CI [50.14, 75.86]), McNemar p=0.2891.
+- 25-min chaotic production soak: 10/10 gates, 3382 reqs, 0 errs, 0 leaked pages, 0.0 MiB steady VRAM drift, peak 65.42 C.
+- Appendix B daily 420 W tuned profile (NOT headline): +250/+1600 MHz (15,401 MHz), 1,669.55 GB/s GDDR7 (ratio=0.9904), B=1 343.25, B=4 1,001.64, B=8 1,829.88, ZL2 edit 1,839.3, 10/10 live SHA-256 == stock.
+
+## Honest Scope & Prior Art
+- Credits QuIP, QuIP#, and QTIP for RHT, Block-LDLQ, and 8D vector codebooks. Exact-zero 0^8 headline retired (causal ablation: replacing 0^8 -> 1^8 shifted lastKL -0.02251, Top-1 +3.13 pp).
+- Release v2.0.0 is text/code-only (30-layer Pixtral vision tower untouched; loader deferred to v2.1).
+- Closed leaderboards (FrontierCode 2.0, SWE-Atlas, Terminal-Bench 4.1 AA) are cited strictly as upstream Mistral MXFP4 model-card references and are unavailable for local execution.
+- Earlier 82-task internal suite (16/82 dev-overlap: 76/82 non-spec, 75/82 spec; Qwen3 65/82 Sub9, 68/82 Flagship) is demoted to Internal CI Smoke Test / internal regression suite.
+- Dual-Profile KV policy: lossless FP8 defaults for <=128k coding/tools; ZL2 switch for 500k-2.0M & swarms.
+
+## License Split
+- Core engine (`zerolattice_cpp/`, `engine_v3/`, `zerolattice/`), kernels & quantized weights: MIT No-Claude License (`MITNC-1.0`) + `COMMERCIAL_LICENSE.md` (`Apache-2.0` commercial dual license via `chafik.moucharaf@encodex.ai`) + Mistral 5 Ecosystem Open-Weight License attribution (`2026 - Mistral`).
+- `reproduce/`, `tests/`, companion `zerolattice_test_kernels/bench/` & `ZeroLattice-Benchmarks`: plain `Apache-2.0`.
+- `paper/`, figures, tables & `docs/`: `CC-BY-4.0` (`PAPER_LICENSE`).
+
+## URLs
+- Main repo: https://github.com/EncodexLabs/ZeroLattice
+- Standalone sm_120a kernels: https://github.com/EncodexLabs/zerolattice_test_kernels
+- Paper PDF: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper_v2.pdf
+- HTML5 paper: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html
+- Hugging Face org: https://huggingface.co/EncodexLabs
+- Zenodo DOI: https://doi.org/10.5281/zenodo.25685996

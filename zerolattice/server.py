@@ -187,7 +187,7 @@ def create_app(
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse, StreamingResponse
 
-    app = FastAPI(title="Encodex ZeroLattice Server", version="0.1.0")
+    app = FastAPI(title="Encodex ZeroLattice Server", version="2.0.0")
     gpu_lock = threading.Lock()
 
     def _to_input_tensor(ids_l: list[int]) -> Any:

@@ -1,4 +1,4 @@
-"""Automated paper-to-artifact alignment check for Encodex ZeroLattice (Apache-2.0)."""
+"""Automated paper-to-artifact alignment check for Encodex ZeroLattice v2 (Apache-2.0)."""
 
 from __future__ import annotations
 
@@ -9,12 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = ROOT / "reproduce" / "results_frozen"
-GEN = ROOT / "reproduce" / "generated"
 PAPER = ROOT / "paper"
 
 
 def main() -> int:
-    # 1. Verify SHA256SUMS.txt
+    # 1. Verify frozen V1 historical SHA256SUMS.txt
     sums_path = FROZEN / "SHA256SUMS.txt"
     assert sums_path.exists(), f"Missing {sums_path}"
     for line in sums_path.read_text(encoding="utf-8").splitlines():
@@ -26,53 +25,62 @@ def main() -> int:
         actual = hashlib.sha256(fp.read_bytes()).hexdigest()
         assert actual == expected, f"SHA256 mismatch for {rel}: {actual} != {expected}"
 
-    # 2. Verify generated tables & macros align with frozen JSONs
-    S = json.loads((FROZEN / "SUMMARY.json").read_text(encoding="utf-8"))
-    HW = json.loads((FROZEN / "HARDWARE_ENERGY.json").read_text(encoding="utf-8"))
-    Q3 = json.loads((FROZEN / "qwen3_30b_verified.json").read_text(encoding="utf-8"))
-    zl = S["models"]["zerolattice_2_18bpw"]
+    # 2. Verify canonical V2 benchmarks.json & RELEASE_MANIFEST.json
+    bm = json.loads((ROOT / "benchmarks.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "RELEASE_MANIFEST.json").read_text(encoding="utf-8"))
+    assert bm["schema"] == "zerolattice.benchmarks.v2"
+    assert manifest["schema"] == "zerolattice.release_manifest.v2"
 
-    metrics_tex = (GEN / "metrics.tex").read_text(encoding="utf-8")
-    main_tbl = (GEN / "table_main_mistral5.tex").read_text(encoding="utf-8")
-    q3_tbl = (GEN / "table_qwen3_cross_arch.tex").read_text(encoding="utf-8")
-    abl_tbl = (GEN / "table_ablations.tex").read_text(encoding="utf-8")
-    lc_tbl = (GEN / "table_long_context.tex").read_text(encoding="utf-8")
+    # 3. Verify generated V2 LaTeX macros align with benchmarks.json
+    metrics_path = PAPER / "generated" / "metrics_v2.tex"
+    assert metrics_path.exists(), f"Missing {metrics_path}"
+    metrics_tex = metrics_path.read_text(encoding="utf-8")
 
+    zl = bm["headline_stock_420w"]["zerolattice_v2"]
+    ll = bm["headline_stock_420w"]["llamacpp_ud_iq2_xxs_linux_cuda"]
+    q = bm["quality_and_fidelity"]
     checks = [
-        ("ZLSizeGB", f"{zl['size_gb']:.2f}", metrics_tex),
-        ("ZLMoeBPWExact", f"{zl['moe_bpw']:.4f}", metrics_tex),
-        ("ZLWTKLMean", f"{zl['wikitext2']['kld_mean']:.4f}", metrics_tex),
-        ("ZLAIME", f"{zl['external_benchmarks']['aime25']['pct']:.1f}", main_tbl),
-        ("ZLGPQA", f"{zl['external_benchmarks']['gpqa']['pct']:.1f}", main_tbl),
-        ("ZLLCB", f"{zl['external_benchmarks']['lcb_v6']['pct']:.1f}", main_tbl),
-        ("NVSMI128k", f"{int(HW['tiers']['ctx_128k']['nvsmi_peak_mib']):,}", lc_tbl),
-        ("Qwen3_UD_IQ1_S", "60/82", q3_tbl),
-        ("A1b_exact_zero", "0.7131", abl_tbl),
+        ("ZLBOneProfile", f"{zl['raw_b1_fp8_graph_profile_tok_s']:.2f}"),
+        ("LLTG", f"{ll['tg128_tok_s']:.2f}"),
+        ("LLPPL", f"{ll['wikitext2_ppl']['ppl']:.4f}"),
+        ("ZLPPL", f"{q['wikitext2_16384t_full_vocab']['student_ppl']:.4f}"),
+        ("ZLAIMEAvg", f"{q['aime25_avg16_stock_420w']['avg_pct']:.2f}"),
+        ("ZLLCBPrivAvg", f"{q['lcb_v6_private_stock_420w']['avg_pct']:.2f}"),
+        ("ZLSWEZL", f"{q['swebench_verified_50_head_to_head']['zerolattice_v2_fp8']['resolved']}/50"),
+        ("ZLTBZL", f"{q['terminal_bench_2_0_head_to_head']['zerolattice_v2_fp8']['passed']}/50"),
     ]
-    for name, needle, hay in checks:
-        assert needle in hay, f"Sync check failed for {name}: expected {needle!r}"
+    for name, needle in checks:
+        assert needle in metrics_tex, f"Sync check failed for {name}: expected {needle!r}"
 
-    # Verify Qwen3 row count matches JSON
-    assert len(Q3["entries"]) == 5, f"Unexpected Qwen3 entry count: {len(Q3['entries'])}"
+    # 4. Verify bundled V2 paper PDF, arXiv tarball, HTML5 web edition & llms.txt exist
+    for art in (
+        PAPER / "ZeroLattice_Paper_v2.pdf",
+        PAPER / "arxiv_zerolattice_v2.tar.gz",
+        PAPER / "index.html",
+        ROOT / "llms.txt",
+    ):
+        assert art.exists() and art.stat().st_size > 1_000, f"Missing/tiny V2 artifact: {art}"
 
-    # 3. Verify bundled paper PDF & arXiv tarball exist
-    for art in (PAPER / "ZeroLattice_Paper.pdf", PAPER / "arxiv_zerolattice_v1.tar.gz"):
-        assert art.exists() and art.stat().st_size > 10_000, f"Missing/tiny paper artifact: {art}"
-
-    # 4. Verify zero forbidden license typo across repo text files
-    typo_rx = re.compile(r"no-cloud", re.I)
+    # 5. Verify zero forbidden license typos or copyright placeholders across repo text files
+    bad_patterns = [
+        (re.compile(r"no-cloud", re.I), "forbidden 'no-cloud' license typo"),
+        (re.compile(r"Copyright \(c\) \d{4} The Shop"), "stale 'The Shop' copyright placeholder"),
+    ]
     for p in ROOT.rglob("*"):
         if not p.is_file():
             continue
         if any(part in {".git", ".pytest_cache", "__pycache__"} for part in p.parts) or p.name.endswith(".egg-info"):
             continue
-        if p.suffix.lower() in {".md", ".txt", ".py", ".sh", ".tex", ".json", ".toml", ".cff", ".yaml", ".yml"} or p.name in {"LICENSE", "PAPER_LICENSE", "Dockerfile"}:
+        if p.suffix.lower() in {".md", ".txt", ".py", ".sh", ".tex", ".json", ".toml", ".cff", ".yaml", ".yml", ".html"} or p.name in {"LICENSE", "PAPER_LICENSE", "COMMERCIAL_LICENSE.md", "Dockerfile"}:
             if p.name == "check_paper_code_sync.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
-            assert not typo_rx.search(txt), f"Forbidden license typo found in {p.relative_to(ROOT)}"
+            for rx, desc in bad_patterns:
+                assert not rx.search(txt), f"{desc} found in {p.relative_to(ROOT)}"
 
-    print(f"[check_paper_code_sync] PASS (SHA256SUMS OK, bytes={zl['size_bytes']:,}, all tables/artifacts/licenses clean)")
+    print(
+        f"[check_paper_code_sync] PASS (SHA256SUMS OK, V2 metrics/PDF/tarball/HTML/llms.txt synced, licenses clean)"
+    )
     return 0
 
 

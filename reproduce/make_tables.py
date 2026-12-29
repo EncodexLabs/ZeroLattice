@@ -1,12 +1,7 @@
-"""Stage 2 — 100% Programmatic LaTeX Macro & Table Generator (Zero Manual Typing!).
+"""Historical v1 Archive Table Generator — Reads reproduce/results_frozen/*.json only.
 
-Reads ONLY from results/paper_frozen/*.json and emits:
-  paper/generated/metrics.tex
-  paper/generated/table_main_mistral5.tex
-  paper/generated/table_qwen3_cross_arch.tex
-  paper/generated/table_ablations.tex
-  paper/generated/table_long_context.tex
-  paper/generated/table_qualitative.tex
+For canonical ZeroLattice v2 macros & PDF build, run `python3 paper/build_paper_v2.py` (reads benchmarks.json).
+Outputs strictly to `reproduce/generated/v1/` (historical v1 archive tables).
 """
 
 from __future__ import annotations
@@ -17,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = ROOT / "reproduce" / "results_frozen"
-OUT = ROOT / "reproduce" / "generated"
+OUT = ROOT / "reproduce" / "generated" / "v1"
 
 
 def tex_esc(s: Any) -> str:

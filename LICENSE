@@ -6,16 +6,16 @@
 > (see `COMMERCIAL_LICENSE.md`).
 >
 > **Smart License Split:**
-> - Core engine & quantized weights: **MIT No-Claude License (MITNC-1.0)** (below)
-> - Standalone evaluation & reproduction harness (`reproduce/`): plain **Apache-2.0** (`reproduce/LICENSE`)
-> - Research paper, figures & benchmark tables (`paper/`): **CC-BY-4.0** (`PAPER_LICENSE`)
+> - Core engine (`zerolattice_cpp/`, `engine_v3/`, `zerolattice/`), kernels & quantized weights: **MIT No-Claude License (MITNC-1.0)** (below)
+> - Standalone evaluation, tests & reproduction harness (`reproduce/`, `tests/`): plain **Apache-2.0** (`reproduce/LICENSE`)
+> - Research paper, figures, benchmark tables & monographs (`paper/`, `docs/`): **CC-BY-4.0** (`PAPER_LICENSE`)
 
 ---
 
 MIT + NO CLAUDE License (MITNC-1.0)
 SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
-Copyright (c) 2026 The Shop
+Copyright (c) 2026 Encodex
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this

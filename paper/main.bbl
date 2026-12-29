@@ -1,0 +1,113 @@
+\begin{thebibliography}{10}
+
+\bibitem{chee2023quip}
+Jerry Chee, Yaohui Cai, Volodymyr Kuleshov, and Christopher~De Sa.
+\newblock {QuIP: 2-Bit Quantization of Large Language Models With Guarantees}.
+\newblock {\em arXiv preprint arXiv:2307.13304}, 2023.
+
+\bibitem{dadgarnia2026gsq}
+Alireza Dadgarnia, Soroush Tabesh, Mahdi Nikdan, Michael Helcig, Eldar Kurtic,
+  Maximilian Kleinegger, and Dan Alistarh.
+\newblock {GSQ: Highly-Accurate Low-Precision Scalar Quantization for LLMs via
+  Gumbel-Softmax Sampling}.
+\newblock {\em arXiv preprint arXiv:2604.18556}, 2026.
+
+\bibitem{deepseek2025v32}
+DeepSeek-AI, Aixin Liu, Aoxue Mei, Bangcai Lin, Bing Xue, Bingxuan Wang,
+  Bingzheng Xu, Bochao Wu, Bowei Zhang, Chaofan Lin, et~al.
+\newblock {DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models}.
+\newblock {\em arXiv preprint arXiv:2512.02556}, 2025.
+
+\bibitem{egiazarian2024aqlm}
+Vage Egiazarian, Andrei Panferov, Denis Kuznedelev, Elias Frantar, Artem
+  Babenko, and Dan Alistarh.
+\newblock {Extreme Compression of Large Language Models via Additive
+  Quantization}.
+\newblock {\em arXiv preprint arXiv:2401.06118}, 2024.
+
+\bibitem{frantar2022gptq}
+Elias Frantar, Saleh Ashkboos, Torsten Hoefler, and Dan Alistarh.
+\newblock {GPTQ: Accurate Post-Training Quantization for Generative Pre-trained
+  Transformers}.
+\newblock {\em arXiv preprint arXiv:2210.17323}, 2022.
+
+\bibitem{helcig2026rco}
+Michael Helcig and Dan Alistarh.
+\newblock {Model Compression with Exact Budget Constraints via Riemannian
+  Manifolds}.
+\newblock {\em arXiv preprint arXiv:2605.00649}, 2026.
+
+\bibitem{jain2024livecodebench}
+Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida
+  Wang, Armando Solar-Lezama, Koushik Sen, and Ion Stoica.
+\newblock {LiveCodeBench: Holistic and Contamination Free Evaluation of Large
+  Language Models for Code}.
+\newblock {\em arXiv preprint arXiv:2403.07974}, 2024.
+
+\bibitem{jimenez2024swebench}
+Carlos~E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir
+  Press, and Karthik~R. Narasimhan.
+\newblock {SWE-bench: Can Language Models Resolve Real-World GitHub Issues?}
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2024.
+
+\bibitem{terminalbench2025}
+{Laude Institute and Stanford University}.
+\newblock {Terminal-Bench 2.0: A Benchmark for AI Agents in Terminal
+  Environments}.
+\newblock \url{https://www.tbench.ai}, 2025.
+
+\bibitem{lin2023awq}
+Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang,
+  Guangxuan Xiao, Xingyu Dang, Chuang Gan, and Song Han.
+\newblock {AWQ: Activation-aware Weight Quantization for LLM Compression and
+  Acceleration}.
+\newblock {\em arXiv preprint arXiv:2306.00978}, 2023.
+
+\bibitem{malinovskii2024higgs}
+Vladimir Malinovskii, Andrei Panferov, Ivan Ilin, Han Guo, Peter Richt{\'a}rik,
+  and Dan Alistarh.
+\newblock {Pushing the Limits of Large Language Model Quantization via the
+  Linearity Theorem}.
+\newblock {\em arXiv preprint arXiv:2411.17525}, 2024.
+
+\bibitem{mistral2026nemochonk}
+{Mistral AI}.
+\newblock {Mistral 5 Nano -- NemoChonk 95B (Preview)}.
+\newblock
+  \url{https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview}, 2026.
+
+\bibitem{nvidia2025nvfp4}
+NVIDIA, Felix Abecassis, Anjulie Agrusa, Dong Ahn, Jonah Alben, Stefania
+  Alborghetti, Michael Andersch, Sivakumar Arayandi, Alexis Bjorlin, Aaron
+  Blakeman, et~al.
+\newblock {Pretraining Large Language Models with NVFP4}.
+\newblock {\em arXiv preprint arXiv:2509.25149}, 2025.
+
+\bibitem{rouhani2023mxfp}
+Bita~Darvish Rouhani, Ritchie Zhao, Ankit More, Mathew Hall, Alireza
+  Khodamoradi, Summer Deng, Dhruv Choudhary, Marius Cornea, Eric Dellinger,
+  Kristof Denolf, et~al.
+\newblock {Microscaling Data Formats for Deep Learning}.
+\newblock {\em arXiv preprint arXiv:2310.10537}, 2023.
+
+\bibitem{siems2025deltaproduct}
+Julien Siems, Timur Carstensen, Arber Zela, Frank Hutter, Massimiliano Pontil,
+  and Riccardo Grazzi.
+\newblock {DeltaProduct: Improving State-Tracking in Linear RNNs via
+  Householder Products}.
+\newblock {\em arXiv preprint arXiv:2502.10297}, 2025.
+
+\bibitem{tseng2024quipsharp}
+Albert Tseng, Jerry Chee, Qingyao Sun, Volodymyr Kuleshov, and Christopher~De
+  Sa.
+\newblock {QuIP\#: Even Better LLM Quantization with Hadamard Incoherence and
+  Lattice Codebooks}.
+\newblock {\em arXiv preprint arXiv:2402.04396}, 2024.
+
+\bibitem{tseng2024qtip}
+Albert Tseng, Qingyao Sun, David Hou, and Christopher~De Sa.
+\newblock {QTIP: Quantization with Trellises and Incoherence Processing}.
+\newblock {\em arXiv preprint arXiv:2406.11235}, 2024.
+
+\end{thebibliography}
