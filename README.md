@@ -11,7 +11,7 @@
 [![Paper CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Docs-CC--BY--4.0-lightgrey)](PAPER_LICENSE)
 [![DOI 10.5281/zenodo.25685996](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
 
-**[Download Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[Read the 15-Page Paper (PDF)](paper/ZeroLattice_Paper.pdf)** · **[HTML5 Web Edition](paper/index.html)** · **[arXiv Bundle](paper/arxiv_zerolattice.tar.gz)** · **[Test Blackwell Kernels in 0.28s](https://github.com/EncodexLabs/zerolattice_test_kernels)** · **[Audit Benchmarks Dataset](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)**
+**[Download Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[Read the 13-Page Paper (PDF)](paper/ZeroLattice_Paper.pdf)** · **[HTML5 Web Edition](paper/index.html)** · **[arXiv Bundle](paper/arxiv_zerolattice.tar.gz)** · **[Test Blackwell Kernels in 0.28s](https://github.com/EncodexLabs/zerolattice_test_kernels)** · **[Audit Benchmarks Dataset](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)**
 
 **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
 
@@ -141,7 +141,7 @@ ZeroLattice ships structured, verifiable metadata and drop-in agentic serving en
 
 ```bibtex
 @article{moucharaf2026zerolattice,
-  title   = {ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090},
+  title   = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   year    = {2026},
   version = {1.0.0},

@@ -38,7 +38,7 @@ tags:
 
 **Run a 95.2B hybrid MoE model on ONE 32 GB RTX 5090 — 333 tok/s decode, 1,830 tok/s code edits, 2.0M context, 93.3% AIME, 0% host offload, 0 pickles.**
 
-[**C++20 Engine (`v1.0.0`)**](https://github.com/EncodexLabs/ZeroLattice) · [**15-Page Paper PDF**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [**HTML5 Paper**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · [**Blackwell Kernels (0.28s)**](https://github.com/EncodexLabs/zerolattice_test_kernels) · [**Benchmarks Dataset**](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
+[**C++20 Engine (`v1.0.0`)**](https://github.com/EncodexLabs/ZeroLattice) · [**13-Page Paper PDF**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [**HTML5 Paper**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · [**Blackwell Kernels (0.28s)**](https://github.com/EncodexLabs/zerolattice_test_kernels) · [**Benchmarks Dataset**](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
 
 ---
 
@@ -159,7 +159,7 @@ python3 scripts/pack_zlbin.py --verify ./zerolattice_m5.zlbin
 
 ```bibtex
 @article{moucharaf2026zerolattice,
-  title   = {ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090},
+  title   = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   year    = {2026},
   version = {1.0.0},

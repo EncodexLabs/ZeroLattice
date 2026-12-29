@@ -1,6 +1,6 @@
 # arXiv Submission Bundle Metadata — ZeroLattice
 
-- **Title:** ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090
+- **Title:** ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090
 - **Authors:** `Chafik Moucharaf`, `Ashish Gupta`, `Prayush Adhikari`
 - **Affiliation:** Encodex Research (`chafik.moucharaf@encodex.ai`, `https://encodex.ai/zerolattice`)
 - **Primary Category:** `cs.AR` (Hardware Architecture) / `cs.LG` (Machine Learning)

@@ -8,7 +8,7 @@
 - Weights (Hugging Face, 7 pure `.safetensors`, 0 pickles): https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw
 - Benchmarks Dataset: https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks
 - Standalone Kernels (0.28 s, no weights): https://github.com/EncodexLabs/zerolattice_test_kernels
-- Paper (15 pp. PDF): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
+- Paper (13 pp. PDF): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
 - Paper (HTML5): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html
 - arXiv Bundle: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/arxiv_zerolattice.tar.gz
 - Machine-Readable Data: `llms.txt` · `benchmarks.json` · `RELEASE_MANIFEST.json`

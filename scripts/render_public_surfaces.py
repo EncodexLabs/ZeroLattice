@@ -13,8 +13,7 @@ BM = json.loads((ROOT / "benchmarks.json").read_text(encoding="utf-8"))
 HF = ROOT / "hf_release"
 
 PAPER_TITLE = (
-    "ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models "
-    "at 2M Context on a Single 32 GB RTX 5090"
+    "ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090"
 )
 
 
@@ -149,7 +148,7 @@ def render_all() -> None:
 ## URLs
 - Main repo: https://github.com/EncodexLabs/ZeroLattice
 - Standalone sm_120a kernels: https://github.com/EncodexLabs/zerolattice_test_kernels
-- Paper PDF (15 pp.): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
+- Paper PDF (13 pp.): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
 - HTML5 paper: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html
 - Hugging Face org: https://huggingface.co/EncodexLabs
 - Zenodo DOI: https://doi.org/10.5281/zenodo.25685996
@@ -172,7 +171,7 @@ def render_all() -> None:
 
 **{PAPER_TITLE} — zero PyTorch, `0%` host weight offload, `420.00 W` locked longevity cap.**
 
-**Paper:** [PDF (15 pp.)](paper/ZeroLattice_Paper.pdf) · [HTML5 Web Edition](paper/index.html) · [arXiv LaTeX Bundle](paper/arxiv_zerolattice.tar.gz) · **Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Weights & Dataset:** [`huggingface.co/EncodexLabs`](https://huggingface.co/EncodexLabs) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
+**Paper:** [PDF (13 pp.)](paper/ZeroLattice_Paper.pdf) · [HTML5 Web Edition](paper/index.html) · [arXiv LaTeX Bundle](paper/arxiv_zerolattice.tar.gz) · **Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Weights & Dataset:** [`huggingface.co/EncodexLabs`](https://huggingface.co/EncodexLabs) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
 
 ---
 
@@ -291,7 +290,7 @@ pipeline_tag: text-generation
 
 {knockout_table}
 
-**Engine (`v1.0.0`):** [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) · **Standalone Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Paper:** [PDF (15 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · **Benchmarks:** [`EncodexLabs/ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json)
+**Engine (`v1.0.0`):** [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) · **Standalone Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Paper:** [PDF (13 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · **Benchmarks:** [`EncodexLabs/ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json)
 
 ![Encodex ZeroLattice — Mistral 5 Nano 95.2B](./cover.png)
 
@@ -340,7 +339,7 @@ tags:
 
 {knockout_table}
 
-**Main Repo (`v1.0.0`):** [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) · **Standalone Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Models:** [`NemoChonk-Nano-95B`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) · [`Qwen3-30B-A3B`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice) · **Paper:** [PDF (15 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html)
+**Main Repo (`v1.0.0`):** [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) · **Standalone Kernels:** [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) · **Models:** [`NemoChonk-Nano-95B`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) · [`Qwen3-30B-A3B`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice) · **Paper:** [PDF (13 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html)
 
 ## Contents
 - `benchmarks.json` — strict-provenance canonical metrics (four GDDR7 denominators, isolated single-factor runtime ablations, `ZL2` 2.125/2.225 bpw accounting, problem-clustered LCB v6 CI, SWE-bench / Terminal-Bench IDs & seeds, Appendix B daily profile isolated)
@@ -420,7 +419,7 @@ library_name: zerolattice
 | **[`NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** | Model | 7 pure `.safetensors` shards (`26.79 GiB`, `2.1773 bpw`, `0` pickles) + **`0.495 GiB` `mtp_1bit.safetensors`** (`1.125 bpw` RHT-128 `MTP-3`) + `benchmarks.json` + `RELEASE_MANIFEST.json` + `llms.txt` | `MITNC-1.0` (`Apache-2.0` commercial dual) + Mistral notice |
 | **[`ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)** | Dataset | Canonical `benchmarks.json` (incl. `SWE-bench Verified` & `Terminal-Bench 2.0` IDs/seeds), `RELEASE_MANIFEST.json`, raw JSONLs, KLD stats, `nvidia-smi` telemetry, `llms.txt` | Plain `Apache-2.0` |
 | **[`Qwen3-30B-A3B-Instruct-2507-ZeroLattice`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice)** | Model | Cross-architecture recipes & verified proof for dense-attention MoE (`lastKL 0.1751`/`0.1794`, Top-1 `90.6%`/`87.5%`) | `MITNC-1.0` (`Apache-2.0` commercial dual) |
-| **[`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** | GitHub (`v1.0.0`) | Zero-PyTorch `sm_120a` C++20 engine, `scripts/pack_zlbin.py`, OpenAI/Responses/MCP gateway, 6-monograph `docs/`, `reproduce/`, 15-pp. paper PDF + HTML5 + arXiv bundle | Split (`MITNC-1.0` / `Apache-2.0` / `CC-BY-4.0`) |
+| **[`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** | GitHub (`v1.0.0`) | Zero-PyTorch `sm_120a` C++20 engine, `scripts/pack_zlbin.py`, OpenAI/Responses/MCP gateway, 6-monograph `docs/`, `reproduce/`, 13-pp. paper PDF + HTML5 + arXiv bundle | Split (`MITNC-1.0` / `Apache-2.0` / `CC-BY-4.0`) |
 | **[`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels)** | GitHub (`v1.0.0`) | Standalone Blackwell `sm_120a` CUDA/PTX kernel test (`0.28 s --synthetic`), negative controls & `nsys`/`ncu` roofline suite | `MITNC-1.0` kernels · `Apache-2.0` `tests/` & `bench/` |
 
 ## Notes & Scope

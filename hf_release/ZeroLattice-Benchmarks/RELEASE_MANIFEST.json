@@ -143,11 +143,11 @@
     },
     "llms.txt": {
       "bytes": 7546,
-      "sha256": "e680e3d8c203f8cb4a2a203d3b1139ec836e8cf8449f857ae2cc25cdc004cdd1"
+      "sha256": "c072a7c158acb926f98005779df95d84869724d64f87568c0eb40345ac2f4c8b"
     },
     "CITATION.cff": {
-      "bytes": 1090,
-      "sha256": "4d67c5b130191816e1d606e59ece46f0fb48e6147ca603f56fa1e2b9665f7b6e"
+      "bytes": 1061,
+      "sha256": "47961bc78312db2e3d9dfa03cb6f7f8f195a8dcac4982f065fc57cd4c2963f40"
     },
     "LICENSE": {
       "bytes": 5946,
@@ -166,28 +166,28 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 16773,
-      "sha256": "42ef520da5ee4b5c44f3c88d1cfd3cd55342d965cfed2106a2e28a53f9b222ad"
+      "bytes": 16744,
+      "sha256": "27a849477f26dd5137687f9b3a28dd081e7d316b7ee7febccb1f003a8f0232b3"
     },
     "paper/ZeroLattice_Paper.pdf": {
-      "bytes": 423653,
-      "sha256": "4dacb14141a51daf5ea4706f380c07e6c3bd71fa784b99f1fe4394bf779776e0"
+      "bytes": 407324,
+      "sha256": "3ce21d84137fe6e1499202cf81871834370461d42b7e2f1a7a9d88bb4ccb896e"
     },
     "paper/arxiv_zerolattice.tar.gz": {
-      "bytes": 211967,
-      "sha256": "0932a18657914ae1a9d6d607f50c2e9539e449d4147a439fe815f8aa7d4e6fc0"
+      "bytes": 207274,
+      "sha256": "1c6ada23d7f4b92ed4731742c29fa643c1d7a24974d251778d92728f0476a03a"
     },
     "paper/index.html": {
-      "bytes": 53070,
-      "sha256": "151cafd776e71b6dbcb87ec2274912f1f9c99a56966ddee9092929703d207ad3"
+      "bytes": 52807,
+      "sha256": "95e2df94dfe569e9bd507ec6c44a29ca0fe073fb9bfe49edd2dbf9db0a042683"
     },
     "paper/generated/metrics.tex": {
       "bytes": 3509,
       "sha256": "d23ac0f4824f1ffb2e5ea498986154fb8a8df6c2e9bddf9fccc341ca6a7f2cb0"
     },
     "paper/ZENODO_METADATA.json": {
-      "bytes": 2574,
-      "sha256": "ae34b4a91cf93363476f2ec96ee959cef3289f7381bf546b94e91cd60466c414"
+      "bytes": 2545,
+      "sha256": "21e791f2ba9e00247c481fc04f65c46bebb8c997203c8bc3a4fc8ebc41635569"
     },
     "scripts/pack_zlbin.py": {
       "bytes": 10365,

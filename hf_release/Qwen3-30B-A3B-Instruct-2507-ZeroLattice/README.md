@@ -116,7 +116,7 @@ Structured, machine-readable files make these recipes, architectural rules, and 
 | **Benchmarks & Manifest** | [`ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) | Canonical `benchmarks.json`, `RELEASE_MANIFEST.json`, raw JSONLs (`Apache-2.0`) |
 | **Bare-Metal Engine (`v1.0.0`)** | [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) | Zero-PyTorch C++20 `sm_120a` runtime, OpenAI/Responses/MCP gateway, 6-doc monograph |
 | **Standalone Kernels (`v1.0.0`)** | [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) | Weightless Blackwell `sm_120a` CUDA/PTX tests (`0.28 s --synthetic`) & roofline suite |
-| **Technical Paper** | [PDF (15 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) | Full architecture, causal ablations, Appendix B tuned profile & Appendix C notes |
+| **Technical Paper** | [PDF (13 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) | Full architecture, causal ablations, Appendix B tuned profile & Appendix C notes |
 
 ---
 
@@ -133,7 +133,7 @@ Structured, machine-readable files make these recipes, architectural rules, and 
 
 ```bibtex
 @article{moucharaf2026zerolattice,
-  title   = {ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090},
+  title   = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   year    = {2026},
   version = {1.0.0},

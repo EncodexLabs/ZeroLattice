@@ -116,18 +116,15 @@ def main() -> int:
     wf_b8_mult = wf[-1]["b8_agg_tok_s"] / wf_b8_start
 
     title = (
-        "ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models "
+        "ZeroLattice: Running a 95B Language Model "
         "at 2M Context on a Single 32 GB RTX 5090"
     )
     meta_desc = (
-        f"Full-stack bare-metal C++20/sm_120a inference fitting {model['params_total_b']:.1f}B "
-        f"hybrid MoE Mistral 5 Nano at 2.0M context on one 32 GB RTX 5090 "
-        f"({hw['power_limit_w']:.2f} W stock, 0% host weight offload): "
-        f"{b1_graph:.2f} tok/s graph / {b1_eng:.2f} tok/s engine B=1, "
-        f"{pf['t2048_kernel_stock']:,.1f} tok/s 2k prefill, "
-        f"{zl['raw_b8_fp8_graph_agg_tok_s']:,.2f} agg B=8, "
-        f"{aime['avg_pct']:.1f}% AIME 2025, {lcb['avg_pct']:.1f}% LCB v6 hidden, "
-        f"{swe_zl['resolved']}/50 SWE-bench Verified, 0 non-timeout losses on Terminal-Bench 2.0."
+        f"Mistral 5 Nano ({model['params_total_b']:.1f}B) needs 58 GB in native 4-bit precision, "
+        f"nearly twice a 32 GB RTX 5090. ZeroLattice keeps the entire model in pure VRAM with "
+        f"0% host offload at {hw['power_limit_w']:.0f} W stock: "
+        f"{b1_eng:.0f}-{b1_graph:.0f} tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, "
+        f"2M-token context residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6."
     )
     og_desc = (
         f"Stock {hw['power_limit_w']:.2f} W RTX 5090: {b1_eng:.2f} engine / {b1_graph:.2f} graph B=1 "
@@ -338,7 +335,7 @@ git clone {KERNELS_URL}.git"""
   <link rel="alternate" type="text/plain" href="../llms.txt" title="LLM &amp; AI Agent Summary">
   <link rel="alternate" type="application/json" href="../benchmarks.json" title="Verified Benchmark Metrics JSON">
   <link rel="alternate" type="application/json" href="../RELEASE_MANIFEST.json" title="Release Artifacts SHA-256 Manifest">
-  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (15 pp. PDF)">
+  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (13 pp. PDF)">
 
   <!-- Google Scholar / Highwire Citation Meta -->
   <meta name="citation_title" content="{_esc(title)}">
@@ -921,7 +918,7 @@ git clone {KERNELS_URL}.git"""
 
     <div class="cta-row">
       <a class="btn primary" href="{HF_MODEL_URL}">Download Weights (HF)</a>
-      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 15-pp. PDF</a>
+      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 13-pp. PDF</a>
       <a class="btn secondary" href="{REPO_URL}">GitHub Engine ({RELEASE_TAG})</a>
       <a class="btn" href="{KERNELS_URL}">Test Kernels (0.28s)</a>
       <a class="btn" href="arxiv_zerolattice.tar.gz">arXiv Bundle</a>
@@ -1171,7 +1168,7 @@ git clone {KERNELS_URL}.git"""
         <a href="../llms.txt">llms.txt (Agent Briefing)</a>
         <a href="../benchmarks.json">benchmarks.json (Canonical Metrics)</a>
         <a href="../RELEASE_MANIFEST.json">RELEASE_MANIFEST.json (SHA-256)</a>
-        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (15 pp.)</a>
+        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (13 pp.)</a>
         <a href="arxiv_zerolattice.tar.gz">arxiv_zerolattice.tar.gz</a>
         <a href="{HF_DATASET_URL}">HF Dataset (Raw JSONLs)</a>
         <a href="{REPO_URL}/blob/main/docs/END_TO_END_OPTIMIZATION.md">Optimization Playbook</a>
