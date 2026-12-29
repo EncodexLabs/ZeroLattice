@@ -1,4 +1,4 @@
-"""Shared transport and telemetry dataclasses for the ZeroLattice v2 FastAPI gateway."""
+"""Shared transport and telemetry dataclasses for the ZeroLattice FastAPI gateway."""
 
 from __future__ import annotations
 

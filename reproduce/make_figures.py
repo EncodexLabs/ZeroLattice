@@ -1,6 +1,6 @@
 """Historical v1 Archive Figure Generator — Reads reproduce/results_frozen/*.json only.
 
-For canonical ZeroLattice v2 figures, run `python3 paper/generate_figures_v2.py` (reads benchmarks.json).
+For canonical ZeroLattice figures, run `python3 paper/generate_figures.py` (reads benchmarks.json).
 Outputs strictly to `reproduce/generated/v1/figures/` so canonical `paper/figures/` are never overwritten.
 """
 

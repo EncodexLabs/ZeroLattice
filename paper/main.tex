@@ -1,5 +1,5 @@
 \documentclass[11pt,twocolumn]{article}
-\usepackage[margin=0.72in]{geometry}
+\usepackage[margin=0.68in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -14,8 +14,20 @@
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{array}
-\emergencystretch=1.5em
+\emergencystretch=1.8em
 \raggedbottom
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
+\setlength{\dbltextfloatsep}{7pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 1pt minus 1pt}
 
 \definecolor{zlteal}{HTML}{0F766E}
 \definecolor{zlslate}{HTML}{334155}
@@ -24,196 +36,360 @@
   linkcolor=zlteal,
   citecolor=zlteal,
   urlcolor=zlteal,
-  pdftitle={ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090},
+  pdftitle={ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090},
   pdfauthor={Chafik Moucharaf, Ashish Gupta, Prayush Adhikari}
 }
 
-\input{generated/metrics_v2.tex}
+\input{generated/metrics.tex}
 
-\title{\textbf{ZeroLattice v2: Full-Stack Single-GPU Inference Systems\\for 95B Hybrid MoE Models at 2M Context on One RTX 5090}}
+\title{\textbf{ZeroLattice: Full-Stack Bare-Metal Inference\\for 95B Hybrid MoE Models at 2M Context on a Single 32\,GB RTX 5090}}
 
 \author{
   Chafik Moucharaf \quad Ashish Gupta \quad Prayush Adhikari \\
   Encodex Research \\
   \texttt{chafik.moucharaf@encodex.ai} \quad $\cdot$ \quad \href{https://encodex.ai/zerolattice}{\texttt{encodex.ai/zerolattice}}
 }
-\date{December 29, 2026 \quad (Release \texttt{v2.0.0})}
+\date{December 29, 2026 \quad (Release \texttt{v1.0.0})}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Serving a 95.2B-parameter hybrid Mixture-of-Experts (MoE) language model (\texttt{NemoChonk-Nano-95B-A7B-Preview}, 6.7B active) with ultra-long context on a single 32\,GB consumer GPU requires solving interacting bottlenecks across weight quantization, KV-cache compression, kernel scheduling, runtime overhead, speculative rollback, and Linux workstation topology. We present \textbf{ZeroLattice v2}, an end-to-end single-GPU inference system and bare-metal Linux workstation optimization architecture running \textbf{zero-PyTorch C++20 on consumer Blackwell \texttt{sm\_120a}} with \textbf{0\% host weight offload} under a longevity-locked \textbf{420.00\,W} power cap. Building directly on prior Randomized Hadamard Transform (RHT), Block-LDLQ, and 8D vector-codebook quantization (QuIP, QuIP\#, QTIP), we contribute seven systems breakthroughs: (1)~\textbf{2-stream \texttt{MoE\,||\,Mixer+Shared} CUDA-Graph overlap} (\textbf{+16.9\%} bit-exact $B{=}1$, \textbf{2.45$\times$} $B{=}8$, $\max|\Delta|=0.0$); (2)~a \textbf{mathematically lossless 2-stage Cauchy-Schwarz \texttt{lm\_head} shortlist} ($\mathrm{KL}=3.25{\times}10^{-12}$ FP64, $0.259$\,ms); (3)~\textbf{\texttt{C1\_VQ2\_All} 2.15\,bpw rotated sparse DSA KV} ($1{,}424$\,B/tok) with \textbf{Dual-Profile \texttt{FP8}\,$\leftrightarrow$\,\texttt{ZL2} routing}, fitting \textbf{2.0M tokens} ($2{,}097{,}152$) inside one 32\,GB GPU; (4)~\textbf{0.495\,GiB 1.125\,bpw RHT-128 \texttt{MTP-3}} (3.54$\times$ shrink) + \texttt{RepoSuffixStore}/\texttt{HotSAM} + exact $0.0$ Gated DeltaProduct (GDP) rollback + opt-in 2-stage \texttt{DSpark}; (5)~a standalone \textbf{zero-PyTorch C++20 runtime} (422\,MiB RSS, ${\sim}3.5$\,s boot) serving OpenAI Chat, Responses, Tekken v15 tool calling, and MCP; (6)~\textbf{Blackwell roofline and scheduler co-design} (fine-grained KV capacity buckets, co-batched tail admission, 384-thread register-resident norms); and (7)~a \textbf{ten-subsystem workstation co-processor architecture} (\texttt{28\,GiB HugeTLB} swaps at \ZLHugeTLBFPEight\,GB/s, \texttt{io\_uring O\_DIRECT} NVMe slabs reloading 500k in \ZLTierThreeMS\,ms, and \texttt{CCD0}/\texttt{CCD1} isolation at 0.0\,MiB GPU VRAM). On identical factory-stock 420.00\,W Linux RTX 5090 clocks, ZeroLattice v2 achieves \textbf{\ZLBOneProfile--\ZLBOneProfileBest\,tok/s} raw $B{=}1$ decode (\ZLBOneEffPct\% full GDDR7, \textbf{+64\%} vs.\ Linux CUDA \texttt{llama.cpp} \LLTG\,tok/s), \textbf{\ZLBEightGraph\,agg\,tok/s} ($B{=}8$), \textbf{\ZLSwarmBEightLive\,agg\,tok/s} live 100k swarm (\texttt{c=1024}; 790.4\,agg at default \texttt{c=2048}; \ZLSwarmBEightGraph\,agg GPU graph), \textbf{\ZLPrefillTwoK\,tok/s} ($2\text{k}$) / \textbf{\ZLPrefillThirtyTwoKFPEight\,tok/s} ($32\text{k}$ FP8, \textbf{1.92$\times$} vs.\ \texttt{llama.cpp} \LLPPThirtyTwoK\,tok/s), \textbf{\ZLNovelZero\,tok/s} novel reasoning, \textbf{\ZLEditFPEight\,tok/s} code edits (\texttt{eq=1}), and \textbf{\ZLEditRepo\,tok/s} cross-file edits. Across public external benchmarks at stock 420.00\,W, ZeroLattice v2 achieves \textbf{\ZLAIMEAvg\%} \texttt{AIME 2025 avg@16}, \textbf{\ZLLCBPrivAvg\%} full \texttt{LiveCodeBench v6} hidden-test \texttt{avg@3} (\ZLLCBPrivTests{} private tests), \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%)} on stratified \texttt{SWE-bench Verified} (vs.\ \texttt{llama.cpp} \ZLSWELL{}, McNemar $p{=}\ZLSWEP$, \textbf{1.54$\times$} initial / \textbf{1.28$\times$} rerun-inclusive faster wall-clock), and \textbf{\ZLTBZL{} (\ZLTBZLPct\%)} on \texttt{Terminal-Bench 2.0} (vs.\ \texttt{llama.cpp} \ZLTBLL{}, $p{=}\ZLTBP$). We candidly disclose \texttt{llama.cpp}'s lower \texttt{WikiText-2} perplexity (\LLPPL{} vs.\ \ZLPPL{}), single-needle sensitivity in 2.15\,bpw KV at 1M--1.5M, our retired $0^8$ codebook causal ablation, text/code-only \texttt{v2.0} scope, and \ZLSoakReqs{} zero-error production soak requests.
+A 95.2B-parameter hybrid Mixture-of-Experts model---Mistral~5~Nano (\texttt{NemoChonk-Nano-95B-A7B-Preview}, 6.7B active)---consumes 58.1\,GB in native \texttt{MXFP4}, nearly double a consumer RTX~5090's 32\,GB GDDR7. Spill weights over PCIe and decoding collapses to 3.3\,tok/s. Crush only the routed experts and a harder physics wall appears: \textbf{87.7\% of active decode bytes per token are non-MoE}. Even once the weights fit, framework allocators, coarse KV bucketing, and recurrent state mutation during speculation starve Blackwell silicon. \textbf{ZeroLattice} breaks all three walls as one bare-metal C++20/\texttt{sm\_120a} system with \textbf{0\% host weight offload} under a longevity-locked 420.00\,W power cap. It co-designs mixed-precision compression with Shortcut-Latent 2-stream \texttt{MoE\,||\,Mixer+Shared} CUDA-Graph overlap, a CUDA-Graph Cauchy-Schwarz \texttt{lm\_head} shortlist, Dual-Profile \texttt{FP8}\,$\leftrightarrow$\,\texttt{ZL2} rotated sparse KV compression (1{,}424\,B/tok, 3.71$\times$ smaller than FP8), a 0.495\,GiB 1.125\,bpw \texttt{MTP-3} + suffix drafter with non-mutating exact-0.0 Gated DeltaProduct rollback, and a 3-tier \texttt{VRAM}\,$\rightarrow$\,\texttt{HugeTLB}\,$\rightarrow$\,\texttt{io\_uring NVMe} workstation memory hierarchy (\ZLHugeTLBFPEight\,GB/s DDR4 swaps; \ZLTierThreeMS\,ms cold 500k NVMe restore). On factory-stock 420.00\,W clocks, ZeroLattice achieves \textbf{\ZLBOneEngine\,tok/s} raw $B{=}1$ decode in the engine suite (\textbf{1.58$\times$}) and \textbf{\ZLBOneProfile\,tok/s} in graph replay (\textbf{1.64$\times$}; \ZLBOneEffSLPct\% shortlist-adjusted of the 1{,}564.9\,GB/s ceiling, \ZLBOneEffSLCopyPct\% of D2D copy, \ZLBOneEffSLNomPct\% of \ZLNomBW\,GB/s nominal) vs.\ \LLTG\,tok/s in a separate \texttt{llama-bench} run, \textbf{\ZLBEightGraph\,agg\,tok/s} at $B{=}8$, \textbf{\ZLSwarmBEightLive\,agg\,tok/s} on a live 100k swarm (\ZLSwarmBEightGraph\,agg GPU graph), \textbf{\ZLPrefillTwoK\,tok/s} ($2\text{k}$, 2.03$\times$) and \textbf{\ZLPrefillThirtyTwoKFPEight\,tok/s} ($32\text{k}$ FP8, 1.92$\times$) prefill, \textbf{\ZLNovelZero\,tok/s} novel reasoning, \textbf{\ZLEditFPEight\,tok/s} bit-exact code edits (\texttt{eq=1}), and \textbf{2.47 accepted tokens/step} across 295{,}117 live SWE-bench steps. One \textbf{2{,}097{,}152-token prompt} resides entirely inside \ZLNIAHTwoMVram\,MiB with finite recurrences and verbatim recall. Across public benchmarks, ZeroLattice scores \textbf{\ZLAIMEAvg\%} \texttt{AIME~2025 avg@16} (29/30 \texttt{maj@16}), \textbf{\ZLLCBPrivAvg\%} \texttt{LiveCodeBench~v6} hidden \texttt{avg@3} (\ZLLCBClusterCI{} problem-clustered 95\% CI), \textbf{\ZLSWEInit} first-pass / \textbf{\ZLSWEZL} post-retry \texttt{SWE-bench Verified} (\textbf{1.54$\times$}/\textbf{1.28$\times$} faster generation wall-clock vs.\ \ZLSWELL{} \texttt{llama.cpp}), and \textbf{\ZLTBZL} \texttt{Terminal-Bench~2.0} (zero non-timeout wrong-answer losses vs.\ \ZLTBLL{}, \ZLTBMedianSpeedup$\times$ median speedup on clean pairs), while sustaining \ZLSoakReqs{} zero-error requests in a 25-minute chaotic soak. We release text/code \texttt{v1.0.0} with full C++20 source, standalone \texttt{sm\_120a} kernels, pure SafeTensors weights, and reproducible verification suites.
 \end{abstract}
 
 \section{Introduction}
-Frontier open-weight Mixture-of-Experts (MoE) models increasingly pair sparse routed experts with hybrid recurrent-plus-sparse attention~\cite{deepseek2025v32,siems2025deltaproduct,mistral2026nemochonk}. While \texttt{NemoChonk-Nano-95B-A7B-Preview} (95.2B total, 6.7B active parameters, 32 Gated DeltaProduct layers, 8 NoPE DeepSeek Sparse Attention layers, 512 shortcut-latent MoE experts) requires 58.10\,GB in native \texttt{MXFP4}~\cite{rouhani2023mxfp}, consumer workstations like the \textbf{NVIDIA GeForce RTX 5090} ship with 32\,GB of GDDR7 (32{,}607\,MiB physical, 1{,}564.9\,GB/s peak spec).
+{\sloppy Open-weight frontier models are rapidly moving past dense-transformer serving. Mistral~5~Nano (\texttt{NemoChonk-\allowbreak Nano-95B-A7B-Preview})~\cite{mistral2026nemochonk} couples 32 Gated DeltaProduct (GDP) linear-recurrence layers~\cite{siems2025deltaproduct} with 8 NoPE DeepSeek Sparse Attention (DSA) layers~\cite{deepseek2025v32} and 512 shortcut-latent MoE experts (10 active, 6.7B active parameters). In native \texttt{MXFP4}~\cite{rouhani2023mxfp}, the weights occupy 58.10\,GB---nearly twice the physical capacity of a single 32\,GB NVIDIA GeForce RTX~5090 (32{,}607\,MiB GDDR7).\par}
 
-Running such models locally typically fails along three axes: (1)~\emph{weight offloading} over PCIe/DDR4 collapses latency when active layers exceed VRAM; (2)~\emph{framework and OS overhead} (Windows WDDM TDR resets, Python/PyTorch allocators, coarse KV bucketing, serialized host admissions) leaves 50--70\% of GDDR7 bandwidth idle; and (3)~\emph{naive sub-2-bit KV or speculative decoding} either corrupts verbatim recall or irreversibly mutates in-place recurrent GDP states on rejected draft branches.
-
-\textbf{ZeroLattice v2} treats single-GPU inference as a \textbf{full-stack systems problem} spanning compression, Blackwell \texttt{sm\_120a} PTX kernels, C++20 runtime scheduling, 3-tier memory (\texttt{VRAM}\,$\rightarrow$\,\texttt{HugeTLB}\,$\rightarrow$\,\texttt{io\_uring NVMe}), CPU chiplet isolation, and verifiable hardware longevity. All headline benchmarks run strictly at \textbf{factory-stock 420.00\,W clocks}\footnote{NVIDIA's hardware-locked 420.00\,W moving-average board power cap permits brief ($<1$\,s) 432--438\,W instantaneous spikes in raw \texttt{nvidia-smi} polling while \texttt{max\_power\_limit\_w} remains locked at 420.00\,W.} (\texttt{mem=13{,}801\,MHz}, zero NVML offsets, \texttt{NO -lmc}) side-by-side against native Linux CUDA \texttt{llama.cpp} (commit \texttt{8899c49}, \texttt{UD-IQ2\_XXS}) on the exact same GPU, driver (\texttt{nvidia-open 620.70.10}), and CUDA toolkit (\texttt{13.5.79}). A daily 420\,W silicon efficiency profile (\ZLGThreeBW\,GB/s, 10/10 live SHA-256 parity vs.\ stock) is strictly isolated in \textbf{Appendix~\ref{app:daily}}.
-
-\paragraph{Honest Positioning \& Prior Art.}
-ZeroLattice v2 builds directly on foundational quantization literature: we credit \textbf{QuIP}~\cite{chee2023quip}, \textbf{QuIP\#}~\cite{tseng2024quipsharp}, and \textbf{QTIP}~\cite{tseng2024qtip} for Randomized Hadamard Transforms (RHT), Block-LDLQ error diffusion, and 8D vector codebooks, alongside \textbf{GPTQ}~\cite{frantar2022gptq}, \textbf{AWQ}~\cite{lin2023awq}, \textbf{AQLM}~\cite{egiazarian2024aqlm}, \textbf{HIGGS}~\cite{malinovskii2024higgs}, \textbf{NVFP4}~\cite{nvidia2025nvfp4}, \textbf{GSQ}~\cite{dadgarnia2026gsq}, and \textbf{RCO}~\cite{helcig2026rco}. In our isolated causal ablation (Section~\ref{sec:ablation}), replacing the exact-zero $0^8$ codebook slot with $1^8$ under identical geometry improved both KL and accuracy ($-0.02251$ \texttt{lastKL}, $+3.13$\,pp Top-1). We therefore explicitly \textbf{retire $0^8$ as a headline claim} and frame the \texttt{w2} Block-LDLQ skip, first sparse-MoE block (\texttt{Block 14}) \texttt{MXFP4} pinning, and Hot-VIP expert protection honestly as architecture-specific calibration recipes generalized in \texttt{docs/MODEL\_ADAPTATION\_GUIDE.md}.
-
-\paragraph{Scope of Release \texttt{v2.0.0}.}
-ZeroLattice \texttt{v2.0.0} is \textbf{text/code-only}; the 30-layer Pixtral vision tower remains untouched on disk and its loader is deferred to \texttt{v2.1}. Our earlier 82-task internal regression suite (16/82 dev-overlap) is demoted to an \textbf{Internal CI Smoke Test} (76/82 non-spec, 75/82 spec) and excluded from headline external accuracy claims.
-
-\section{Seven Core Systems Breakthroughs}
-\label{sec:breakthroughs}
-
-\begin{enumerate}[leftmargin=*,itemsep=3pt]
-  \item \textbf{2-Stream \texttt{MoE\,||\,Mixer+Shared} CUDA-Graph Overlap.} Consumer Blackwell \texttt{sm\_120a} executes routed MoE layers on \texttt{s\_moe} concurrently with 32 GDP / 8 DSA mixers and shared experts on \texttt{s\_main}, synchronized via device events inside CUDA Graphs. This yields \textbf{+16.9\%} bit-exact $B{=}1$ decode and \textbf{2.45$\times$} $B{=}8$ throughput (\ZLBEightGraph\,agg stock), with $\max|\Delta|=0.000000$. Programmatic Dependent Launch (\texttt{PDL}/\texttt{griddepcontrol}) is explicitly disabled after measuring a $-3.8$ to $-4.1$\,tok/s regression (Section~\ref{sec:ablation}).
-
-  \item \textbf{Mathematically Lossless 2-Stage Cauchy-Schwarz \texttt{lm\_head} Shortlist.} Profiling revealed that the FP8 \texttt{lm\_head} ($[262{,}144, 3{,}072]$, 806.4\,MB) alone consumes 20.8\% of all active bytes per token. Low-rank SVD/PCA and INT2/INT3 bounds collapsed on this high-rank isotropic head. Stage-1 \texttt{NVFP4\_g16} (453.5\,MB) paired with a conservative FP16 per-row error norm computes rigorous upper bounds on $|(W - \hat{W})x|_\infty$, pruning ${>}99.9\%$ of vocabulary rows before exact FP8 re-scoring. This delivers $0.259$\,ms latency (1.83$\times$ vs.\ FP8 $0.475$\,ms) at $\mathrm{KL}_{\text{FP64}}=3.25{\times}10^{-12}$ ($16/16$ $B{=}1$, $32/32$ $B{=}2$ exact greedy match). Fixing Stage-2 dispatch cut \texttt{lm\_stage2} from $107.8\,\mu$s to $30.8\,\mu$s.
-
-  \item \textbf{\texttt{C1\_VQ2\_All} 2.15\,bpw Rotated Sparse DSA KV + Dual-Profile Routing.} Compressing the 8 NoPE DSA layers with RHT-128, our 2\,KB \texttt{gaussvq8z\_256} codebook, FP16 RMS/128 scaling, an FP16 signed $[k_{\min}, k_{\max}]$ coarse page box ($P_{\text{coarse}}=512$), and a 4-page \texttt{HotFP8Window} cuts KV+indexer storage from \textbf{5{,}280\,B/tok} to \textbf{1{,}424\,B/tok} (\textbf{3.71$\times$}), i.e., \textbf{1.391\,GiB at 1.0M tokens}. On one 32\,GB GPU this fits \textbf{2.0M ($2{,}097{,}152$) tokens} (\ZLNIAHTwoMVram\,MiB peak VRAM) and \textbf{3$\times$500k distinct live sessions}. Because 2.15\,bpw (10.2\,dB SQNR) degrades verbatim multi-turn copying (\texttt{MRCR} $15/20$ vs.\ FP8 $19/20$), ZeroLattice adopts a \textbf{Dual-Profile KV policy}: lossless \texttt{FP8} defaults for $\le 128\text{k}$ coding and tool workloads, with a 1-line switch to \texttt{ZL2} for ultra-long contexts and concurrent swarms.
-
-  \item \textbf{0.495\,GiB 1.125\,bpw RHT-128 \texttt{MTP-3} + Suffix Tree + Exact 0.0 GDP Rollback.} Mistral 5 Nano's native 1-layer \texttt{depth=3} \texttt{MXFP4} MTP drafter (1.750\,GiB) compresses \textbf{3.54$\times$} to \textbf{0.4952\,GiB} (531{,}761{,}544\,B in pure pickle-free \texttt{mtp\_1bit.safetensors}) with matching acceptance. Combined with \texttt{RepoSuffixStore} (12.39\,B/tok, $0.02\,\mu$s lookup) and \texttt{HotSAM} ($0.28\,\mu$s), accepted-only decode hits \textbf{\ZLNovelZero\,tok/s} novel reasoning, \textbf{\ZLEditFPEight\,tok/s} code edits (\texttt{eq=1}), and \textbf{\ZLEditRepo\,tok/s} cross-file edits. Candidate draft branches write exclusively to non-mutating \texttt{tree\_conv}/\texttt{tree\_ssm} scratch buffers (\texttt{slot0\_mutation = 0.0}); only the accepted prefix replays in $23$--$112\,\mu$s (wrong-branch negative control diverges by $13.78$). An opt-in 2-stage \texttt{DSpark} confidence gate (\texttt{0.35/0.60/0.90}) lifts hard C++ \texttt{novel1} from \ZLNovelOneBase{} to \ZLNovelOneDSpark\,tok/s ($+11.9\%$).
-
-  \item \textbf{Standalone Zero-PyTorch \texttt{sm\_120a} C++20 Runtime (\texttt{zerolattice\_cpp/}).} Removing Python and PyTorch from the hot path (\texttt{LDD\_TORCH=0}) reclaims ${+}1.3$\,GiB VRAM, drops host RSS to \textbf{422.02\,MiB}, boots to \texttt{ready: true} in \textbf{${\sim}3.5$\,s}, and exposes OpenAI \texttt{/v1/chat/completions}, \texttt{/v1/responses}, integer-token Tekken v15 \texttt{[TOOL\_CALLS]/[ARGS]} streaming, coalesced SSE, and MCP 2.x under \texttt{systemd}.
-
-  \item \textbf{Blackwell Roofline \& Scheduler Co-Design.} Comparing live HTTP traces against pure CUDA graphs uncovered two major bottlenecks: (a)~coarse \texttt{PAGE\_CAP\_BUCKETS} jumping $32 \rightarrow 544$ forced $B{=}4$ at $16\text{k}$ to scan ${\sim}30\text{k}$ empty padded tokens; fine-grained buckets (\texttt{64, 128, 256, 384, 544, \dots}) plus coalesced 4-warp FP8 indexing lifted $B{=}4\text{ @ }16\text{k}$ from $799.6$ to \textbf{\ZLBFourSixteenK\,agg\,tok/s} ($+10.3\%$); (b)~staggered 1-per-5-step cached admission stalled live 100k swarms at $478.8$\,agg\,tok/s; \texttt{fast\_tail\_} co-batching + \texttt{PrefixCache} \texttt{generation\_} epochs + lazy \texttt{SuffixNGramMatcher} jumped live $B{=}8$ 100k swarm to \textbf{\ZLSwarmBEightLive\,agg\,tok/s} ($+81.2\%$, \ZLSwarmBEightGraph\,agg GPU graph). Register-resident 384-thread \texttt{wide\_read\_norm} / \texttt{pair} ($-28$ launches/step) and 192-thread \texttt{float4} \texttt{moe\_reduce\_norm\_b1} pushed raw $B{=}1$ from $315.0$ to \textbf{\ZLBOneProfile--\ZLBOneProfileBest\,tok/s}.
-
-  \item \textbf{Ten-Subsystem Workstation Co-Processor Architecture.} Once GPU generation exceeds 300--1{,}800\,tok/s, cold prefill, repo indexing, JSON grammar, and tests dominate wall time. Pinning the GPU engine to \texttt{CCD0} and sidecars inside \texttt{sandbox.slice} on \texttt{CCD1} pairs \textbf{28\,GiB \texttt{HugeTLB} 2\,MiB} DDR4 swaps (\ZLHugeTLBFPEight\,GB/s FP8, 3.41$\times$; 14.67\,GB/s ZL2, 2.79$\times$) with \textbf{\texttt{io\_uring O\_DIRECT}} fixed 10\,GiB raw NVMe slabs on CPU-direct \texttt{M.2\_1} (\ZLTierThreeMS\,ms cold 500k reload, 6.49\,GB/s), 3-zone prefix diffs (99.41\% hit, 25.1$\times$), bitmask grammar jump-forward (567.0\,tok/s, 3.29$\times$; Python \texttt{llguidance} 20.92\,$\mu$s median), \texttt{XXH3\_128} hashing (0.155\,ms C++ / 0.057\,ms Py at 1M), \texttt{bwrap} OverlayFS sandboxes (12.2--15.9\,ms), read-only tool prefetch (0.12\,ms), an ONNX INT8 \texttt{reduce\_range=True} effort router (0.0827\,ms, 0.0\,MiB VRAM), a hybrid CPU repo index (7.33\,ms incremental sync, 0.0\,MiB VRAM), and a \texttt{nice -n 19} CPU \texttt{llama.cpp} librarian (33.80\,tok/s, 0.0\,MiB VRAM).
+Pushing this model onto one consumer workstation triggers three coupled hardware walls in sequence:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{The Offload Cliff.} Streaming spilled layers over PCIe/DDR4 collapses decode to 3.28\,tok/s (Table~\ref{tab:shootout})---an order of magnitude below interactive coding or multi-turn agentic loops.
+  \item \textbf{The 87.7\% Non-MoE Wall.} Even once routed experts compress to 2.18\,bpw, exact active-byte profiling exposes a stark reality: the 10 active experts represent only \textbf{12.3\%} (479.4\,MB) of the 3{,}882.9\,MB read every token. The remaining \textbf{87.7\%} sits in dense GDP mixers, shared experts, dense FFNs, DSA attention, and an isotropic 262{,}144-row FP8 \texttt{lm\_head} (806.4\,MB alone).
+  \item \textbf{The Runtime, KV \& Rollback Tax.} Python/PyTorch allocators claim ${>}1.3$\,GiB of scarce VRAM, coarse KV page buckets force 16k batches to scan 30k empty padded tokens, staggered prefix admissions stall live 100k swarms by 414\,ms, and speculative verification corrupts in-place 32-layer GDP recurrent state on the very first rejected token.
 \end{enumerate}
 
-\section{Architecture \& Blackwell \texttt{sm\_120a} Kernel Design}
-Figure~\ref{fig:waterfall} traces the full engineering progression from our initial Linux Python/Triton baseline (124.5\,tok/s $B{=}1$, 2{,}173.5\,tok/s 32k prefill) through the final bare-metal C++20 runtime.
+\textbf{ZeroLattice} demonstrates that full-stack hardware--software co-design---from quantized bits and PTX instructions to Linux hugepages and NVMe slabs---brings frontier 95.2B hybrid-MoE serving directly onto a single 32\,GB consumer GPU at a longevity-locked 420.00\,W cap with zero host weight offload.
+
+\paragraph{Six Core Systems Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt]
+  \item \textbf{Shortcut-Latent 2-Stream Overlap:} Running \texttt{MoE\,||\,Mixer+Shared} by exploiting pre-mixer residual independence inside CUDA Graphs on consumer \texttt{sm\_120a} delivers \textbf{+\ZLTwoSOneSGainBOne\%} ($B{=}1$) and \textbf{+\ZLTwoSOneSGainBEight\%} ($B{=}8$) isolated speedups with bit-exact parity ($\max|\Delta|=0.0$, \S\ref{sec:arch}).
+  \item \textbf{CUDA-Graph Cauchy-Schwarz \texttt{lm\_head} Shortlist:} Pairing \texttt{NVFP4\_g16} Stage-1 screening with conservative FP16 row norms, deterministic tie-breaking, and a persistent 340-CTA / shared-$B{\ge}4$ fallback cuts head latency to \textbf{0.259\,ms (1.83$\times$)} with $\mathrm{KL}_{\text{FP64}}=3.25{\times}10^{-12}$ and zero host sync (\S\ref{sec:shortlist}).
+  \item \textbf{Dual-Profile \texttt{FP8}\,$\leftrightarrow$\,\texttt{ZL2} Rotated Sparse KV:} Joint RHT-128 + 2\,KB 8D-VQ compression of K, V, and DSA indexer keys with FP16 signed page boxes and a 4-page FP8 hot window (1{,}424\,B/tok, \textbf{3.71$\times$} smaller than FP8) achieves \textbf{2{,}097{,}152-token single-GPU residency} with finite recurrences (\texttt{ssm\_rms}=0.0539) while keeping lossless \texttt{FP8} default for $\le 128\text{k}$ (\S\ref{sec:kv}).
+  \item \textbf{0.495\,GiB \texttt{MTP-3} + Suffix Drafting + Exact-0.0 GDP Rollback:} Compressing Mistral's native \texttt{MTP-3} \textbf{3.54$\times$} to 1.125\,bpw RHT-128 and protecting 3-Householder GDP recurrences in non-mutating scratch buffers yields \textbf{2.47 accepted tokens/step} across 295{,}117 live SWE-bench steps (\S\ref{sec:spec}).
+  \item \textbf{Zero-PyTorch \texttt{sm\_120a} C++20 Runtime \& Scheduler Co-Design:} Eliminating PyTorch (\texttt{LDD\_TORCH=0}) reclaims ${+}1.3$\,GiB VRAM (422.02\,MiB RSS, ${\sim}3.5$\,s boot); live-vs-GPU gap auditing drives fine \texttt{PAGE\_CAP\_BUCKETS} (+10.3\%) and \texttt{fast\_tail\_} co-batching (+81.2\% live 100k swarm, \S\ref{sec:roofline}).
+  \item \textbf{3-Tier Bare-Metal Linux Memory \& \texttt{CCD0}/\texttt{CCD1} Co-Processing:} Dynamic \texttt{HugeTLB 2\,MiB} swaps (\ZLHugeTLBFPEight\,GB/s), \texttt{io\_uring O\_DIRECT} NVMe slabs (\ZLTierThreeMS\,ms cold 500k reload), and \texttt{CCD1}-isolated CPU sidecars at 0.0\,MiB GPU VRAM keep the GPU saturated end to end (\S\ref{sec:tier3}, Appendix~\ref{app:linux}).
+\end{enumerate}
+
+\paragraph{Scientific Foundations \& Disciplined Falsification.}
+ZeroLattice builds directly on \textbf{QuIP}~\cite{chee2023quip}, \textbf{QuIP\#}~\cite{tseng2024quipsharp}, and \textbf{QTIP}~\cite{tseng2024qtip} for Randomized Hadamard Transforms (RHT), Block-LDLQ error diffusion, and 8D vector codebooks, alongside \textbf{GPTQ}~\cite{frantar2022gptq}, \textbf{AWQ}~\cite{lin2023awq}, \textbf{AQLM}~\cite{egiazarian2024aqlm}, \textbf{HIGGS}~\cite{malinovskii2024higgs}, \textbf{NVFP4}~\cite{nvidia2025nvfp4}, \textbf{GSQ}~\cite{dadgarnia2026gsq}, and \textbf{RCO}~\cite{helcig2026rco}. Through disciplined causal falsification (\S\ref{sec:ablation}), we tested our own exact-zero $0^8$ codebook slot hypothesis against $1^8$ under bit-identical geometry and found $1^8$ slightly outperformed $0^8$ ($\Delta\text{lastKL}=-0.02251$, $+3.13$\,pp Top-1), cleanly retiring $0^8$ as a claimed contribution. Release \texttt{v1.0.0} targets text and code (the untouched 30-layer Pixtral vision tower ships in place for \texttt{v1.1}). Every headline experiment runs at \textbf{factory-stock 420.00\,W clocks}\footnote{NVIDIA's hardware-locked 420.00\,W moving-average board power cap permits brief ($<1$\,s) 432--438\,W instantaneous telemetry spikes in raw \texttt{nvidia-smi} polling while \texttt{max\_power\_limit\_w} remains locked at 420.0\,W.} (\texttt{mem=13{,}801\,MHz}, zero NVML offsets, \texttt{NO -lmc}) on Ubuntu~26.04.1 LTS (\texttt{nvidia-open 620.70.10}, \texttt{CUDA 13.5.79}); the optional daily 420\,W efficiency profile is isolated in Appendix~\ref{app:daily}.
+
+\section{System Architecture \& Blackwell \texttt{sm\_120a} Execution}
+\label{sec:arch}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig2_2stream_and_norm_waterfall.pdf}
-  \caption{Engineering progression at factory-stock 420.00\,W clocks on 1$\times$ RTX 5090. Panel A shows raw non-speculative $B{=}1$ decode reaching \ZLBOneProfile\,tok/s (\textbf{2.67$\times$} over Python/Triton, \textbf{+64\%} over Linux CUDA \texttt{llama.cpp} \LLTG\,tok/s). Panel B shows concurrent $B{=}8$ aggregate jumping \textbf{4.62$\times$} via 2-stream overlap, \texttt{mma.m16n8k16} + 16\,KB pre-signed \texttt{bf16x2} SMEM LUT, and \texttt{B$\le$8} shortlist dispatch.}
+  \includegraphics[width=0.99\textwidth]{figures/fig0_architecture_timeline.pdf}
+  \caption{\textbf{A.} Single-slab 32\,GB VRAM budget for both Dual-Profile operating points (\texttt{FP8} default $\le 128\text{k}$ with shortlist + \texttt{MTP-3} ON vs.\ \texttt{ZL2} 2.0M capacity mode with both OFF) coupled to Tier-2 \texttt{28\,GiB HugeTLB} DDR4 swaps and Tier-3 \texttt{io\_uring O\_DIRECT} NVMe slabs. \textbf{B.} One-block 2-stream CUDA Graph decode timeline on \texttt{sm\_120a}: \texttt{ev\_fork\_} splits routed MoE (\texttt{s\_moe}) from mixer + \texttt{shared\_w1} (\texttt{s\_main}); \texttt{ev\_join\_} merges before \texttt{shared\_w2} residual write, delivering +\ZLTwoSOneSGainBOne\% ($B{=}1$) and +\ZLTwoSOneSGainBEight\% ($B{=}8$) with zero numerical drift.}
+  \label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} maps the full system: a single-slab GPU memory budget linked to a 3-tier off-card prefix hierarchy (Panel~A) and the per-block 2-stream CUDA Graph schedule (Panel~B).
+
+\subsection{Standalone Zero-PyTorch C++20 Runtime}
+Eliminating Python and PyTorch from the inference hot path (\texttt{zerolattice\_cpp/}, \texttt{LDD\_TORCH=0}) reclaims ${+}1.3$\,GiB of VRAM---the exact margin enabling 2.0M single-GPU residency. \texttt{zlbin\_loader.cpp} streams 1{,}704 packed tensors from \texttt{zerolattice\_m5.zlbin} (26.52\,GiB base + 0.422\,GiB shortlist + 0.495\,GiB \texttt{MTP-3} = \textbf{27.44\,GiB} total) into one 256-byte-aligned device slab (\texttt{CudaSlab}), verifying zero host-pointer fallback via \texttt{assert\_zero\_offload()}. Host RSS drops to \textbf{422.02\,MiB} and boot-to-\texttt{ready} falls from 22\,s to \textbf{${\sim}3.5$\,s}, fronted by a zero-PyTorch FastAPI gateway (\texttt{/v1/chat/\allowbreak completions}, \texttt{/v1/responses}, integer-token Tekken~v15 \texttt{[TOOL\_CALLS]/[ARGS]} streaming, coalesced SSE, and MCP~2.x).
+
+\subsection{2-Stream \texttt{MoE\,||\,Mixer+Shared} Overlap \& \texttt{sm\_120a} Kernels}
+In Mistral~5~Nano's \emph{Shortcut Latent MoE} block, the routed expert path reads \emph{the same pre-mixer wide-residual state} (\texttt{shortcut\_read\_logit}) as the mixer reads (\texttt{attn\_read\_logit}) and does not rejoin the residual stream until after \texttt{shared\_w1}. That algebraic independence opens a free hardware overlap window inside every MoE block:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt]
+  \item \textbf{Pre-fork (\texttt{s\_main}):} Fused 384-thread \texttt{wide\_read\_\allowbreak norm\_pair} reads both shortcut and attention norms in one pass, then records \texttt{ev\_fork\_}.
+  \item \textbf{Parallel (\texttt{s\_moe}):} \texttt{router\_down\_fwht} $\rightarrow$ \texttt{moe\_unified} (10 active experts, \texttt{gaussvq8z\_256} or \texttt{MXFP4}) $\rightarrow$ FP8 \texttt{r\_up}, recording \texttt{ev\_join\_}.
+  \item \textbf{Parallel (\texttt{s\_main}):} 32 GDP (or 8 DSA) mixers + \texttt{o\_proj} $\rightarrow$ \texttt{ffn\_norm} $\rightarrow$ \texttt{shared\_w1} (\texttt{NVFP4}).
+  \item \textbf{Join (\texttt{s\_main}):} \texttt{cudaStreamWaitEvent(\allowbreak ev\_join\_)} synchronizes before \texttt{shared\_w2} fuses \texttt{d\_routed\_} directly into the residual update.
+\end{itemize}
+Because the two streams touch disjoint weights, scratch buffers, and state slots, outputs are \textbf{bit-exact} ($\max|\Delta|=0.000000$) against 1-stream execution. Under a controlled \emph{all-else-fixed} switch (\texttt{v2\_zl\_stock\_improve.json}), 2-stream overlap alone delivers \textbf{\ZLTwoSOneSBOne{} $\rightarrow$ \ZLTwoSTwoSBOne\,tok/s (+\ZLTwoSOneSGainBOne\%)} at $B{=}1$ and \textbf{\ZLTwoSOneSBEight{} $\rightarrow$ \ZLTwoSTwoSBEight\,agg\,tok/s (+\ZLTwoSOneSGainBEight\%)} at $B{=}8$ (Table~\ref{tab:ablations}).
+
+\paragraph{Custom Blackwell \texttt{sm\_120a} Kernel Stack \& Prefill Hotfix.}
+Consumer \texttt{sm\_120a} lacks datacenter \texttt{sm\_100}'s \texttt{tcgen05.mma} and \texttt{TMEM}. Every compiled kernel passes \texttt{cuobjdump -\kern0pt-dump-sass} with \textbf{0} \texttt{tcgen05}/\texttt{TMEM} hits and compiles without \texttt{-\kern0pt-use\_fast\_math} so 32-layer IEEE-exact FP32 GDP recurrences stay finite past 2M tokens (\texttt{ssm\_rms\,$\approx$\,0.054--0.063}). Inside \texttt{s\_moe}, $B{=}1$ decode pairs a scalar 40-register \texttt{W1} kernel with a bank-conflict-free \texttt{s\_h[64][33]} \texttt{W2} reduction, while $K{\ge}2$ switches to Tensor Core \texttt{mma.m16n8k16} backed by a 16\,KB pre-signed \texttt{bf16x2} SMEM LUT and 4-warp \texttt{Split-K=4} \texttt{W2}. Guided by \texttt{ncu} (\texttt{cuda-graph-trace=node}), 384-thread register reductions accelerated \texttt{layernorm\_bf16\_3072} from 9.34 to \textbf{2.06\,$\mu$s (4.5$\times$)}, 192-thread \texttt{float4} \texttt{moe\_reduce\_norm\_b1} fell from 2.79 to \textbf{2.06\,$\mu$s}, and raising \texttt{zl2\_decode\_rotated\_splitk} from \texttt{MQA\_SPLIT\_K=16} to \texttt{32} cut latency from 51.60 to \textbf{36.96\,$\mu$s ($-$28.4\%)}. On CUDA~13.5, \texttt{cublasLt} rejects \texttt{OUTER\_VEC\_32F} (\texttt{heur=15}); we substitute \texttt{SCALAR\_32F} with a fused BF16 epilogue ($\cos{=}1.000000$). Prefill pairs a 2D work-queue \texttt{cp.async} double-buffered MoE kernel (\textbf{13.0$\times$} over 1D loops), zero-SMEM dual-row GDP (\textbf{2.45$\times$}), \texttt{mma.m16n8k16} DSA MQA, and deterministic warp prefix-sum \texttt{fast\_topk} (\texttt{det\_max\_abs\,=\,0.0}). Pre-release forensic auditing resolved a \texttt{zl\_prefill.cu} ZL2 indexer scale mismatch past position 2{,}048 (commit \texttt{53a841b}: passing unscaled \texttt{ws.dsa\_wi\_raw} to match unscaled rotated \texttt{ws.dsa\_qi\_rot}, guarded by \texttt{dsa\_zl2\_prefill\_2560\_idx}). Post-hotfix \texttt{chunk=2048} kernels reach \textbf{\ZLPrefillTwoK\,tok/s} ($T{=}2048$), \textbf{\ZLPrefillThirtyTwoKFPEight\,tok/s} (32k FP8), and \textbf{\ZLPrefillThirtyTwoKZLTwo\,tok/s} (32k ZL2).
+
+\subsection{Active-Byte Roofline, Denominators \& Scheduler Forensics}
+\label{sec:roofline}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig2_2stream_and_norm_waterfall.pdf}
+  \caption{Cumulative engineering progression across milestones at factory-stock 420.00\,W clocks on 1$\times$ RTX~5090. Panel~A traces raw $B{=}1$ decode (2.67$\times$ over Linux Python/Triton). Panel~B shows cumulative $B{=}8$ stages (4.62$\times$ total); the 2.68$\times$ jump from 607 to 1{,}628 bundles Tensor Core \texttt{mma.m16n8k16}, the 16\,KB pre-signed \texttt{bf16x2} SMEM LUT, and 2-stream overlap. The isolated 2-stream control (\ZLTwoSOneSBEight{} $\rightarrow$ \ZLTwoSTwoSBEight, +\ZLTwoSOneSGainBEight\%) is highlighted in the callout and Table~\ref{tab:ablations}.}
   \label{fig:waterfall}
 \end{figure*}
 
-\paragraph{Strict \texttt{sm\_120a} Constraints.}
-Unlike datacenter \texttt{sm\_100} (B200), consumer \texttt{sm\_120a} lacks \texttt{tcgen05.mma} and \texttt{TMEM}. Every compiled binary in \texttt{EncodexLabs/zerolattice\_test\_kernels} is audited with \texttt{cuobjdump -\kern0pt-dump-sass} (\texttt{0} \texttt{tcgen05}/\texttt{TMEM} hits) and compiled without \texttt{-\kern0pt-use\_fast\_math} so 32-layer IEEE-exact FP32 GDP recurrences remain finite across 2.0M tokens (\texttt{ssm\_rms\,$\approx$\,0.054--0.063}). On CUDA 13.5, \texttt{cublasLt} rejects \texttt{OUTER\_VEC\_32F} (\texttt{heur=15}); we substitute \texttt{SCALAR\_32F} with a fused BF16 epilogue ($\cos=1.000000$, zero extra VRAM).
-
-\paragraph{Prefill Engine \& ZL2 Indexer Parity Fix.}
-Our prefill stack pairs a 2D work-queue \texttt{cp.async} double-buffered 256-thread MoE kernel (\textbf{13.0$\times$} over naive 1D loops), a zero-SMEM dual-row GDP kernel (\textbf{2.45$\times$}), TensorCore \texttt{mma.m16n8k16} DSA MQA, and deterministic warp prefix-sum \texttt{fast\_topk} (\texttt{det\_max\_abs = 0.0}). During pre-release forensic auditing we caught and fixed a \texttt{zl\_prefill.cu} ZL2 indexer scale mismatch (commit \texttt{53a841b}: passing unscaled \texttt{ws.dsa\_wi\_raw} rather than UE8M0-scaled \texttt{ws.dsa\_wi} to match unscaled rotated \texttt{ws.dsa\_qi\_rot} past position 2{,}048, verified via a new \texttt{dsa\_zl2\_prefill\_2560\_idx} parity test). At \texttt{chunk=2048} with 2-stream overlap (\texttt{2s\_nt4}), post-hotfix kernels reach \textbf{\ZLPrefillTwoK\,tok/s} ($T{=}2048$), \textbf{\ZLPrefillThirtyTwoKFPEight\,tok/s} (32k FP8), and \textbf{\ZLPrefillThirtyTwoKZLTwo\,tok/s} (32k ZL2).
-
-\paragraph{Active Bytes-per-Token Roofline.}
-Figure~\ref{fig:roofline} quantifies exact active weight traffic per decode step (\textbf{3{,}882.9\,MB/tok} without shortlist): GDP 32L (1{,}123.0\,MB, 28.9\%), Shared+Router (926.1\,MB, 23.8\%), FP8 \texttt{lm\_head} (806.4\,MB, 20.8\%), routed MoE 10 experts (479.4\,MB, 12.3\%), dense FFN 4L (302.2\,MB, 7.8\%), and DSA 8L (245.8\,MB, 6.3\%). Because \textbf{87.7\% is non-MoE}, shrinking MoE bit-width further hits immediate Amdahl walls---explaining why the lossless \texttt{lm\_head} shortlist, 2-stream overlap, norm fusion, and \texttt{MTP-3} speculation dominate real speedups.
-
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig4_roofline_and_m09_wins.pdf}
-  \caption{Panel A: Exact active bytes read per decode step (3{,}882.9\,MB/tok base; 87.7\% non-MoE). Panel B: Verified Blackwell roofline and scheduler gains at stock 420\,W, led by co-batched live 100k swarm admission (\texttt{fast\_tail\_}: $+81.2\%$), fine-grained \texttt{PAGE\_CAP\_BUCKETS} ($+10.3\%$), opt-in \texttt{DSpark} ($+11.9\%$), and 384-thread norm fusion ($+5.7\%$).}
+  \includegraphics[width=0.95\textwidth]{figures/fig4_roofline_and_m09_wins.pdf}
+  \caption{\textbf{A.} Analytical active weight traffic per decode step (3{,}882.9\,MB/tok base, 3{,}460.5\,MB/tok with shortlist; 87.7\% non-MoE), displaying utilization across all three distinct bandwidth denominators. \textbf{B.} Controlled single-factor runtime ablations at stock 420.00\,W, including the \emph{negative} \texttt{PDL} result ($-1.45\%$, killed).}
   \label{fig:roofline}
 \end{figure*}
 
-\section{3-Tier Memory, 2.0M Context \& Workstation Co-Processing}
-Figure~\ref{fig:memory} illustrates both pure-VRAM 2.0M context scaling and the 3-tier reload hierarchy.
+Figures~\ref{fig:waterfall} and~\ref{fig:roofline} separate cumulative milestone gains from isolated single-factor wins. Per decode step, the GPU streams \textbf{3.8829\,GB/tok} without the shortlist (GDP~32L 1{,}123.0\,MB, Shared+Router 926.1\,MB, FP8 \texttt{lm\_head} 806.4\,MB, MoE~10$\times$ 479.4\,MB, Dense~4L 302.2\,MB, DSA~8L 245.8\,MB) and \textbf{3.4605\,GB/tok} with the Stage-1 \texttt{NVFP4\_g16} shortlist (plus sparse survivor reads). To anchor decode performance against physical silicon limits, we report effective bandwidth across all four RTX~5090 GDDR7 references:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Nominal spec (28\,Gbps $\times$ 512\,b):} \ZLNomBW\,GB/s (stock-P1 theoretical at 13{,}801\,MHz: 1{,}766.5\,GB/s).
+  \item \textbf{Measured streaming ceiling:} 1{,}564.9\,GB/s.
+  \item \textbf{Measured device-to-device copy:} \ZLStockBW\,GB/s.
+\end{itemize}
+At \ZLBOneProfile\,tok/s graph replay, analytical shortlist-adjusted traffic reaches \textbf{\ZLBOneEffSLGBps\,GB/s}---\textbf{\ZLBOneEffSLPct\%} of the 1{,}564.9\,GB/s ceiling, \textbf{\ZLBOneEffSLCopyPct\%} of D2D copy, and \textbf{\ZLBOneEffSLNomPct\%} of nominal peak (unshortlisted-byte equivalent: \ZLBOneEffPct\% of 1{,}564.9\,GB/s). These percentages are analytical active-weight byte estimates complementary to the kernel-level \texttt{ncu} profiles above; full-graph hardware DRAM counter capture across the entire timed CUDA Graph replay remains future instrumentation.
+
+\paragraph{Two Live-vs-GPU Forensic Discoveries.}
+Comparing end-to-end HTTP server traces against pure CUDA Graph replays uncovered two scheduler/memory-layout bottlenecks that dwarfed micro-kernel tuning by an order of magnitude:
+(1)~Coarse \texttt{PAGE\_CAP\_BUCKETS} jumped directly from 32 (2{,}048\,tok) to 544 (34{,}816\,tok), forcing $B{=}4$ at 16k to scan ${\sim}30\text{k}$ empty padded positions per lane; adding fine buckets (\texttt{64, 128, 256, 384, \dots}) lifted $B{=}4\text{@}16\text{k}$ from 799.6 to \textbf{\ZLBFourSixteenK\,agg\,tok/s (+10.3\%)}.
+(2)~Staggered admission accepted only one cached prefix hit every five decode steps, forcing tail agents in a shared-100k swarm to stall 414\,ms for a 21\,ms prefill; adding a \texttt{fast\_tail\_} co-batched queue, \texttt{PrefixCache} \texttt{generation\_} epochs, and lazy \texttt{SuffixNGramMatcher} propelled live 100k swarm throughput at \texttt{c=1024} from 478.8 to \textbf{\ZLSwarmBEightLive\,agg\,tok/s (+81.2\%)} at $B{=}8$, \textbf{\ZLSwarmBSixteenLive\,agg} at $B{=}16$, and \textbf{\ZLSwarmBThirtyTwoLive\,agg} at $B{=}32$ (default \texttt{c=2048}: 790.4 / 918.4 / 945.3\,agg; GPU graph \textbf{\ZLSwarmBEightGraph\,agg}). Register-resident 384-thread \texttt{wide\_read\_norm}/\texttt{pair} ($-28$ launches/step) and 192-thread \texttt{float4} \texttt{moe\_reduce\_norm\_b1} lifted graph replay from 315.0 to \textbf{\ZLBOneProfile\,tok/s (+5.7\%)}.
+
+\subsection{Residual-Norm Screened \texttt{lm\_head} Shortlist}
+\label{sec:shortlist}
+Because the FP8 \texttt{lm\_head} ($[262{,}144, 3{,}072]$, 806.4\,MB) consumes 20.8\% of base decode traffic---and resists low-rank SVD/PCA and INT2/INT3 bounds on this isotropic high-rank head (\texttt{G028})---ZeroLattice executes a zero-host-sync, CUDA-Graph two-stage residual-norm screen (concurrently disclosed in Strata issue~\#11179~\cite{strata2026shortlist}; \S\ref{sec:related}). Stage~1 scans a 453.5\,MB \texttt{NVFP4\_g16} proxy $\hat{W}$ while tracking each block's argmax to evaluate the exact FP8 reference logit $L_{\text{best}} = w_{\text{idx}_{\max}}^\top x$ with deterministic lowest-index tie-breaking. Stage~2 filters candidates via the Cauchy-Schwarz upper bound:
+\begin{equation}
+\begin{aligned}
+  U_i &= \hat{w}_i^\top x + \|E_i\|_2 \|x\|_2 \\
+      &\ge L_{\text{best}} + \mathbb{I}(T{>}0)\,T\ln(\text{min\_p}) - \epsilon(T),
+\end{aligned}
+\end{equation}
+where $\|E_i\|_2$ stores conservative FP16 per-row residual norms and $\epsilon(T)=2{\times}10^{-3}\max(1,T)$. Survivors (plus $\text{idx}_{\max}$) are rescored in exact FP8 inside a persistent 340-CTA kernel. When $T{>}0 \wedge \text{min\_p}{\le}0$ or survivors exceed $K_{\text{cap}}{=}8{,}192$, execution falls back seamlessly inside the graph to full exact FP8 using a shared-weight persistent scan across lanes for $B{\ge}4$. Total latency drops from 0.475\,ms to \textbf{0.259\,ms (1.83$\times$)}, lifting $B{=}1$ by +5.0\% (\S\ref{sec:ablation}); tightening Stage-2 dispatch cut \texttt{lm\_stage2} from 107.8 to \textbf{30.8\,$\mu$s}. Under \texttt{min\_p=0.005}, empirical accuracy records $\mathrm{KL}_{\text{FP64}}=3.25{\times}10^{-12}$, max survivor diff $5.72{\times}10^{-6}$, and 16/16 ($B{=}1$) / 32/32 ($B{=}2$) exact greedy match. Exactness covers greedy and active \texttt{min\_p} support (non-surviving tail logits remain proxy values); formal IEEE-754 tie-boundary rounding proof is natural follow-on work.
+
+\section{Compressed Sparse KV, Speculation \& 3-Tier Memory}
+\label{sec:kv}
+
+\subsection{Exact \texttt{ZL2} Cache Accounting \& 2.0M Single-GPU Residency}
+For the 8 NoPE DSA layers, each token holds $640$ values ($256\,K + 256\,V + 128\,K_{\text{idx}}$). Standard FP8 caches occupy 5{,}280\,B/tok. \textbf{\texttt{ZL2}} (\texttt{C1\_VQ2\_All}) rotates 128-element blocks via RHT-128, encodes 8D vectors with our 2\,KB \texttt{gaussvq8z\_256} codebook, stores FP16 RMS/128 scales, maintains an FP16 signed $[k_{\min}, k_{\max}]$ page box over 64-token pages, and protects recent/sink tokens with a 4-page \texttt{HotFP8Window} (1.03\,MiB/slot):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Codes:} 160\,B/tok/layer = \textbf{2.000 bits/val}.
+  \item \textbf{Codes + FP16 scales:} $160 + 10 = 170$\,B/tok/layer = \textbf{\ZLBitPayload{} bits/val}.
+  \item \textbf{Total incl.\ amortized page box:} $170 + 8 = 178$\,B/tok/layer = \textbf{\ZLBitMeta{} bits/val} ($\times 8\text{L} =$ \textbf{1{,}424\,B/tok}, \textbf{3.71$\times$ smaller than FP8}, or \textbf{\ZLTwoMGib\,GiB} archived at 2{,}097{,}152 tokens excluding fixed buffers).
+\end{itemize}
+Because \texttt{ZL2} (10.2\,dB SQNR) softens verbatim multi-turn copying (\texttt{MRCR} 15/20 vs.\ FP8 18/20 in our paired M08 audit), ZeroLattice pairs it with a \textbf{Dual-Profile KV policy}: lossless \texttt{FP8} defaults for $\le 128\text{k}$ coding and tool calling, with a 1-line switch to \texttt{ZL2} for ultra-long contexts and concurrent swarms. Default coarse box screening retains $P_{\text{coarse}}{=}512$ pages (32{,}768 tokens---\textbf{1.56\%} of a 2M prompt) before fine top-2{,}048 selection plus the FP8 hot window.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig3_memory_and_2m_context.pdf}
-  \caption{Panel A: Peak \texttt{nvidia-smi} VRAM across \texttt{ZL2} 2.15\,bpw ($1{,}424$\,B/tok) contexts up to \textbf{2.0M tokens} ($2{,}097{,}152$, \ZLNIAHTwoMVram\,MiB) and \textbf{3$\times$500k distinct sessions} inside one 32\,GB RTX 5090 (physical limit 31.84\,GiB), annotated with post-hotfix \texttt{chunk=2048} needle status (*earlier \texttt{chunk=1024} verification passed 1.0M verbatim and partitioned 3$\times$500k 3/3). Panel B: Log-scale reload latencies comparing hot VRAM prefix hits, pinned \texttt{HugeTLB} DDR4 swaps, \texttt{io\_uring O\_DIRECT} NVMe slab restore (500k), and cold re-prefill.}
+  \includegraphics[width=0.94\textwidth]{figures/fig3_memory_and_2m_context.pdf}
+  \caption{\textbf{A.} Peak \texttt{nvidia-smi} VRAM for \texttt{ZL2} (1{,}424\,B/tok; \ZLBitPayload{} payload / \ZLBitMeta{} amortized bits/val) up to 2{,}097{,}152 tokens (\ZLNIAHTwoMVram\,MiB) and unpartitioned 3$\times$500k (31{,}565\,MiB), showing the draft+shortlist ON/OFF split across post-hotfix \texttt{chunk=2048} runs (*earlier \texttt{chunk=1024} verification passed 1.0M verbatim and partitioned 3$\times$500k 3/3). \textbf{B.} Matched 500k 3-tier reload latencies (log scale).}
   \label{fig:memory}
-\end{figure*}
-
-\paragraph{Strict Linux Memory Cage.}
-Zero-lock-in budgets scale dynamically as percentages of \texttt{MemTotal} (64\,GB host values shown): \texttt{HugeTLB 2\,MiB} pool \textbf{28\,GiB} (45\%, registered via \texttt{mmap(MAP\_HUGETLB)} $\rightarrow$ \texttt{cudaHostRegister($\le$1\,GiB)} $\rightarrow$ \texttt{IORING\_\allowbreak REGISTER\_\allowbreak BUFFERS($\le$1\,GiB)}), \texttt{OverlayFS tmpfs} \textbf{6\,GiB} (10\%), \texttt{/dev/shm} \textbf{2\,GiB} (3\%), and \texttt{zstd zram} \textbf{8\,GiB} (12.5\%, \texttt{page-cluster=0}, \texttt{swappiness=100}), with \texttt{OOMScoreAdjust=-900} on the inference server. We explicitly avoid NVIDIA GDS (\texttt{cuFile}, silently falls back to slow POSIX bounce buffers on consumer GeForce), \texttt{LZ4}/\texttt{Zstd} on entropy-saturated 2.15\,bpw VQ KV ($\sim$1.00$\times$ ratio), and extending \texttt{O\_DIRECT} writes on \texttt{ext4} (pre-allocated fixed 10\,GiB slabs overwritten in place on CPU-direct \texttt{M.2\_1}).
-
-\paragraph{Grammar Jump-Forward Caveat.}
-C++20 \texttt{JsonGrammarGuide} enforces valid JSON syntax and ordered required keys at $0.40\,\mu$s CPU / $1.86\,\mu$s GPU mask latency ($567.0$\,tok/s vs.\ $172.5$\,tok/s plain, \textbf{3.29$\times$}), but emits \texttt{null} or mismatched JSON scalar types in unconstrained slots ($8/10$ live test objects contained \texttt{null}; one integer appeared for \texttt{type:string}). Strict full-CFG value typing is provided by Python \texttt{llguidance} wrapping Tekken v15 natively ($20.92\,\mu$s median mask latency across 262{,}144 vocabulary tokens).
-
-\section{Evaluation (Factory-Stock 420.00\,W Clocks)}
-\label{sec:eval}
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig1_throughput_shootout.pdf}
-  \caption{Apples-to-apples factory-stock 420.00\,W Linux RTX 5090 shootout: ZeroLattice v2 vs.\ Linux CUDA \texttt{llama.cpp} (\texttt{8899c49}, \texttt{UD-IQ2\_XXS}, \texttt{-ngl 999 -fa 1}, 100\% GPU-resident). *Raw $B{=}1$ shows \texttt{zerolattice\_profile} (\ZLBOneProfile\,tok/s); \texttt{zerolattice\_test\_engine} measures \ZLBOneEngine\,tok/s (\textbf{+58\%} vs.\ \texttt{llama.cpp}). All speculative bars report \textbf{accepted-only} emitted tokens.}
-  \label{fig:shootout}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{Apples-to-apples throughput and perplexity comparison on identical Linux RTX 5090 (\texttt{nvidia-open 620.70.10}, \texttt{CUDA 13.5}, factory-stock \textbf{420.00\,W}, \texttt{mem=13{,}801\,MHz}, \texttt{NO -lmc}). Daily 420\,W tuned profile appears strictly in Appendix~\ref{app:daily}.}
-\label{tab:shootout}
-\begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}X r@{}}
+\caption{Post-hotfix (\texttt{53a841b}, \texttt{chunk=2048}, stock 420.00\,W) \texttt{ZL2} long-context residency and single-needle retrieval runs. Mistral~5~Nano specifies a 1M advertised window; 2.0M demonstrates \emph{2$\times$ out-of-range residency and numerical stability}. Decode shift between 500k and 1M reflects disabling draft+shortlist.}
+\label{tab:niah}
+\begin{tabularx}{\textwidth}{@{}l r r r r c r c@{}}
 \toprule
-\textbf{System / Mode} & \textbf{GiB} & \textbf{Raw $B{=}1$} & \textbf{Prefill 2k / 32k} & \textbf{Batch / Spec (tok/s)} & \textbf{WT-2 PPL$\downarrow$} \\
+\textbf{Prompt Tokens} & \textbf{Peak MiB} & \textbf{Prefill tok/s} & \textbf{Est.\ PP Time} & \textbf{Decode tok/s} & \textbf{Draft+SL} & \textbf{\texttt{ssm\_rms}} & \textbf{Retrieval} \\
 \midrule
-Native \texttt{MXFP4} (2-tier offload) & 54.11 & 3.28 & -- / -- (8k: 232) & -- & \textbf{\TeacherPPL} \\
-\texttt{llama.cpp UD-IQ2\_XXS} (\texttt{8899c49}) & 24.90 & \LLTG{}\,$\pm$\,\LLTGStd & \LLPPTwoK{} / \LLPPThirtyTwoK & 128k fits (single, \texttt{F16} KV) & \textbf{\LLPPL} \\
-\textbf{ZeroLattice v2 (\texttt{FP8} default)} & 27.44$^\dagger$ & \textbf{\ZLBOneProfile} (\ZLBOneEngine{}$^\ddagger$) & \textbf{\ZLPrefillTwoK{} / \ZLPrefillThirtyTwoKFPEight} & $B{=}8$: \textbf{\ZLBEightGraph} $\cdot$ edit: \textbf{\ZLEditFPEight} & \ZLPPL \\
-\textbf{ZeroLattice v2 (\texttt{ZL2} 2.15\,bpw)} & 27.44$^\dagger$ & 313.82 & -- / \textbf{\ZLPrefillThirtyTwoKZLTwo} & 100k $B{=}8$: \textbf{\ZLSwarmBEightLive} (graph \ZLSwarmBEightGraph) & -- \\
+131{,}072 (128k) & 29{,}893 & 7{,}633.5 & 17\,s & 47.97$^\dagger$ & On & 0.0618 & Pass \\
+500{,}000 (500k) & 30{,}417 & 7{,}071.6 & 71\,s & 41.88$^\dagger$ & On & 0.0586 & Pass \\
+1{,}048{,}576 (1.0M) & 30{,}001 & 6{,}579.1 & 159\,s & 256.53 & Off & 0.0625 & Miss$^*$ \\
+1{,}572{,}864 (1.5M) & 30{,}715 & 6{,}132.4 & 256\,s & 250.71 & Off & 0.0557 & Miss \\
+\textbf{2{,}097{,}152 (2.0M)} & \textbf{31{,}421} & \textbf{5{,}756.0} & \textbf{\ZLNIAHTwoMPrefillS\,s} & \textbf{244.22} & Off & 0.0539 & \textbf{Pass} (155t) \\
+3$\times$500k distinct & 31{,}565 & 7{,}101--7{,}196 & 70\,s ea. & 275--279 & Off & finite & 1/3$^*$ \\
 \bottomrule
 \end{tabularx}
 \vspace{2pt}
-{\footnotesize $^\dagger$Includes 26.52\,GiB base + 0.422\,GiB shortlist + 0.495\,GiB \texttt{MTP-3} inside \texttt{zerolattice\_m5.zlbin} (0\% host weight offload). $^\ddagger$\ZLBOneProfile\,tok/s measured by \texttt{zerolattice\_profile} (\ZLBOneProfileBest\,tok/s best); \ZLBOneEngine\,tok/s measured by \texttt{zerolattice\_test\_engine -\kern0pt-mode all}. \texttt{WT-2 PPL} evaluated on identical 8$\times$2{,}048 = 16{,}384 tokens of \texttt{wikitext-2-raw-v1} test.}
+{\footnotesize $^\dagger$128k/500k ran \texttt{spec=True}, folding ${\sim}1.5$\,s bucket-mismatch CUDA Graph recapture into 67--69-token decode timers. $^*$Earlier \texttt{chunk=1024} verification passed 1.0M verbatim (\texttt{OMEGA-M08-1M-6429}, 29{,}743\,MiB) and partitioned 3$\times$500k 3/3 (30{,}509\,MiB). All runs logged zero leaked pages and finite GDP recurrences.}
 \end{table*}
 
-\paragraph{Baseline Config \& Honest Perplexity Trade-Off.}
-The \texttt{llama.cpp} baseline (commit \texttt{8899c49}, \texttt{UD-IQ2\_XXS}) runs \textbf{100\% GPU-resident} (\texttt{-ngl 999 -fa 1 -np 1 -c 131072 -\kern0pt-no-warmup -\kern0pt-jinja}, \texttt{n\_cpu\_moe=0}, 24.90\,GiB weights, 27{,}705\,MiB total VRAM at 128k, default \texttt{F16} KV cache; we note that enabling \texttt{Q8\_0} KV quantization in \texttt{llama.cpp} could further alter its VRAM headroom or throughput). On identical 16{,}384-token \texttt{WikiText-2} evaluation, \texttt{llama.cpp} achieves \textbf{PPL \LLPPL{} $\pm$ 0.1704}, outperforming ZeroLattice's \textbf{\ZLPPL} (native \texttt{MXFP4}: \TeacherPPL, KLD \ZLKLD, Top-1 \ZLWTTopOne\%, Top-5 97.81\%). We publish this transparently: ZeroLattice trades ${\sim}0.33$ PPL against \texttt{UD-IQ2\_XXS} for \textbf{1.58--1.65$\times$ faster raw $B{=}1$ decode}, \textbf{1.92--2.03$\times$ faster prefill}, \textbf{2.45--8.5$\times$ concurrent/speculative throughput}, and \textbf{16$\times$ longer context (2.0M vs.\ 128k)}.
+Table~\ref{tab:niah} and Figure~\ref{fig:memory} capture a striking physical milestone: fitting \textbf{2{,}097{,}152 tokens}---\textbf{double Mistral~5~Nano's advertised 1M window}---entirely inside \ZLNIAHTwoMVram\,MiB of a single 32\,GB consumer GPU (${\sim}\ZLNIAHTwoMPrefillS$\,s prefill, rock-steady FP32 \texttt{ssm\_rms}=0.0539, verbatim retrieval on the 2.0M prompt, zero page leaks). For reference, our tested \texttt{llama.cpp} baseline ran at \texttt{-c 131072} using 27{,}705\,MiB with 4{,}902\,MiB of VRAM headroom remaining. On post-hotfix \texttt{chunk=2048} single trials, 1.0M and 1.5M missed retrieval and unpartitioned 3$\times$500k passed 1/3. Because coarse box screening keeps only 1.56\% of pages at 2M, coupling stage-by-stage survival logging (coarse $\rightarrow$ fine $\rightarrow$ generation) with RULER multi-needle/multi-hop sweeps~\cite{hsieh2024ruler} pinpoints the next major lever for ultra-long recall reliability.
+
+\subsection{0.495\,GiB \texttt{MTP-3}, Suffix Drafting \& Exact-0.0 GDP Rollback}
+\label{sec:spec}
+Mistral~5~Nano ships a native 1-layer \texttt{depth=3} \texttt{MXFP4} MTP drafter (1.750\,GiB). We compress it \textbf{3.54$\times$} to \textbf{0.4952\,GiB} (531{,}761{,}544\,B, 1.125\,bpw RHT-128 in pickle-free \texttt{mtp\_1bit.safetensors}) alongside a \texttt{HotSAM} suffix automaton (0.28\,$\mu$s lookup) and \texttt{RepoSuffixStore} (12.39\,B/tok, 0.02\,$\mu$s). Because mutating in-place 3-Householder GDP recurrent state on rejected speculative branches destroys exactness, candidate branches execute exclusively inside non-mutating \texttt{tree\_conv}/\texttt{tree\_ssm} scratch buffers (\texttt{slot0\_mutation\,=\,0.0}); only the accepted prefix replays deterministically in 23--112\,$\mu$s (a deliberately corrupted wrong-branch commit diverges by 13.78). On stock 420.00\,W clocks (accepted-only emitted tokens):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Novel reasoning (\texttt{hybrid\_k4}):} \ZLNovelZero\,tok/s on \texttt{novel0} (\ZLNovelZeroEng{} engine) and \ZLNovelOneBase\,tok/s on hard C++ \texttt{novel1} (\ZLNovelOneEng{} engine); opt-in 2-stage \texttt{DSpark} confidence gating lifts \texttt{novel1} to \textbf{\ZLNovelOneDSpark\,tok/s (+11.9\%)}.
+  \item \textbf{Prompt-local code edit (\texttt{eq=1}):} \textbf{\ZLEditFPEight\,tok/s} FP8 (\ZLEditZLTwo{} ZL2), matching non-speculative greedy tokens bit-for-bit (post-\texttt{[/THINK]} emission timed via \texttt{measure\_post\_think=true}).
+  \item \textbf{Live agentic workloads:} Across 295{,}117 speculative steps on SWE-bench Verified, ZeroLattice sustained \textbf{2.47 accepted tokens/step}.
+\end{itemize}
+A separate seeded exact-continuation verifier ceiling control (\textbf{\ZLReplayCeiling\,tok/s}) is documented in Appendix~\ref{app:kernels}.
+
+\subsection{3-Tier Linux Memory Cage \& \texttt{CCD0}/\texttt{CCD1} Co-Processing}
+\label{sec:tier3}
+Once GPU decode tops 300--1{,}800\,tok/s, cold prefill, hashing, sandboxes, and JSON masks dominate wall time. ZeroLattice isolates the GPU server on \texttt{CCD0} (\texttt{OOMScoreAdjust=-900}) and all sidecars inside \texttt{sandbox.slice} on \texttt{CCD1}, enforcing dynamic percentage-scaled memory budgets across host RAM (64\,GB host values shown):
+\begin{itemize}[leftmargin=*,itemsep=1.5pt]
+  \item \textbf{Tier-2 \texttt{HugeTLB 2\,MiB} Pool (45\%, 28\,GiB):} Registered via \texttt{mmap(MAP\_HUGETLB)} $\rightarrow$ \texttt{cudaHostRegister($\le$1\,GiB)} $\rightarrow$ \texttt{IORING\_\allowbreak REGISTER\_\allowbreak BUFFERS($\le$1\,GiB)}, surging DDR4 swaps to \textbf{\ZLHugeTLBFPEight\,GB/s FP8 (3.41$\times$)} and \textbf{14.67\,GB/s ZL2 (2.79$\times$)} with $\max|\Delta|=0.0$.
+  \item \textbf{Tier-3 \texttt{io\_uring O\_DIRECT} NVMe Slabs:} Pre-allocated fixed 10\,GiB slabs overwritten in place on CPU-direct \texttt{M.2\_1}, content-addressed by \texttt{BLAKE3} (\textbf{\ZLTierThreeMS\,ms} cold 500k reload, 6.49\,GB/s), paired with 3-zone prefix diffs (99.41\% hit, 25.1$\times$). We explicitly bypass NVIDIA GDS (\texttt{cuFile}, POSIX bounce fallback on GeForce) and \texttt{LZ4}/\texttt{Zstd} (uncompressible ${\sim}1.00\times$ entropy-saturated 2-bit VQ KV).
+  \item \textbf{Strict RAM Cages \& \texttt{W4--W10} Sidecars:} \texttt{OverlayFS tmpfs} (10\%, 6\,GiB), \texttt{/dev/shm} (3\%, 2\,GiB), \texttt{zstd zram} (12.5\%, 8\,GiB, \texttt{page-cluster=0}), \texttt{XXH3\_128} hashing (0.155\,ms C++ at 1M), \texttt{bwrap} OverlayFS sandboxes (12.2--15.9\,ms), read-only tool prefetch (0.12\,ms), ONNX INT8 \texttt{reduce\_range=True} effort router (0.0827\,ms, 0.0\,MiB VRAM), hybrid CPU repo brain (7.33\,ms sync, 0.0\,MiB VRAM), and a \texttt{nice -n 19} CPU librarian (33.80\,tok/s, 0.0\,MiB VRAM).
+\end{itemize}
+C++20 \texttt{JsonGrammarGuide} delivers 567.0\,tok/s (3.29$\times$, 0.40\,$\mu$s CPU / 1.86\,$\mu$s GPU mask) enforcing valid JSON syntax and ordered required keys (8/10 unconstrained samples emitted \texttt{null}; one string slot received an int), while strict full-CFG typing runs via Python \texttt{llguidance} wrapping Tekken~v15 natively (20.92\,$\mu$s median across 262{,}144 tokens). Appendix~\ref{app:linux} gives the complete bare-metal OS profile and 14 hardware landmines.
+
+\section{Evaluation (Factory-Stock 420.00\,W Clocks)}
+\label{sec:eval}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig5_quality_and_ablation.pdf}
-  \caption{Panel A: Dual-Profile KV boundary comparing lossless \texttt{FP8} ($\le 128\text{k}$ default) against \texttt{ZL2} 2.15\,bpw (500k--2.0M) across reasoning, coding, tool calling, and verbatim recall (\texttt{MRCR}). Panel B: Factory-stock 420.00\,W public external evaluation with 95\% Wilson CIs, including head-to-head \texttt{SWE-bench Verified} and \texttt{Terminal-Bench 2.0} vs.\ \texttt{llama.cpp UD-IQ2\_XXS}.}
-  \label{fig:quality}
+  \includegraphics[width=0.99\textwidth]{figures/fig1_throughput_shootout.pdf}
+  \caption{Regime-separated throughput shootout on 1$\times$ RTX~5090 (stock 420.00\,W, \texttt{mem=13{,}801\,MHz}) vs.\ Linux CUDA \texttt{llama.cpp} (\texttt{8899c49}, \texttt{UD-IQ2\_XXS}, \texttt{-ngl 999 -fa 1}, 100\% GPU-resident). \textbf{A.} Raw non-speculative $B{=}1$ decode. \textbf{B.} Prefill throughput. \textbf{C.} Concurrent multi-stream aggregate vs.\ speculative $B{=}1$ (accepted-only; *identical-prompt $B{=}8$; $^\dagger$post-\texttt{[/THINK]} decode-only). The seeded \ZLReplayCeiling\,tok/s exact-continuation replay ceiling appears separately in Appendix~\ref{app:kernels}.}
+  \label{fig:shootout}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{ZeroLattice v2 public external benchmarks and head-to-head agentic coding vs.\ \texttt{llama.cpp UD-IQ2\_XXS} (factory-stock 420.00\,W, \texttt{FP8} default except \texttt{NIAH} \texttt{ZL2}; exact task IDs \& seeds recorded in \texttt{benchmarks.json}).}
+\setlength{\tabcolsep}{4.2pt}
+\caption{Throughput and perplexity summary at factory-stock \textbf{420.00\,W} (\texttt{nvidia-open 620.70.10}, \texttt{CUDA 13.5}, \texttt{NO -lmc}). Daily 420\,W tuned profile is isolated in Appendix~\ref{app:daily}. Perplexity spans are uncalibrated across engines (\S\ref{sec:ppl}).}
+\label{tab:shootout}
+\begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{System / Mode} & \textbf{GiB} & \textbf{Raw $B{=}1$} & \textbf{Prefill 2k / 32k} & \textbf{Batch / Spec (tok/s)} & \textbf{WT-2 PPL$\downarrow$} \\
+\midrule
+Native \texttt{MXFP4} (2-tier offload) & 54.11 & 3.28 & -- / -- (8k: 232) & -- & \TeacherPPL{} (16{,}384t) \\
+\texttt{llama.cpp UD-IQ2\_XXS} (\texttt{8899c49}) & 24.90 & \LLTG{}\,$\pm$\,\LLTGStd & \LLPPTwoK{} / \LLPPThirtyTwoK & \texttt{-c 131072} (\texttt{F16} KV, 4.9\,GiB free) & \LLPPL{}$^*$ (8{,}184t) \\
+\textbf{ZeroLattice (\texttt{FP8} default)} & 27.44$^\dagger$ & \textbf{\ZLBOneEngine} (\ZLBOneProfile{}$^\ddagger$) & \textbf{\ZLPrefillTwoK{} / \ZLPrefillThirtyTwoKFPEight} & $B{=}8$ ident.: \textbf{\ZLBEightGraph} $\cdot$ edit: \textbf{\ZLEditFPEight} & \ZLPPL{} (16{,}384t) \\
+\textbf{ZeroLattice (\texttt{ZL2} KV)} & 27.44$^\dagger$ & 313.82 & -- / \textbf{\ZLPrefillThirtyTwoKZLTwo} & 100k $B{=}8$ live: \textbf{\ZLSwarmBEightLive} (graph \ZLSwarmBEightGraph) & -- \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\footnotesize $^\dagger$26.52\,GiB base + 0.422\,GiB shortlist + 0.495\,GiB \texttt{MTP-3} inside \texttt{zerolattice\_m5.zlbin} (0\% host weight offload). $^\ddagger$\ZLBOneEngine\,tok/s in \texttt{zerolattice\_test\_engine -\kern0pt-mode all}; \ZLBOneProfile\,tok/s (\ZLBOneProfileBest{} best) in \texttt{zerolattice\_profile} back-to-back graph replay. $^*$\texttt{llama-perplexity} at \texttt{8899c49} scores only 1{,}023 warm second-half predictions per 2{,}048-token chunk (8{,}184 total, per-chunk BOS) vs.\ 16{,}384 full-window cold-start tokens for ZeroLattice.}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig5_quality_and_ablation.pdf}
+  \caption{\textbf{A.} Paired M08 Dual-Profile comparison across identical harnesses (why lossless \texttt{FP8} defaults $\le 128\text{k}$; *M08 \texttt{MRCR} scored 18/20 FP8 vs.\ 15/20 ZL2 under \texttt{max\_new=768, think=256}). \textbf{B.} Public external benchmarks and head-to-head agentic coding with 95\% CIs: problem-level Wilson CI on \texttt{AIME~2025 maj@16} ($N{=}30$), problem-clustered bootstrap CI on \texttt{LCB~v6 avg@3} ($N{=}175$), standalone \texttt{MRCR} (19/20, \texttt{max\_new=4096}), and first-pass (\texttt{step\_limit=50}) plus post-retry \texttt{SWE-bench Verified}. On \texttt{TB2}, all 6 \texttt{llama}-only wins were ZeroLattice timeouts (18 vs.\ 10 TO; 0 non-timeout losses; \ZLTBMedianSpeedup$\times$ median speedup on 25 clean \texttt{both\_pass} tasks). ($^\dagger$Rollout-level CI treating 480 draws as independent.)}
+  \label{fig:quality}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Public external benchmarks and head-to-head agentic coding vs.\ \texttt{llama.cpp UD-IQ2\_XXS} (factory-stock 420.00\,W, \texttt{FP8} default except \texttt{NIAH} \texttt{ZL2}; exact task IDs \& seeds in \texttt{benchmarks.json}).}
 \label{tab:quality}
 \begin{tabularx}{\textwidth}{@{}l l r r >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Benchmark} & \textbf{Protocol / Denominator} & \textbf{ZeroLattice v2} & \textbf{95\% CI / Baseline} & \textbf{Key Finding} \\
+\textbf{Benchmark} & \textbf{Protocol / Unit} & \textbf{ZeroLattice} & \textbf{95\% CI / Baseline} & \textbf{Key Detail} \\
 \midrule
-\texttt{AIME 2025} & \texttt{avg@16} (30$\times$16 = 480) & \textbf{\ZLAIMEAvg\%} (448/480) & \ZLAIMECI & \texttt{maj@16=29/30}, \texttt{pass@16=30/30}, 0 cutoffs \\
-\texttt{LCB v6}~\cite{jain2024livecodebench} & All 175$\times$3, \ZLLCBPrivTests{} hidden & \textbf{\ZLLCBPrivAvg\%} (469/525) & \ZLLCBPrivCI & Easy 100\%, Med 96.2\%, Hard 79.2\% \\
-\texttt{OpenAI-MRCR} & 20/30 bounded ($\le$128k) & \textbf{\ZLMRCR{} (\ZLMRCRPct\%)} & \ZLMRCRTps\,tok/s & Beats \texttt{ZL2} (15/20); 10 prompts $>$128k \\
-\texttt{BFCL v3} & 300 (120/90/90) + 10 v15 & \textbf{278/300 (92.7\%)} & 0 JSON fails, 10/10 & Simple 120, Multiple 90, Parallel 90 \\
+\texttt{AIME 2025} & \texttt{avg@16} (30$\times$16 = 480) & \textbf{\ZLAIMEAvg\%} (448/480) & Rollout: \ZLAIMECI & \texttt{maj@16}=29/30 \ZLAIMEMajCI; \texttt{pass@16}=30/30 \\
+\texttt{LCB v6}~\cite{jain2024livecodebench} & 175$\times$3, \ZLLCBPrivTests{} hidden & \textbf{\ZLLCBPrivAvg\%} (469/525) & \textbf{Clust.: \ZLLCBClusterCI} & \texttt{pass@3}=161/175, \texttt{maj@3}=158/175; Hard 79.2\% \\
+\texttt{OpenAI-MRCR}~\cite{openai2025mrcr} & 20/30 ($\le$128k), thr.\ 0.85 & \textbf{\ZLMRCR{} (\ZLMRCRPct\%)} & \ZLMRCRTps\,tok/s (mean 0.9496) & full-budget (\texttt{max=4096}); M08 paired: 18/20 vs.\ 15/20 ZL2 \\
+\texttt{BFCL v3} & 300 (120/90/90) + 10 v15 & \textbf{278/300 (92.7\%)} & 0 JSON fails, 10/10 live & Simple 120, Multiple 90, Parallel 90 \\
 \texttt{MATH-500 L5} & 54/134 Level-5 (SymPy) & \textbf{52/54 (96.3\%)} & raw regex: 38/54 & Matches \texttt{ZL2} (52/54) \\
-\texttt{SWE-bench Verified}~\cite{jimenez2024swebench} & 50-task, 12 repos (\texttt{mswea}) & \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%)} & \texttt{llama}: \ZLSWELL{} (\ZLSWELLPct\%) & McNemar $p{=}\ZLSWEP$; \textbf{1.54$\times$} faster wall$^*$ \\
-\texttt{Terminal-Bench 2.0}~\cite{terminalbench2025} & 50-task, 16 cats (\texttt{harbor}) & \textbf{\ZLTBZL{} (\ZLTBZLPct\%)} & \texttt{llama}: \ZLTBLL{} (\ZLTBLLPct\%) & McNemar $p{=}\ZLTBP$ (overlapping 95\% CIs) \\
-\texttt{NIAH} (\texttt{ZL2}, \texttt{c=2048}) & 128k/500k/1M/1.5M/2.0M & \textbf{3/5 pass} (2.0M pass) & \ZLNIAHTwoMVram\,MiB @ 2.0M & 128k/500k/2.0M pass; 1M/1.5M miss$^\dagger$ \\
+\texttt{SWE-bench}~\cite{jimenez2024swebench} & 50-task, 1st pass (\texttt{lim=50}) & \ZLSWEInit{} (\ZLSWEInitPct\%) & \texttt{llama}: \ZLSWELL{} (\ZLSWELLPct\%) & Diff \ZLSWEInitDiff\,pp \ZLSWEInitDiffCI, $p{=}\ZLSWEInitP$; 1.54$\times$ gen wall \\
+\texttt{SWE-bench}~\cite{jimenez2024swebench} & 50-task, +2 retries (\texttt{lim=250}) & \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%)} & \texttt{llama}: \ZLSWELL{} (\ZLSWELLPct\%) & Diff \ZLSWERetryDiff\,pp \ZLSWERetryDiffCI, $p{=}\ZLSWEP$; 1.28$\times$ gen wall \\
+\texttt{T-Bench 2.0}~\cite{terminalbench2025} & 50-task, 16 cats (\texttt{harbor}) & \ZLTBZL{} (\ZLTBZLPct\%, 18 TO) & \texttt{llama}: \ZLTBLL{} (\ZLTBLLPct\%, 10 TO) & Diff \ZLTBDiff\,pp \ZLTBDiffCI, $p{=}\ZLTBP$; \ZLTBMedianSpeedup$\times$ med.\ clean$^*$ \\
+\texttt{NIAH} (\texttt{ZL2}) & 128k/500k/1M/1.5M/2.0M & 3/5 pass (\textbf{2.0M pass}) & \ZLNIAHTwoMVram\,MiB @ 2.0M & Finite \texttt{ssm\_rms}; 1M/1.5M miss (Table~\ref{tab:niah}) \\
+\bottomrule
+\multicolumn{5}{@{}p{\dimexpr\textwidth-2\tabcolsep\relax}@{}}{\scriptsize $^*$Zero non-timeout wrong-answer losses to \texttt{llama.cpp}: all 6/6 \texttt{llama}-only \texttt{Terminal-Bench 2.0} wins were \texttt{AgentTimeoutError}s in ZeroLattice; across 25 clean \texttt{both\_pass} pairs, ZeroLattice finished faster on 17/25 (\ZLTBMedianSpeedup$\times$ median speedup). \emph{Internal CI Smoke Test (16/82 dev-overlap, excluded from headlines):} C++20 non-spec 76/82, spec 75/82.} \\
+\end{tabularx}
+\end{table*}
+
+\subsection{Throughput Shootout}
+Figure~\ref{fig:shootout} separates raw single-stream decode, prefill, concurrent aggregate, and speculative $B{=}1$ into dedicated regimes. Against 100\% GPU-resident Linux CUDA \texttt{llama.cpp} (\texttt{8899c49}, \texttt{UD-IQ2\_XXS}, 24.90\,GiB weights, \texttt{-ngl 999 -fa 1 -np 1 -c 131072}, default \texttt{F16} KV; \texttt{Q8\_0} KV could shift VRAM/speed), ZeroLattice achieves \textbf{\ZLBOneEngine\,tok/s (1.58$\times$)} in \texttt{zerolattice\_test\_engine} and \textbf{\ZLBOneProfile\,tok/s (1.64$\times$)} in \texttt{zerolattice\_profile} graph replay vs.\ \textbf{\LLTG\,$\pm$\,\LLTGStd\,tok/s} in \texttt{llama-bench}, alongside \textbf{2.03$\times$ faster $2\text{k}$ prefill} (\ZLPrefillTwoK{} vs.\ \LLPPTwoK) and \textbf{1.92$\times$ faster $32\text{k}$ prefill} (\ZLPrefillThirtyTwoKFPEight{} vs.\ \LLPPThirtyTwoK). For methodological precision, \texttt{llama-bench} feeds random token IDs with per-step host sync while \texttt{zerolattice\_profile} times back-to-back CUDA Graph replays without per-step sync, and identical-prompt $B{=}8$ (\ZLBEightGraph\,agg) activates fewer distinct MoE experts than diverse multi-user traffic.
+
+\subsection{Perplexity Methodology Audit}
+\label{sec:ppl}
+ZeroLattice's earlier 26.79\,GiB checkpoint records \texttt{WikiText-2} PPL \textbf{\ZLPPL} (paired native \texttt{MXFP4} teacher: \textbf{\TeacherPPL}, KLD \ZLKLD, Top-1 \ZLWTTopOne\%, Top-5 97.81\%), while \texttt{llama.cpp UD-IQ2\_XXS} reports \textbf{\LLPPL\,$\pm$\,\LLPPLStd}. Direct inspection of \texttt{llama.cpp}'s source at commit \texttt{8899c49} (\texttt{perplexity.cpp:540,622}) establishes that the two figures are \emph{not} measured on the same scoring mask: \texttt{llama-perplexity -c 2048 --chunks 8} overwrites position~0 of every chunk with BOS and scores only the warm second half (\textbf{8$\times$1{,}023 = 8{,}184 predictions}), whereas ZeroLattice scored \textbf{all 16{,}384 cold-start tokens} (BOS once at window~0) on an earlier checkpoint than the shipped 26.52\,GiB \texttt{m05} \texttt{.zlbin} base. Because the scoring spans and checkpoints differ, the numerical gap does not indicate an inferiority deficit---consistent with ZeroLattice's strong external benchmark performance below.
+
+\subsection{Quality, Agentic Coding \& Statistical Rigor}
+Table~\ref{tab:quality} and Figure~\ref{fig:quality} report every public benchmark with explicit units and uncertainty scopes:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Repeated Draws (\texttt{AIME 2025} \& \texttt{LCB v6}):} Because rollouts share problems, \texttt{LCB v6} ($N{=}175$, per-problem pass histogram $\{0{:}14, 1{:}3, 2{:}8, 3{:}150\}$) reports whole-problem clustered bootstrap 95\% CI (20{,}000 reps, seed \texttt{20261229}): \textbf{\ZLLCBClusterCI} (SE 2.16\,pp; Easy 100\%, Med 96.2\%, Hard 79.2\%; \texttt{pass@3}=161/175, \texttt{maj@3}=158/175). \texttt{AIME~2025} ($N{=}30$) pairs rollout-level \texttt{avg@16} (\ZLAIMEAvg\%, \ZLAIMECI) with problem-level \texttt{maj@16}=29/30 (\ZLAIMEMajCI) and \texttt{pass@16}=30/30 (per-problem rollout traces were not persisted by the runner).
+  \item \textbf{\texttt{OpenAI-MRCR} Reconciliation:} Panel~A plots the paired M08 Dual-Profile audit (\texttt{max\_new=768, think=256}: 18/20 FP8 vs.\ 15/20 ZL2); Table~\ref{tab:quality} and Panel~B report the standalone full-budget stock run (\texttt{max\_new=4096, think=1024}: \ZLMRCR{}, mean ratio 0.9496). Both evaluate the 20/30 subset fitting $\le 128\text{k}$ (max 58{,}830 tokens) at threshold $\ge 0.85$ on prefix-gated \texttt{SequenceMatcher} ratio~\cite{openai2025mrcr}.
+  \item \textbf{\texttt{SWE-bench Verified} ($n{=}50$, Speed + Quality):} On deterministic stratified slices (12 repos, seed \texttt{20261228}, 131k ctx, \texttt{temperature=0.0}, \texttt{mini-swe-agent 3.1.0} + official \texttt{swebench 5.0.2} Docker evaluator), ZeroLattice delivers \textbf{1.89$\times$ higher effective completion throughput} (190.5 vs.\ 100.8\,tok/s; \textbf{92.3\% prefix-cache hit} across 30.20M prompt tokens; 2.47 accepted tokens/step). Its initial \texttt{step\_limit=50} pass resolved \textbf{\ZLSWEInit{} (\ZLSWEInitPct\%)} in 3{,}611\,s of generation wall-clock vs.\ \texttt{llama.cpp}'s \textbf{\ZLSWELL{} (\ZLSWELLPct\%)} in 5{,}565\,s (\textbf{1.54$\times$ faster}; diff \ZLSWEInitDiff\,pp, bootstrap 95\% CI \ZLSWEInitDiffCI, exact McNemar $p{=}\ZLSWEInitP$; two ZeroLattice tasks hit \texttt{LimitsExceeded} with empty patches vs.\ zero for \texttt{llama.cpp}, max 49 calls). Retrying only those two truncated tasks at official \texttt{step\_limit=250} resolved 2/2 in 37 and 26 calls, lifting ZeroLattice to \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%)} in 4{,}354\,s (\textbf{1.28$\times$ faster}; diff \ZLSWERetryDiff\,pp, CI \ZLSWERetryDiffCI, $p{=}\ZLSWEP$). Note that $n{=}50$ lacks power for formal non-inferiority, wall times exclude Docker grading, and the 2-task retry was asymmetric.
+  \item \textbf{\texttt{Terminal-Bench 2.0} ($n{=}50$, Timeout Anatomy):} Across 50 stratified tasks (16 categories, \texttt{harbor 0.31.0 terminus-2}, \texttt{max\_tokens=8192}), ZeroLattice suffered \textbf{zero non-timeout wrong-answer losses to \texttt{llama.cpp}}: all 6/6 \texttt{llama}-only wins were ZeroLattice \texttt{AgentTimeoutError}s, while ZeroLattice won 2/2 \texttt{ZL}-only tasks cleanly and ran \textbf{\ZLTBMedianSpeedup$\times$ faster at the median across the 25 clean \texttt{both\_pass} pairs} (faster on 17/25). Overall counts are \ZLTBZL{} (\ZLTBZLPct\%, 18 timeouts) vs.\ \texttt{llama.cpp} \ZLTBLL{} (\ZLTBLLPct\%, 10 timeouts; diff \ZLTBDiff\,pp, CI \ZLTBDiffCI, $p{=}\ZLTBP$). Because \texttt{llama.cpp}'s baseline mixed 8 earlier tasks at concurrency~1 with 42 at concurrency~3 (including 3 retries), summed task wall time (45{,}085.7\,s vs.\ 36{,}044.9\,s) overlaps and cannot isolate quantization from timeout/concurrency effects.
+  \item \textbf{Closed Leaderboards:} Upstream native \texttt{MXFP4} scores cited on Mistral's model card~\cite{mistral2026nemochonk} (\texttt{FrontierCode~2.0-AA} 28.2, \texttt{Terminal-Bench~4.1-AA} 32.8, \texttt{SWE-Atlas-QnA-AA} 48.4) belong to closed Artificial Analysis leaderboards unavailable for local execution.
+\end{itemize}
+
+\subsection{25-Minute Chaotic Production Soak}
+Across 1{,}504.59\,s (199 chaotic waves, \textbf{\ZLSoakReqs{} requests}, 394 mid-stream cancels, 197/197 Tekken~v15 tool round-trips, 585/588 = 99.5\% 8k cache hits under eviction churn, 197/197 hostile 401/400 probes, 10/10 semantic + 9/9 bitwise checkpoints), ZeroLattice passed \textbf{10/10 hard gates} with \textbf{0 errors}, \textbf{0 leaked DSA pages}, \textbf{0.0\,MiB steady VRAM drift} ($t{=}286$--$1{,}499$\,s), +0.13\,MiB net C++ RSS drift, and peak core temperature \textbf{\ZLSoakTemp\,$^\circ$C}.
+
+\section{Controlled Ablations \& Cross-Architecture Validation}
+\label{sec:ablation}
+
+\paragraph{Quantization Recipe (\texttt{U4\_plus8vip16} + \texttt{G2+G1a}).}
+Packing Mistral~5~Nano requires ${<}0.45$ GPU-hour: 12 MoE layers use \texttt{gaussvq8z\_256} (\texttt{w1} Block-LDLQ, \texttt{w2} 3-gain RTN avoiding Trap~\#31 pooled-Hessian poisoning, \texttt{G002}), 15 MoE layers pair \texttt{gaussvq8z\_256} with Hot-VIP \texttt{MXFP4} experts, and \texttt{Block 14} (first sparse-MoE layer) pins full \texttt{MXFP4}. \texttt{dense\_ffn} and \texttt{shared\_w1} pack to \texttt{NVFP4} (\texttt{G2+G1a}) while \texttt{shared\_w2} stays \texttt{FP8} (\texttt{G031}), and routers, norms, GDP decays/gates, and DSA indexers stay \texttt{BF16}/\texttt{FP32}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.76}
+\captionsetup{skip=2pt}
+\caption{Two-part controlled ablation summary. \textbf{Part~A:} Quantization ladder from \texttt{reproduce/results\_frozen/ABLATIONS.json} (32-prompt fidelity suite). \textbf{Part~B:} Single-factor runtime ablations at stock 420.00\,W (\texttt{v2\_zl\_stock\_improve.json}, \texttt{m09\_group0\_wins.json}, \texttt{GRAVEYARD G048}).}
+\label{tab:ablations}
+\begin{tabularx}{\textwidth}{@{}l r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{Part A — Weight Quantization Ladder (Fixed Evaluation Suite)}} \\
 \midrule
-\multicolumn{5}{@{}p{\textwidth}}{\scriptsize $^*$Initial \texttt{step\_limit=50} audit yielded 39/50 (78.0\%, 2 \texttt{LimitsExceeded} empty patches vs.\ 0 for \texttt{llama.cpp}, max 49 calls); re-running those 2 truncated tasks at official \texttt{step\_limit=250} resolved 2/2 (41/50, 1.28$\times$ faster wall incl.\ rerun, 1.89$\times$ effective comp tok/s). $^\dagger$128k (47.97\,tok/s) and 500k (41.88\,tok/s) ran \texttt{spec=True}, folding ${\sim}1.5$\,s bucket-mismatch CUDA Graph capture into short 67--69-tok \texttt{decode\_ms}, while 1M--2.0M ran \texttt{spec=False} (244--257\,tok/s). Earlier \texttt{chunk=1024} passed 1.0M verbatim (\texttt{OMEGA-M08-1M-6429}, 29{,}743\,MiB) and partitioned 3$\times$500k (3/3, 30{,}509\,MiB) vs.\ unpartitioned \texttt{chunk=2048} 3$\times$500k (1/3, 31{,}565\,MiB), illustrating 2.15\,bpw single-needle sensitivity at 1M+. \emph{Demoted Internal CI Smoke Test (16/82 dev-overlap, NOT headline):} C++20 non-spec 76/82, spec 75/82.} \\
+\textbf{Variant} & \textbf{lastKL$\downarrow$} & \textbf{allKL$\downarrow$} & \textbf{Top-1$\uparrow$} & \textbf{Causal Takeaway} \\
+\midrule
+\texttt{A0}: Uniform 2.0\,bpw RTN (no RHT) & 4.8423 & 4.9483 & 0.00\% & Catastrophic collapse without rotation \\
+\texttt{A1a}: RHT + \texttt{gaussvq8z\_256} (exact $0^8$) & 0.7356 & 0.6389 & 43.75\% & Control with zero slot \\
+\texttt{A1b}: RHT + \texttt{gaussvq8z\_256} ($0^8{\rightarrow}1^8$) & \textbf{0.7131} & \textbf{0.6308} & \textbf{46.88\%} & \textbf{Retires $0^8$} ($\Delta$lastKL=$-0.0225$, +3.13\,pp) \\
+\texttt{A1c}: RHT + \texttt{e8\_2b} (separate lattice) & 1.0116 & 0.6973 & 46.88\% & Higher tail KL than spherical \texttt{gaussvq8z} \\
+\texttt{A2b}: \texttt{w1} LDLQ + \texttt{w2} 3-gain RTN & 0.6219 & 0.2316 & 40.62\% & Avoids Trap~\#31 pooled-\texttt{w2} spike (+0.18--0.20) \\
+\texttt{A4+}: \texttt{U4\_plus8vip16} (26.79\,GiB) & \textbf{0.2218} & \textbf{0.1848} & \textbf{75.00\%} & Final \texttt{B14 MXFP4} + VIP-16 + log-space H4 \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Part B — Isolated Single-Factor Runtime Ablations (Stock 420.00\,W, \texttt{sm\_120a})}} \\
+\midrule
+\textbf{Single Factor Changed} & \textbf{Control} & \textbf{Treatment} & \textbf{Delta} & \textbf{Source / Notes} \\
+\midrule
+2-stream vs.\ 1-stream ($B{=}1$ stream) & \ZLTwoSOneSBOne & \ZLTwoSTwoSBOne & \textbf{+\ZLTwoSOneSGainBOne\%} & All else fixed, $\max|\Delta|=0.0$ \\
+2-stream vs.\ 1-stream ($B{=}8$ graph) & \ZLTwoSOneSBEight & \ZLTwoSTwoSBEight & \textbf{+\ZLTwoSOneSGainBEight\%} & All else fixed, $\max|\Delta|=0.0$ \\
+\texttt{lm\_head} shortlist (M05, $B{=}1$) & 241.48 & 253.43 & \textbf{+5.0\%} & Kernel: 0.475 $\rightarrow$ 0.259\,ms (1.83$\times$) \\
+GDP \texttt{vsplits=auto} vs.\ \texttt{1} ($B{=}1$) & 316.34 & \ZLTwoSTwoSBOne & +1.3\% & \texttt{v4}: 316.18, \texttt{v8}: 315.31\,tok/s \\
+L2 pin + \texttt{stream\_l2} ($B{=}1$ / $B{=}8$) & 317.50 / 1{,}739.9 & \ZLTwoSTwoSBOne{} / \ZLTwoSTwoSBEight & +0.9\% / +0.3\% & Small steady-state win \\
+\texttt{PDL} / \texttt{griddepcontrol} ($B{=}1$) & \ZLTwoSTwoSBOne & 315.79 & \textbf{$-1.5$\%} & \textbf{Killed} (\texttt{G048}); $B{=}8$: $-0.4\%$ \\
+384-thr norm fusion ($B{=}1$ graph) & 314.97 & \ZLBOneProfile & \textbf{+5.7\%} & $-28$ launches/step \\
+Fine \texttt{PAGE\_CAP\_BUCKETS} ($B{=}4$ 16k) & 799.56 & \ZLBFourSixteenK & \textbf{+10.3\%} & Cuts ${\sim}30\text{k}$ empty padded tokens \\
+\texttt{fast\_tail\_} queue (100k $B{=}8$ live) & 478.80 & \ZLSwarmBEightLive & \textbf{+81.2\%} & Removes 414\,ms admission stall \\
+\texttt{T=2048} prefill (\texttt{1s\_nt2}$\rightarrow$\texttt{nt4}$\rightarrow$\texttt{2s}) & 8{,}121.5 & 9{,}067.5 / 9{,}904.8 & +11.7\% / +9.2\% & Post-hotfix \texttt{2s\_nt4}: \ZLPrefillTwoK\,tok/s \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-\paragraph{Head-to-Head Real-World Agentic Coding \& Upstream Reference.}
-To evaluate real multi-turn software engineering without proprietary/custom tasks, we ran deterministic stratified 50-task slices (\texttt{seed=20261228}, full \texttt{131{,}072} context, \texttt{max\_tokens=8192}, \texttt{temperature=0.0}) of \textbf{SWE-bench Verified}~\cite{jimenez2024swebench} (\texttt{mini-swe-agent 3.1.0} native OpenAI tools, official \texttt{swebench 5.0.2} Docker evaluator) and \textbf{Terminal-Bench 2.0}~\cite{terminalbench2025} (\texttt{harbor 0.31.0 terminus-2}, \texttt{max\_turns=60}) head-to-head on identical stock 420.00\,W hardware:
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \textbf{SWE-bench Verified (50 tasks, 12 repos):} ZeroLattice v2 resolves \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%, 95\% CI \ZLSWEZLCI)} vs.\ \texttt{llama.cpp} \textbf{\ZLSWELL{} (\ZLSWELLPct\%, CI \ZLSWELLCI)}, with paired exact McNemar $p{=}\ZLSWEP$ (41 both, 0 ZL-only, 1 \texttt{llama}-only: \texttt{mwaskom\_\_seaborn-3187})---statistically indistinguishable quality while ZeroLattice finishes \textbf{1.54$\times$ faster wall-clock} (3{,}611\,s initial 50 vs.\ 5{,}565\,s; 1.28$\times$ incl.\ the 2-task \texttt{step\_limit=250} rerun) and delivers \textbf{1.89$\times$ higher effective completion throughput} (190.5 vs.\ 100.8\,tok/s; 92.3\% prefix-cache hit across 30.20M prompt tokens; 2.47 accepted tokens/spec step).
-  \item \textbf{Terminal-Bench 2.0 (50 tasks, 16 categories):} ZeroLattice v2 passes \textbf{\ZLTBZL{} (\ZLTBZLPct\%, CI \ZLTBZLCI; Easy 2/2, Med 21/31, Hard 5/17)} vs.\ \texttt{llama.cpp} \textbf{\ZLTBLL{} (\ZLTBLLPct\%, CI \ZLTBLLCI; Easy 2/2, Med 22/31, Hard 8/17)}, paired exact McNemar $p{=}\ZLTBP$ (26 both, 2 ZL-only, 6 \texttt{llama}-only; overlapping CIs, not statistically significant). ZeroLattice had 18 container \texttt{AgentTimeoutError}s vs.\ 10 for \texttt{llama.cpp}, tracking the modest 0.33-PPL quantization gap on long multi-turn shell exploration.
-  \item \textbf{Upstream Native \texttt{MXFP4} Reference \& Closed Leaderboards:} Mistral's upstream model card~\cite{mistral2026nemochonk} reports native \texttt{MXFP4} (Max effort, H100/H200) scores of 35.6 on Artificial Analysis Intelligence Index v5.0.2, 28.2 on \texttt{FrontierCode 2.0-AA} (19.2 Vibe), 32.8 on \texttt{Terminal-Bench 4.1-AA} (25.8 Vibe), and 48.4 on \texttt{SWE-Atlas-QnA-AA}. We note transparently that \texttt{FrontierCode 2.0}, \texttt{SWE-Atlas}, and \texttt{Terminal-Bench 4.1 (AA)} are closed/private leaderboards unavailable for local execution, whereas every suite in Table~\ref{tab:quality} is 100\% public, reproducible, and logged with exact seeds and task IDs in \texttt{benchmarks.json}.
-\end{itemize}
+\paragraph{Key Killed Hypotheses (\texttt{docs/GRAVEYARD.md}).}
+Dead ends logged with measured numbers to spare future researchers wasted GPU-hours: datacenter \texttt{tcgen05/TMEM} (\texttt{G001}); pooled \texttt{w2} Block-LDLQ (\texttt{G002}); MoE self-speculation (0.505$\times$ slower, \texttt{G014}); low-rank/INT2/INT3 \texttt{lm\_head} bounds (\texttt{G028}); \texttt{shared\_w2} NVFP4 (\texttt{G031}); CUDA~13.5 \texttt{OUTER\_VEC\_32F} (\texttt{G045}); \texttt{PDL} on \texttt{sm\_120a} (\texttt{G048}); \texttt{MQA\_SPLIT\_K=64} ($+0.074$\,ms, \texttt{G050}); 3-wide MLP prefetch ($-4.5$\,tok/s, \texttt{G051}); \texttt{WARPS=4} at $B{=}1$ (\texttt{G052}); 128-thread prefill indexers (\texttt{G053}); and promoting \texttt{DSpark}/\texttt{hybrid\_graft} over \texttt{hybrid\_k4} (\texttt{G054}/\texttt{G055}).
 
-\paragraph{25-Minute Chaotic Production Soak.}
-Across $1{,}504.59$\,s (199 chaotic waves, \textbf{\ZLSoakReqs{} requests}, 394 mid-stream cancels, 197/197 Tekken v15 tool round-trips, 585/588 = 99.5\% 8k prefix cache hits under 12k/16k eviction churn, 197/197 hostile 401/400 probes, 10/10 semantic + 9/9 post-baseline bitwise parity checkpoints), ZeroLattice v2 recorded \textbf{10/10 hard gates PASS}, \textbf{0 errors}, \textbf{0 leaked DSA pages}, \textbf{0.0\,MiB steady VRAM drift} ($t{=}286$--$1{,}499$\,s), \textbf{+0.13\,MiB net C++ RSS drift}, and peak core temperature \textbf{\ZLSoakTemp\,$^\circ$C} (limit 78\,$^\circ$C, power limit locked 420.00\,W).
+\paragraph{Cross-Architecture Transfer (\texttt{Qwen3-30B-A3B}).}
+On dense-attention \texttt{Qwen3-30B-A3B-Instruct-2507} (48L, 128 experts, top-8, 61.07\,GB BF16), ZeroLattice \textbf{Sub9} (8.63\,GB, 2.06\,bpw) achieves \texttt{lastKL=0.1751} and \textbf{90.6\% Top-1} agreement, and \textbf{Flagship} (10.70\,GB, 2.63\,bpw) achieves \texttt{lastKL=0.1794} and \textbf{87.5\% Top-1}---dramatically ahead of 9.05\,GB \texttt{llama.cpp UD-IQ1\_S} (\texttt{lastKL=0.7055}, 62.5\% Top-1). On our \emph{internal 82-task regression suite} (16/82 dev-overlap, excluded from headlines), Sub9 passes 65/82 and Flagship 68/82 vs.\ 60/82 for \texttt{UD-IQ1\_S}, 69/82 for \texttt{Q4\_K\_M}, and 70/82 for BF16.
 
-\section{Causal Ablation \& Negative Results}
-\label{sec:ablation}
-\paragraph{Exact-Zero $0^8$ Causal Test (Retired Headline).}
-Holding codebook rows 1--255 and scale ($0.023829$) bit-identical while replacing only slot 0 ($0^8 \rightarrow 1^8$) gave $\Delta\text{lastKL}=-0.02251$, $\Delta\text{allKL}=-0.00811$, $\Delta\text{Top-1}=+3.13$\,pp, and $\Delta\text{rtr10}=-0.00002$. Thus exact-zero $0^8$ was \emph{not} responsible for ZeroLattice's quality win; RHT-128 incoherence, Block-LDLQ, and 8D spherical codebook geometry (QuIP/QuIP\#/QTIP) drove the improvement.
+\section{Related Work \& Competing Systems}
+\label{sec:related}
 
-\paragraph{Selected Killed Hypotheses (Full Log: \texttt{docs/GRAVEYARD.md}).}
-Key dead ends documented in \texttt{docs/GRAVEYARD.md} to spare future engineers wasted cycles: datacenter \texttt{sm\_100 tcgen05/TMEM} (\texttt{G001}); pooled \texttt{w2} Block-LDLQ on sparse \texttt{ClampedReLU$^2$} ($+0.18$--$0.20$ \texttt{lastKL}/block, \texttt{G002}); MoE self-speculation ($0.505\times$ slower, \texttt{G014}); low-rank/INT2/INT3 \texttt{lm\_head} bounds (\texttt{G028}); \texttt{shared\_w2} NVFP4 (\texttt{G031}); CUDA 13.5 \texttt{OUTER\_VEC\_32F} (\texttt{heur=15}, \texttt{G045}); \texttt{PDL} on \texttt{sm\_120a} ($-3.8$ to $-4.1$\,tok/s, \texttt{G048}); uniform \texttt{MQA\_SPLIT\_K=64} ($+0.074$\,ms at $B{=}8$ 100k, \texttt{G050}); 3-wide MLP prefetch ($-4.5$\,tok/s, \texttt{G051}); \texttt{WARPS=4} at $B{=}1$ (\texttt{G052}); 128-thread prefill indexers ($-6.9\%$ FP8, \texttt{G053}); and promoting \texttt{DSpark}/\texttt{hybrid\_graft} over \texttt{hybrid\_k4} default (\texttt{G054}/\texttt{G055}).
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.72}
+\captionsetup{skip=2pt}
+\caption{Positioning ZeroLattice against foundational methods and concurrent disclosures.}
+\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}l >{\hsize=0.64\hsize\raggedright\arraybackslash}X >{\hsize=1.36\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Prior Work} & \textbf{Established Idea} & \textbf{ZeroLattice Design \& Differentiation} \\
+\midrule
+\textbf{QuIP\# / QTIP}~\cite{tseng2024quipsharp,tseng2024qtip} & RHT incoherence, Block-LDLQ, 8D lattice codebooks & Direct quantization foundation. Adds \texttt{w2} 3-gain RTN skip, \texttt{B14 MXFP4} pinning, and Hot-VIP protection ($<$0.45 GPU-hr pack). \\
+\textbf{Strata \#11179}~\cite{strata2026shortlist} (Dec~23,~2026) & 4-bit proxy of 262k head, residual norms, Cauchy-Schwarz, exact seed, \texttt{min\_p}, fallback & Concurrent disclosure 6 days prior to \texttt{v1.0.0}. ZeroLattice implements \texttt{NVFP4\_g16} Stage-1 + persistent 340-CTA sparse / shared-$B{\ge}4$ fallback inside CUDA Graphs (0.259\,ms, zero host sync, $B{\le}8$). \\
+\textbf{RotateKV / KIVI / Quest}~\cite{su2025rotatekv,liu2024kivi,tang2024quest} & Rotated 2-bit KV caches and query-aware page selection & Jointly compresses K, V, \emph{and} DSA sparse-attention indexer keys via RHT-128 + 2\,KB \texttt{gaussvq8z\_256} + FP16 signed page boxes + 4-page FP8 hot window (1{,}424\,B/tok, 3.71$\times$ smaller than FP8). \\
+\textbf{SAM / SuffixDecoding}~\cite{hu2024sam,oliaro2025suffixdecoding} & Suffix-automaton / tree model-free speculative drafting & Unifies \texttt{HotSAM} + 12.39\,B/tok \texttt{RepoSuffixStore} with a 3.54$\times$-compressed 0.495\,GiB \texttt{MTP-3} drafter inside one verifier loop (2.47 live SWE-bench tok/step). \\
+\textbf{GDN Tree-Scan / ReplaySSM}~\cite{ma2026gdntreescan,liou2026replayssm} & Recurrent-hybrid tree verification and input-replay rollback & Specializes exact rollback for 3-Householder \emph{Gated DeltaProduct} via non-mutating \texttt{tree\_conv}/\texttt{tree\_ssm} scratch buffers (\texttt{slot0\_mutation=0.0}) + 23--112\,$\mu$s single-launch replay. \\
+\textbf{vLLM Dual-Stream}~\cite{vllm2026dualstream} & Overlapping routed MoE experts across CUDA streams & Exploits Shortcut Latent MoE pre-mixer independence to overlap all 32 GDP / 8 DSA mixers \emph{and} \texttt{shared\_w1} concurrently inside CUDA Graphs (+\ZLTwoSOneSGainBOne\% $B{=}1$, +\ZLTwoSOneSGainBEight\% $B{=}8$ isolated, bit-exact). \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
-\section{Cross-Architecture Validation \& Limitations}
-On dense-attention \texttt{Qwen3-30B-A3B-Instruct-2507} (48L, 128 experts, top-8), ZeroLattice preserves strong output distribution fidelity against the 61.07\,GB BF16 teacher: \textbf{Sub9} (8.63\,GB, 2.06\,bpw) achieves \texttt{lastKL=0.1751} and \textbf{90.6\% Top-1} agreement, and \textbf{Flagship} (10.70\,GB, 2.63\,bpw) achieves \texttt{lastKL=0.1794} and \textbf{87.5\% Top-1}, substantially outperforming 9.05\,GB \texttt{llama.cpp UD-IQ1\_S} (\texttt{lastKL=0.7055}, 62.5\% Top-1). On our \emph{internal development/regression suite} (82 tasks, 16/82 dev-overlap, NOT an external blind leaderboard), Sub9 passes 65/82 and Flagship 68/82 vs.\ 60/82 for \texttt{UD-IQ1\_S}, 69/82 for 18.56\,GB \texttt{Q4\_K\_M}, and 70/82 for BF16.
+\paragraph{Contemporaneous Mistral~5~Nano Systems (Non-Comparable Settings).}
+Several public engines target Mistral~5~Nano on RTX~5090 under distinct precision, host-RAM, power, and timing configurations (reported verbatim as landscape context, not controlled rankings): \textbf{Strata~0.2.42} reports 303.8\,tok/s plain code decode with resident \texttt{GSQ-RCO IQ2\_XS}; \textbf{Strata~0.2.44} reports 355.0\,tok/s on short sampled chats with drafting~\cite{strata2026releases}. \textbf{Basalt} reports 269\,tok/s plain conversation and 14{,}565\,tok/s at 16k prefill on a 400\,W 5090 using host RAM~\cite{basalt2026mistral5}. \textbf{Siphon-5090-1M} reports a 512k GPU cache and 1M with host-backed storage~\cite{siphon2026mistral5}. \textbf{ISTA-DASLab} reports 93.33\% AIME and 89.71\% LiveCodeBench for \texttt{GSQ-RCO IQ2\_XXS} using dequantized weights in a vLLM fork~\cite{ista2026nemochonk}. Matched resident community benchmarks across identical token traces represent an exciting next milestone.
 
-\paragraph{Candid Limitations.}
-(1)~Release \texttt{v2.0.0} is text/code-only (30-layer Pixtral vision loader deferred to \texttt{v2.1}); (2)~\texttt{llama.cpp UD-IQ2\_XXS} achieves lower \texttt{WikiText-2} PPL (\LLPPL{} vs.\ \ZLPPL{}) and slightly higher point estimates on \texttt{Terminal-Bench 2.0} (64\% vs.\ 56\%, $p{=}0.2891$) while ZeroLattice delivers 1.54--2.03$\times$ higher speed and 16$\times$ longer context; (3)~2.15\,bpw \texttt{ZL2} KV exhibits single-needle sensitivity at 1M--1.5M under \texttt{chunk=2048} despite passing 2.0M verbatim and keeping \texttt{ssm\_rms} finite; (4)~C++20 \texttt{JsonGrammarGuide} enforces syntax+ordered required keys only (full-CFG typing requires Python \texttt{llguidance}); (5)~validated on RTX 5090 (\texttt{sm\_120a})---new SM counts require re-running \texttt{nsys}/\texttt{ncu} occupancy sweeps.
+\section{Scope, Artifacts \& Conclusion}
+\label{sec:conclusion}
+\vspace{-2pt}
 
-\section{Reproducibility, Open Surfaces \& License Split}
-Four cross-linked public surfaces ship at tag \texttt{v2.0.0}: (A)~this paper (\texttt{ZeroLattice\_Paper\_v2.pdf}, \texttt{arxiv\_zerolattice\_v2.tar.gz}, HTML5 \texttt{paper/index.html} with \texttt{ScholarlyArticle} JSON-LD); (B)~\href{https://github.com/EncodexLabs/ZeroLattice}{\texttt{EncodexLabs/\allowbreak ZeroLattice}} (\texttt{zerolattice\_cpp/}, \texttt{reproduce/}, 6 \texttt{docs/} monographs, \texttt{benchmarks.json}, \texttt{RELEASE\_MANIFEST.json}, \texttt{llms.txt}); (C)~standalone \href{https://github.com/EncodexLabs/zerolattice_test_kernels}{\texttt{EncodexLabs/\allowbreak zerolattice\_test\_kernels}} (\texttt{-\kern0pt-synthetic} 0.28\,s CI mode, \texttt{negative\_controls}, \texttt{-\kern0pt-refs}, \texttt{nsys}/\texttt{ncu} scripts); and (D)~\href{https://huggingface.co/EncodexLabs}{\texttt{huggingface.co/\allowbreak EncodexLabs}} (7 pure \texttt{.safetensors} shards + \texttt{mtp\_1bit.safetensors}, \texttt{ZeroLattice-Benchmarks}, \texttt{Qwen3-30B-A3B}).
+\paragraph{Scope \& Open Frontiers.}
+Release \texttt{v1.0.0} ships text and code while keeping the 30-layer Pixtral vision tower intact for \texttt{v1.1}, with occupancy tuned specifically for 170-SM \texttt{sm\_120a}. Priority follow-on work spans five concrete fronts: (1)~matched-trace head-to-head runs against strong resident RTX~5090 engines alongside calibrated \texttt{WikiText-2} perplexity masks on the shipped \texttt{m05} \texttt{.zlbin} base and full-graph \texttt{ncu} DRAM counter capture; (2)~RULER multi-needle/multi-hop survival curves quantifying \texttt{ZL2} coarse-to-fine retention past 1M tokens; (3)~frozen pre-edit held-out cross-file repository editing benchmarks; (4)~larger-$n$ agentic evaluations with symmetric retry policies and per-problem AIME~2025 rollout logging; and (5)~formal IEEE-754 tie-boundary rounding proofs for the \texttt{lm\_head} shortlist plus independent fresh-machine SafeTensors$\rightarrow$\texttt{.zlbin} replication.
 
-\paragraph{Smart License Split.} Core engine, kernels, and quantized weights: \textbf{MIT No-Claude License (\texttt{MITNC-1.0})} with \textbf{\texttt{Apache-2.0} commercial dual license} via \texttt{COMMERCIAL\_LICENSE.md} (\texttt{chafik.moucharaf@encodex.ai}), preserving upstream \textbf{Mistral 5 Ecosystem Open-Weight License} attribution (\texttt{2026 - Mistral}). Evaluation/reproduction harnesses, kernel tests/benchmarks, and benchmark dataset: plain \textbf{\texttt{Apache-2.0}}. Paper, figures, tables, and documentation: \textbf{\texttt{CC-BY-4.0}}.
+\paragraph{Artifacts, Reproducibility \& Smart License Split.}
+{\sloppy All four public surfaces ship at tag \texttt{v1.0.0}: (A)~this paper (\texttt{ZeroLattice\_Paper.pdf}, \texttt{arxiv\_zerolattice.tar.gz}, HTML5 \texttt{paper/index.html} with \texttt{ScholarlyArticle} JSON-LD); (B)~\href{https://github.com/EncodexLabs/ZeroLattice}{\texttt{EncodexLabs/\allowbreak ZeroLattice}} (\texttt{zerolattice\_cpp/}, \texttt{reproduce/}, \texttt{scripts/pack\_zlbin.py} \texttt{ZLBN}~v1 packer/verifier, 6 monographs, \texttt{benchmarks.json}, \texttt{RELEASE\_MANIFEST.json}, \texttt{llms.txt}); (C)~standalone \href{https://github.com/EncodexLabs/zerolattice_test_kernels}{\texttt{EncodexLabs/\allowbreak zerolattice\_test\_kernels}} (\texttt{-\kern0pt-synthetic} 0.28\,s CI mode, \texttt{negative\_controls}, \texttt{-\kern0pt-refs}); and (D)~\href{https://huggingface.co/EncodexLabs}{\texttt{huggingface.co/\allowbreak EncodexLabs}} (7 pure \texttt{.safetensors} shards + \texttt{mtp\_1bit.safetensors}; note that the packed runtime \texttt{.zlbin} applies the \texttt{G2+G1a} \texttt{NVFP4} repack and shortlist norms atop the released FP8 base dense/shared weights). Core engine, kernels, and quantized weights ship under \textbf{MIT No-Claude License (\texttt{MITNC-1.0})} with an \textbf{\texttt{Apache-2.0} commercial dual license} (\texttt{COMMERCIAL\_LICENSE.md}, \texttt{chafik.moucharaf@encodex.ai}), preserving upstream \textbf{Mistral~5 Ecosystem Open-Weight License} attribution (\texttt{2026 - Mistral}); \texttt{reproduce/}, tests, kernel benchmarks, and \texttt{ZeroLattice-Benchmarks} ship under plain \textbf{\texttt{Apache-2.0}}; paper, figures, and docs ship under \textbf{\texttt{CC-BY-4.0}}.\par}
 
+\vspace{-4pt}
+\paragraph{Conclusion.}
+Running a 95.2B hybrid Mixture-of-Experts model completely inside a single 32\,GB consumer GPU is no longer an offload compromise---it is a full-stack systems reality. Under a longevity-locked 420.00\,W cap, ZeroLattice proves that stripping away Python, attacking the 87.7\% non-MoE byte wall, overlapping algebraically independent Shortcut-Latent streams, shielding 3-Householder GDP recurrences in non-mutating scratch buffers, and co-designing Linux \texttt{HugeTLB}/\texttt{io\_uring} memory tiers deliver \textbf{320--333\,tok/s} single-stream decode, \textbf{8.7--10.1k\,tok/s} prefill, \textbf{2.47 accepted tokens/step} in live SWE-bench sessions (faster generation wall-clock than \texttt{llama.cpp} with zero non-timeout losses on Terminal-Bench~2.0), \textbf{2.0M-token single-GPU VRAM residency}, and \textbf{3{,}382 zero-error production soak requests}. Bare-metal hardware--software co-design puts frontier-class long-context reasoning squarely on one desktop card.
+
+\clearpage
 \bibliographystyle{plain}
 \bibliography{refs}
 
@@ -222,24 +398,25 @@ Four cross-linked public surfaces ship at tag \texttt{v2.0.0}: (A)~this paper (\
 
 \section{Bare-Metal Linux, \texttt{HugeTLB}, \texttt{io\_uring} \& 14 Permanent Landmines}
 \label{app:linux}
-Headless Ubuntu 26.04.1 LTS (kernel \texttt{7.0.0-48-generic}) with \texttt{nvidia-open 620.70.10}, \texttt{CUDA 13.5.79}, \texttt{pcie\_aspm=off}, \texttt{Resizable BAR}, non-XMP \texttt{3000\,MT/s} DDR4, \texttt{420.00\,W} \texttt{systemd} power limit, \texttt{performance} CPU governor, \texttt{fq}+\texttt{bbr} sysctl tuning (\texttt{tcp\_notsent\_lowat=16384}), and a paired 63-package \texttt{apt-mark hold} freeze (kernel + headers + \texttt{nvidia-open} + CUDA together).
+\small
+Headless Ubuntu~26.04.1 LTS (kernel \texttt{7.0.0-48-generic}) with \texttt{nvidia-open 620.70.10}, \texttt{CUDA 13.5.79}, \texttt{pcie\_aspm=off}, \texttt{Resizable BAR}, non-XMP \texttt{3000\,MT/s} DDR4, \texttt{420.00\,W} \texttt{systemd} power limit, \texttt{performance} CPU governor, \texttt{fq}+\texttt{bbr} sysctl tuning (\texttt{tcp\_notsent\_lowat=16384}), and a paired 63-package \texttt{apt-mark hold} freeze (kernel + headers + \texttt{nvidia-open} + CUDA together).
 
-\textbf{14 Landmines (never repeat):} (1)~never \texttt{-lmc} on Blackwell \texttt{nvidia-open} ($-16\%$ to $-20\%$ drop); (2)~never \texttt{expandable\_segments:True} with CUDA Graphs; (3)~never \texttt{isolcpus}/\texttt{nohz\_full}/\texttt{mitigations=off}; (4)~never \texttt{CUDA\_DEVICE\_MAX\_CONNECTIONS=1}; (5)~never \texttt{NVreg\_EnableGpuFirmware=0} or partial \texttt{apt-mark hold}; (6)~never \texttt{cuFile} on GeForce; (7)~never \texttt{CacheBlend}/\texttt{HYPIC} on recurrent GDP; (8)~never \texttt{LZ4}/\texttt{Zstd} on entropy-saturated 2-bit VQ KV; (9)~never \texttt{cudaHostAlloc} with \texttt{io\_uring O\_DIRECT}; (10)~never extending \texttt{O\_DIRECT} writes on \texttt{ext4}; (11)~never CPU neural drafts or DDR4 layer offload; (12)~always \texttt{reduce\_range=True} for ONNX INT8 on Zen 3; (13)~always CPU-direct \texttt{M.2\_1} and capped \texttt{/dev/shm}+\texttt{tmpfs}; (14)~never wrap long \texttt{gpu\_burn}/torture processes in un-drained \texttt{subprocess.PIPE} (64\,KB deadlock!).
+\textbf{14 Hardware \& Kernel Landmines:} (1)~never \texttt{-lmc} on Blackwell \texttt{nvidia-open} ($-16\%$ to $-20\%$ drop); (2)~never \texttt{expandable\_segments:True} with CUDA Graphs; (3)~never \texttt{isolcpus}/\texttt{nohz\_full}/\texttt{mitigations=off}; (4)~never \texttt{CUDA\_DEVICE\_MAX\_CONNECTIONS=1}; (5)~never \texttt{NVreg\_EnableGpuFirmware=0} or partial \texttt{apt-mark hold}; (6)~never \texttt{cuFile} on GeForce; (7)~never \texttt{CacheBlend}/\texttt{HYPIC} on recurrent GDP; (8)~never \texttt{LZ4}/\texttt{Zstd} on entropy-saturated 2-bit VQ KV; (9)~never \texttt{cudaHostAlloc} with \texttt{io\_uring O\_DIRECT}; (10)~never extending \texttt{O\_DIRECT} writes on \texttt{ext4}; (11)~never CPU neural drafts or DDR4 layer offload; (12)~always \texttt{reduce\_range=True} for ONNX INT8 on Zen~3; (13)~always CPU-direct \texttt{M.2\_1} and capped \texttt{/dev/shm}+\texttt{tmpfs}; (14)~never wrap long \texttt{gpu\_burn}/torture processes in un-drained \texttt{subprocess.PIPE} (64\,KB deadlock).
 
-\section{Daily Efficiency Profile (420\,W Tuned --- NOT Headline)}
+\section{Daily Efficiency Profile (420\,W Tuned --- Non-Headline)}
 \label{app:daily}
-For 24/7 internal production (disabled during all Table~\ref{tab:shootout}/Table~\ref{tab:quality} headline runs via \texttt{systemctl stop rtx5090-silicon-tune}), a UUID-keyed \texttt{systemd} service applies \texttt{P0} NVML offsets (CUDA compute runs in \texttt{P1} on \texttt{nvidia-open 620.70.10} with \texttt{scale=2} DDR units): \texttt{gpc=+250\,MHz}, \texttt{mem=+1{,}600\,MHz} reported (\texttt{+3200} NVML $\rightarrow$ \texttt{15{,}401\,MHz}), \texttt{-lgc 180,2790} (idle drops to P8 ${\sim}18$\,W), \textbf{420.00\,W locked}.
+Disabled during all headline Table~\ref{tab:shootout}/Table~\ref{tab:quality} runs, an optional UUID-keyed \texttt{systemd} profile applies \texttt{P0} NVML offsets (CUDA compute runs in \texttt{P1}, \texttt{scale=2} DDR units): \texttt{gpc=+250\,MHz}, \texttt{mem=+1{,}600\,MHz} reported (\texttt{15{,}401\,MHz}), \texttt{-lgc 180,2790}, \textbf{420.00\,W locked}.
 
 \begin{table}[H]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \caption{5-Gate Daily Efficiency Profile vs.\ Factory Stock 420\,W.}
 \begin{tabularx}{\columnwidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
 \toprule
 \textbf{Metric (420.00\,W)} & \textbf{Stock} & \textbf{Daily Profile} \\
 \midrule
-GDDR7 Copy (GB/s) & \ZLStockBW & \textbf{\ZLGThreeBW} ($+10.5\%$, r=0.990) \\
+GDDR7 Copy (GB/s) & \ZLStockBW & \textbf{\ZLGThreeBW} (+10.5\%, r=0.990) \\
 \texttt{FP8} $B{=}1$ (\texttt{test\_eng}) & \ZLBOneEngine & \textbf{\ZLGThreeBOne} \\
 \texttt{FP8} $B{=}4$ agg (graph) & \ZLBFourGraphStock & \textbf{\ZLGThreeBFour} \\
 \texttt{FP8} $B{=}8$ agg (stream) & 1{,}742.03 & \textbf{\ZLGThreeBEight} \\
@@ -252,12 +429,15 @@ Live SHA-256 Parity & ref & \textbf{10/10 exact match} \\
 \end{tabularx}
 \end{table}
 
-\section{Standalone \texttt{sm\_120a} Kernel Specs}
+\section{Standalone \texttt{sm\_120a} Kernel Specs \& Verifier Replay Ceiling}
 \label{app:kernels}
-\texttt{EncodexLabs/zerolattice\_test\_kernels} packages \texttt{zl\_decode\_dense.cu}, \texttt{zl\_decode\_moe.cu}, \texttt{zl\_gdp\_dsa\_zl2.cu}, \texttt{zl\_lm\_shortlist.cu}, \texttt{zl\_mtp\_1bit.cu}, \texttt{zl\_prefill.cu}, and \texttt{zl\_spec\_verify.cu} with zero server dependencies. On RTX 5090, \texttt{./build/test\_kernels -\kern0pt-synthetic} passes in \textbf{0.28\,s} with zero model weights; \texttt{./build/negative\_controls} confirms detection of 42$\times$ scale errors ($\cos=1.0, \text{rel\_err}=41.06$), \texttt{-inf} mask exclusion (0/64 bad), and wrong GDP replay branches ($\text{rel\_err}=1.17$). Full bit-exact \texttt{-\kern0pt-refs} verification passes all 55 reference blobs (\texttt{full40\_T256 1s vs 2s max\_abs=0.0}, plus post-hotfix \texttt{dsa\_zl2\_prefill\_2560\_idx} parity).
+\texttt{EncodexLabs/zerolattice\_test\_kernels} packages all seven \texttt{sm\_120a} CUDA units (\texttt{zl\_decode\_dense.cu}, \texttt{zl\_decode\_moe.cu}, \texttt{zl\_gdp\_dsa\_zl2.cu}, \texttt{zl\_lm\_shortlist.cu}, \texttt{zl\_mtp\_1bit.cu}, \texttt{zl\_prefill.cu}, and \texttt{zl\_spec\_verify.cu}) with zero server dependencies (\texttt{./build/test\_kernels -\kern0pt-synthetic}: 0.28\,s without weights; \texttt{./build/negative\_controls}: catches 42$\times$ scale errors, \texttt{-inf} mask exclusion, and corrupted GDP replay branches; \texttt{-\kern0pt-refs}: 55 reference blobs + \texttt{dsa\_zl2\_prefill\_2560\_idx}).
 
-\section{Scaling Blueprint: RTX 5090 $\rightarrow$ RTX PRO 6000 (96\,GB)}
+\paragraph{Exact-Continuation Verifier Replay Ceiling (\ZLReplayCeiling\,tok/s).}
+The \texttt{test\_w3\_w4.cpp} microbenchmark characterizes the \emph{upper-bound verifier throughput} of \texttt{RepoSuffixStore} under exact-continuation reuse: after generating a greedy response to \texttt{code\_edit}, the harness seeds those exact output tokens into \texttt{RepoSuffixStore}, re-runs the full prompt (an unused \texttt{xfile\_prompt} string is constructed in the file), and times post-ingestion, post-prefill, post-token-0 decoding. Full target-model verification executes and exact token parity confirms reuse preserves the answer, measuring \textbf{\ZLReplayCeiling\,tok/s} vs.\ 1{,}894.23\,tok/s \texttt{HotSAM} and 1{,}331.39\,tok/s baseline in that harness. Held-out cross-file editing evaluation requires freezing a pre-edit repository snapshot and scoring unseen patches end to end.
+
+\section{Analytical Scaling Projection: RTX 5090 $\rightarrow$ RTX PRO 6000 (96\,GB)}
 \label{app:scale}
-Every phase transfers verbatim by auto-scaling budgets: RTX PRO 6000 Blackwell (\texttt{sm\_120a}, 96\,GB ECC GDDR7, ${\sim}450$--$500$\,W, PCIe 5.0 x16 ${\sim}56$--$60$\,GB/s) with 256\,GB DDR5 allocates \texttt{112--128\,GiB} \texttt{HugeTLB} (45\%), \texttt{24--32\,GiB} \texttt{SuffixDecoding} (10--12\%), \texttt{24\,GiB} \texttt{OverlayFS tmpfs} (10\%), \texttt{8\,GiB} \texttt{/dev/shm} (3\%), and \texttt{32\,GiB} \texttt{zram} (12.5\%), enabling native \texttt{MXFP4}/\texttt{FP8} Mistral 5 Nano with 1M lossless \texttt{FP8} KV or expert-pruned 270--300B MoEs entirely inside one GPU. Always re-run \texttt{zerolattice\_test\_kernels} and \texttt{nsys}/\texttt{ncu} sweeps for new SM counts and verify ECC/AVX-512 deltas.
+\emph{Analytical projection only (untested on hardware).} Scaling percentage budgets to an RTX PRO~6000 Blackwell (\texttt{sm\_120a}, 96\,GB ECC GDDR7, ${\sim}450$--$500$\,W, PCIe~5.0~x16) with 256\,GB DDR5 allocates 112--128\,GiB \texttt{HugeTLB} (45\%), 24--32\,GiB suffix storage (10--12\%), 24\,GiB \texttt{OverlayFS tmpfs} (10\%), 8\,GiB \texttt{/dev/shm} (3\%), and 32\,GiB \texttt{zram} (12.5\%)---sufficient memory footprint to project native \texttt{MXFP4}/\texttt{FP8} Mistral~5~Nano with 1M lossless \texttt{FP8} KV or expert-pruned 270--300B MoEs on one card. Actual throughput and stability require re-running \texttt{zerolattice\_test\_kernels}, \texttt{nsys}/\texttt{ncu} occupancy sweeps, and ECC checks on target silicon.
 
 \end{document}

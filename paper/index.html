@@ -3,113 +3,985 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZeroLattice v2 — 95B Hybrid MoE at 2M Context on One RTX 5090</title>
-  <meta name="description" content="Full-stack single-GPU inference systems paper: zero-PyTorch sm_120a C++20 runtime, 2.0M 2-bit rotated KV, 0.495 GiB MTP-3, HugeTLB/io_uring Linux workstation optimization on 1x RTX 5090 (420 W stock).">
-  <meta name="citation_title" content="ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090">
+  <title>ZeroLattice — 95B Hybrid MoE at 2M Context on One RTX 5090</title>
+  <meta name="description" content="Full-stack bare-metal C++20/sm_120a inference fitting 95.2B hybrid MoE Mistral 5 Nano at 2.0M context on one 32 GB RTX 5090 (420.00 W stock, 0% host weight offload): 332.90 tok/s graph / 320.43 tok/s engine B=1, 10,069.7 tok/s 2k prefill, 1,745.58 agg B=8, 93.3% AIME 2025, 89.3% LCB v6 hidden, 41/50 SWE-bench Verified, 0 non-timeout losses on Terminal-Bench 2.0.">
+  <meta name="keywords" content="ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference">
+  <meta name="author" content="Chafik Moucharaf, Ashish Gupta, Prayush Adhikari">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#0b1120">
+  <link rel="canonical" href="https://encodex.ai/zerolattice">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="LLM &amp; AI Agent Summary">
+  <link rel="alternate" type="application/json" href="../benchmarks.json" title="Verified Benchmark Metrics JSON">
+  <link rel="alternate" type="application/json" href="../RELEASE_MANIFEST.json" title="Release Artifacts SHA-256 Manifest">
+  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (15 pp. PDF)">
+
+  <!-- Google Scholar / Highwire Citation Meta -->
+  <meta name="citation_title" content="ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090">
   <meta name="citation_author" content="Moucharaf, Chafik">
+  <meta name="citation_author_institution" content="Encodex Research">
   <meta name="citation_author" content="Gupta, Ashish">
+  <meta name="citation_author_institution" content="Encodex Research">
   <meta name="citation_author" content="Adhikari, Prayush">
+  <meta name="citation_author_institution" content="Encodex Research">
   <meta name="citation_publication_date" content="2026/12/29">
-  <meta name="citation_pdf_url" content="ZeroLattice_Paper_v2.pdf">
-  <meta property="og:title" content="ZeroLattice v2 — 95B Hybrid MoE at 2M Context on 1x RTX 5090">
-  <meta property="og:description" content="Factory-stock 420 W: 332.90 tok/s B=1 (+64% vs llama.cpp), 1,746 agg B=8, 10,070 tok/s prefill, SWE-bench 41/50 vs 42/50 (p=1.0, 1.54x initial / 1.28x incl. rerun), 2.0M context, 0% offload.">
+  <meta name="citation_online_date" content="2026/12/29">
+  <meta name="citation_technical_report_institution" content="Encodex Research">
+  <meta name="citation_language" content="en">
+  <meta name="citation_pdf_url" content="ZeroLattice_Paper.pdf">
+  <meta name="citation_doi" content="10.5281/zenodo.25685996">
+  <meta name="citation_abstract" content="Full-stack bare-metal C++20/sm_120a inference fitting 95.2B hybrid MoE Mistral 5 Nano at 2.0M context on one 32 GB RTX 5090 (420.00 W stock, 0% host weight offload): 332.90 tok/s graph / 320.43 tok/s engine B=1, 10,069.7 tok/s 2k prefill, 1,745.58 agg B=8, 93.3% AIME 2025, 89.3% LCB v6 hidden, 41/50 SWE-bench Verified, 0 non-timeout losses on Terminal-Bench 2.0.">
+  <meta name="citation_keywords" content="ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference">
+
+  <!-- OpenGraph / Social Cards -->
+  <meta property="og:site_name" content="Encodex Research">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="figures/fig1_throughput_shootout.png">
+  <meta property="og:url" content="https://encodex.ai/zerolattice">
+  <meta property="og:title" content="ZeroLattice — 95B Hybrid MoE at 333 tok/s &amp; 2M Context on 1x RTX 5090">
+  <meta property="og:description" content="Stock 420.00 W RTX 5090: 320.43 engine / 332.90 graph B=1 (1.58x / 1.64x vs llama-bench), 1,746 agg B=8, 10,070 tok/s 2k prefill, 2.0M single-GPU context, 2.47 live SWE tok/step, 93.3% AIME / 89.3% LCB / 41/50 SWE.">
+  <meta property="og:image" content="figures/cover_hero.png">
+  <meta property="og:image:alt" content="Encodex ZeroLattice release banner: 95B hybrid MoE running on one 32 GB RTX 5090 at 333 tok/s raw decode, 1,830 tok/s code edit, 2.0M context, and 93.3% AIME 2025 with zero PyTorch and 0% host weight offload">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:author" content="Chafik Moucharaf">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090", "name": "ZeroLattice v2", "author": [{"@type": "Person", "name": "Chafik Moucharaf", "affiliation": {"@type": "Organization", "name": "Encodex Research"}}, {"@type": "Person", "name": "Ashish Gupta", "affiliation": {"@type": "Organization", "name": "Encodex Research"}}, {"@type": "Person", "name": "Prayush Adhikari", "affiliation": {"@type": "Organization", "name": "Encodex Research"}}], "publisher": {"@type": "Organization", "name": "Encodex Research", "url": "https://encodex.ai/zerolattice"}, "datePublished": "2026-12-29", "version": "2.0.0", "license": "https://creativecommons.org/licenses/by/4.0/", "url": "https://encodex.ai/zerolattice", "codeRepository": "https://github.com/EncodexLabs/ZeroLattice", "sameAs": ["https://github.com/EncodexLabs/ZeroLattice", "https://github.com/EncodexLabs/zerolattice_test_kernels", "https://huggingface.co/EncodexLabs", "https://doi.org/10.5281/zenodo.25685996"], "keywords": "blackwell, rtx-5090, sm_120a, 2-bit-kv, mtp, long-context, cpp20, hugetlb, io_uring, mixture-of-experts, quantization, workstation-optimization, swe-bench, terminal-bench", "description": "Full-stack zero-PyTorch C++20 inference engine fitting 95.2B hybrid MoE Mistral 5 Nano at 2.0M context on one 32 GB RTX 5090 (420 W stock, 0% weight offload): 332.90 tok/s B=1 (82.6% GDDR7), 1,745.58 agg B=8, 10,069.7 tok/s 2k prefill, SWE-bench Verified 41/50 vs llama.cpp 42/50 (p=1.0000, 1.54x initial / 1.28x incl. 2-task step_limit=250 rerun; step_limit=50 audit 39/50)."}</script>
+  <meta name="twitter:title" content="ZeroLattice — 95B Hybrid MoE at 333 tok/s &amp; 2M Context on 1x RTX 5090">
+  <meta name="twitter:description" content="Stock 420.00 W RTX 5090: 320.43 engine / 332.90 graph B=1 (1.58x / 1.64x vs llama-bench), 1,746 agg B=8, 10,070 tok/s 2k prefill, 2.0M single-GPU context, 2.47 live SWE tok/step, 93.3% AIME / 89.3% LCB / 41/50 SWE.">
+  <meta name="twitter:image" content="figures/cover_hero.png">
+  <meta name="twitter:image:alt" content="Encodex ZeroLattice release banner: 95B hybrid MoE running on one 32 GB RTX 5090 at 333 tok/s raw decode, 1,830 tok/s code edit, 2.0M context, and 93.3% AIME 2025 with zero PyTorch and 0% host weight offload">
+
+  <!-- Dual JSON-LD Graph: ScholarlyArticle + SoftwareSourceCode -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ScholarlyArticle","@id":"https://encodex.ai/zerolattice#paper","headline":"ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090","name":"ZeroLattice","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"datePublished":"2026-12-29","dateModified":"2026-12-29","version":"1.0.0","inLanguage":"en","license":"https://creativecommons.org/licenses/by/4.0/","url":"https://encodex.ai/zerolattice","mainEntityOfPage":"https://encodex.ai/zerolattice","image":"figures/cover_hero.png","identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.25685996"},"sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://doi.org/10.5281/zenodo.25685996"],"encoding":{"@type":"MediaObject","contentUrl":"ZeroLattice_Paper.pdf","encodingFormat":"application/pdf","name":"ZeroLattice_Paper.pdf"},"keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","description":"Full-stack bare-metal C++20/sm_120a inference fitting 95.2B hybrid MoE Mistral 5 Nano at 2.0M context on one 32 GB RTX 5090 (420.00 W stock, 0% host weight offload): 332.90 tok/s graph / 320.43 tok/s engine B=1, 10,069.7 tok/s 2k prefill, 1,745.58 agg B=8, 93.3% AIME 2025, 89.3% LCB v6 hidden, 41/50 SWE-bench Verified, 0 non-timeout losses on Terminal-Bench 2.0.","isBasedOn":["https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview","https://github.com/EncodexLabs/ZeroLattice"],"about":[{"@type":"Thing","name":"Large language model inference optimization"},{"@type":"Thing","name":"Mixture of Experts quantization"},{"@type":"Thing","name":"Long-context KV cache compression"},{"@type":"Thing","name":"Speculative decoding"}]},{"@type":"SoftwareSourceCode","@id":"https://encodex.ai/zerolattice#software","name":"ZeroLattice","description":"Zero-PyTorch bare-metal C++20/sm_120a inference engine for 95.2B hybrid MoE models at 2.0M single-GPU context on one 32 GB RTX 5090 (332.90 tok/s B=1 graph, 1,745.58 agg B=8, 10,069.7 tok/s 2k prefill, 0% host weight offload).","version":"1.0.0","datePublished":"2026-12-29","dateModified":"2026-12-29","url":"https://encodex.ai/zerolattice","codeRepository":"https://github.com/EncodexLabs/ZeroLattice","downloadUrl":"https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","programmingLanguage":["C++20","CUDA","PTX","Python"],"runtimePlatform":"Linux x86_64, CUDA 13.5, NVIDIA Blackwell sm_120a (RTX 5090 32 GB)","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","license":"https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"releaseNotes":"https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0","image":"figures/cover_hero.png","keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://doi.org/10.5281/zenodo.25685996"]}]}</script>
+
   <style>
-    :root { --bg:#0b1120; --card:#111827; --ink:#e5e7eb; --muted:#94a3b8; --accent:#2dd4bf; --border:#1f2937; }
-    @media (prefers-color-scheme: light) { :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --accent:#0f766e; --border:#e2e8f0; } }
+    :root {
+      --bg: #080d1a;
+      --bg-elev: #0f172a;
+      --card: #111827;
+      --card-hover: #162033;
+      --ink: #e5e7eb;
+      --ink-strong: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-ink: #042f2e;
+      --accent-2: #38bdf8;
+      --accent-3: #60a5fa;
+      --accent-4: #fbbf24;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --code-bg: #0b1222;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --bg-elev: #f1f5f9;
+        --card: #ffffff;
+        --card-hover: #f8fafc;
+        --ink: #1e293b;
+        --ink-strong: #0f172a;
+        --muted: #475569;
+        --accent: #0f766e;
+        --accent-ink: #ffffff;
+        --accent-2: #0284c7;
+        --accent-3: #2563eb;
+        --accent-4: #b45309;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --code-bg: #f1f5f9;
+        --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      }
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font: 16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-    main { max-width: 1040px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
-    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; }
-    h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height:1.15; margin:.4rem 0 .75rem; }
-    h2 { margin-top: 2.4rem; border-bottom:1px solid var(--border); padding-bottom:.35rem; font-size:1.38rem; }
-    .meta { color:var(--muted); font-size:.95rem; }
-    .links { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
-    .links a { text-decoration:none; color:var(--ink); border:1px solid var(--border); background:var(--card); padding:.4rem .8rem; border-radius:8px; font-size:.88rem; font-weight:600; }
-    .links a.primary { background:var(--accent); color:#042f2e; border-color:transparent; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem 1.2rem; margin:1.25rem 0; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th, td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--border); }
-    th { color:var(--accent); font-weight:700; }
-    .num { text-align:right; font-variant-numeric: tabular-nums; }
-    figure { margin:1.5rem 0; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:.9rem; }
-    figure img { width:100%; height:auto; border-radius:6px; background:#fff; }
-    figcaption { color:var(--muted); font-size:.86rem; margin-top:.5rem; }
-    pre { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem; overflow-x:auto; font-size:.84rem; }
-    .note { border-left:3px solid var(--accent); padding:.65rem 1rem; background:var(--card); border-radius:0 8px 8px 0; color:var(--muted); }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 15.5px/1.64 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 20% -10%, rgba(45, 212, 191, 0.09), transparent 42%),
+                  radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+                  var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.34rem;
+      border-radius: 5px;
+      font-size: 0.87em;
+      color: var(--ink-strong);
+    }
+
+    /* Sticky jump nav */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.55rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topnav-inner::-webkit-scrollbar { display: none; }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 0.86rem;
+      color: var(--ink-strong);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .navlinks { display: flex; gap: 0.9rem; margin-left: auto; }
+    .navlinks a {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .navlinks a:hover { color: var(--accent); text-decoration: none; }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4.5rem; }
+
+    /* Hero */
+    header.hero {
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+    .pill-muted {
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+    .pill-muted a { color: var(--ink); }
+    h1 {
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      line-height: 1.13;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      margin: 0.35rem 0 0.65rem;
+      max-width: 28ch;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.25rem;
+    }
+    .hero-frame {
+      margin: 1rem 0 1.35rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #060b16;
+      box-shadow: var(--shadow);
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    /* CTA row */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.58rem;
+      margin: 1.1rem 0 1.4rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--ink-strong);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      padding: 0.54rem 0.96rem;
+      border-radius: 9px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--card-hover);
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+    .btn.secondary {
+      border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+      background: color-mix(in srgb, var(--accent-2) 12%, var(--card));
+    }
+
+    /* 4-card KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-2);
+      border-radius: 12px;
+      padding: 0.92rem 1rem 0.95rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    .kpi.k-green { border-top-color: var(--accent); }
+    .kpi.k-blue { border-top-color: var(--accent-3); }
+    .kpi.k-amber { border-top-color: var(--accent-4); }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink-strong);
+      margin: 0.25rem 0 0.22rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi.k-cyan .kpi-val { color: var(--accent-2); }
+    .kpi.k-green .kpi-val { color: var(--accent); }
+    .kpi.k-blue .kpi-val { color: var(--accent-3); }
+    .kpi.k-amber .kpi-val { color: var(--accent-4); }
+    .kpi-sub {
+      font-size: 0.79rem;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    /* Headings & sections */
+    section { scroll-margin-top: 4rem; }
+    h2 {
+      margin: 2.6rem 0 0.85rem;
+      padding-bottom: 0.42rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.44rem;
+      letter-spacing: -0.015em;
+      color: var(--ink-strong);
+    }
+    .section-lead {
+      color: var(--muted);
+      margin: -0.25rem 0 1.1rem;
+      font-size: 0.96rem;
+    }
+
+    /* Cards & tables */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.885rem; }
+    th, td {
+      text-align: left;
+      padding: 0.56rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+    th {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .win { color: var(--ink-strong); font-weight: 700; }
+    .dim { color: var(--muted); font-size: 0.83rem; }
+
+    /* Multi-column feature grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+    .mini-card h3 {
+      margin: 0 0 0.42rem;
+      font-size: 0.99rem;
+      color: var(--ink-strong);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .mini-card p { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.54; }
+
+    .note {
+      border-left: 3px solid var(--accent);
+      padding: 0.78rem 1.05rem;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+      font-size: 0.89rem;
+      margin: 1rem 0;
+    }
+    .note strong { color: var(--ink-strong); }
+
+    /* Code blocks with copy button */
+    .code-wrap {
+      position: relative;
+      margin: 1rem 0;
+    }
+    .code-wrap pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 1.15rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--ink-strong);
+      margin: 0;
+    }
+    .code-wrap pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 0.25rem 0.62rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Figures */
+    .fig-card {
+      margin: 1.4rem 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 0.9rem;
+    }
+    .fig-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    figcaption {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 0.6rem;
+      line-height: 1.5;
+    }
+    figcaption strong { color: var(--ink-strong); }
+    .fig-pdf { font-weight: 700; white-space: nowrap; }
+
+    /* Soak strip */
+    .soak-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin: 0.9rem 0;
+    }
+    .soak-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.72rem 0.85rem;
+      text-align: center;
+    }
+    .soak-stat .sv {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .soak-stat .sl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    /* Discovery card */
+    .discovery-card {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 8%, var(--card)), var(--card) 58%);
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      border-radius: 13px;
+      padding: 1.2rem 1.3rem;
+      margin: 1rem 0;
+    }
+    .discovery-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+    }
+    .discovery-links a {
+      display: inline-flex;
+      align-items: center;
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 0.34rem 0.72rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .discovery-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .soak-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .navlinks { gap: 0.65rem; }
+      .btn { flex: 1 1 calc(50% - 0.58rem); justify-content: center; text-align: center; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="eyebrow">Encodex Research &middot; Release v2.0.0 &middot; December 29, 2026</div>
-    <h1>ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090</h1>
-    <div class="meta">Chafik Moucharaf &middot; Ashish Gupta &middot; Prayush Adhikari &middot; <code>chafik.moucharaf@encodex.ai</code></div>
-    <div class="links">
-      <a class="primary" href="ZeroLattice_Paper_v2.pdf">Download PDF</a>
-      <a href="arxiv_zerolattice_v2.tar.gz">arXiv LaTeX Bundle</a>
-      <a href="https://github.com/EncodexLabs/ZeroLattice">GitHub: ZeroLattice</a>
-      <a href="https://github.com/EncodexLabs/zerolattice_test_kernels">GitHub: zerolattice_test_kernels</a>
-      <a href="https://huggingface.co/EncodexLabs">Hugging Face Org</a>
-      <a href="../benchmarks.json">benchmarks.json</a>
-      <a href="../llms.txt">llms.txt</a>
+<nav class="topnav" aria-label="Page navigation">
+  <div class="topnav-inner">
+    <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>ENCODEX &middot; ZEROLATTICE</a>
+    <div class="navlinks">
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#why">Why ZeroLattice</a>
+      <a href="#contributions">Architecture</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#figures">Figures</a>
+      <a href="#discovery">AI &amp; SEO</a>
+      <a href="#reliability">Soak</a>
+      <a href="#license">License</a>
+      <a href="#cite">Cite</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="pill">Encodex Research &middot; Release v1.0.0</span>
+      <span class="pill pill-muted">December 29, 2026</span>
+      <span class="pill pill-muted">DOI <a href="https://doi.org/10.5281/zenodo.25685996">10.5281/zenodo.25685996</a></span>
+      <span class="pill pill-muted">0% Host Weight Offload &middot; 420.00 W Stock</span>
+    </div>
+    <h1>ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090</h1>
+    <div class="meta">
+      Chafik Moucharaf &middot; Ashish Gupta &middot; Prayush Adhikari &middot;
+      <a href="mailto:chafik.moucharaf@encodex.ai"><code>chafik.moucharaf@encodex.ai</code></a> &middot;
+      Zero-PyTorch C++20 / Blackwell <code>sm_120a</code>
+    </div>
+
+    <div class="hero-frame">
+      <img src="figures/cover_hero.png" alt="Encodex ZeroLattice release banner: 95B hybrid MoE running on one 32 GB RTX 5090 at 333 tok/s raw decode, 1,830 tok/s code edit, 2.0M context, and 93.3% AIME 2025 with zero PyTorch and 0% host weight offload" width="1600" height="900" fetchpriority="high" decoding="async">
+    </div>
+
+    <div class="cta-row">
+      <a class="btn primary" href="https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw">Download Weights (HF)</a>
+      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 15-pp. PDF</a>
+      <a class="btn secondary" href="https://github.com/EncodexLabs/ZeroLattice">GitHub Engine (v1.0.0)</a>
+      <a class="btn" href="https://github.com/EncodexLabs/zerolattice_test_kernels">Test Kernels (0.28s)</a>
+      <a class="btn" href="arxiv_zerolattice.tar.gz">arXiv Bundle</a>
+      <a class="btn" href="https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks">Benchmarks Dataset</a>
+      <a class="btn" href="../llms.txt"><code>llms.txt</code></a>
+    </div>
+
+    <div class="kpi-grid" aria-label="Headline verified metrics at factory-stock 420.00 W">
+      <div class="kpi k-cyan">
+        <div class="kpi-label">Raw B=1 Decode</div>
+        <div class="kpi-val">333 tok/s</div>
+        <div class="kpi-sub"><strong>332.90</strong> graph / 320.43 engine &middot; +64% vs <code>llama.cpp</code> &middot; 10.1k/s prefill</div>
+      </div>
+      <div class="kpi k-green">
+        <div class="kpi-label">Code Edit / Batch 8</div>
+        <div class="kpi-val">1,830 tok/s</div>
+        <div class="kpi-sub"><strong>1,746</strong> agg B=8 &middot; 2.47 accepted tok/step live SWE</div>
+      </div>
+      <div class="kpi k-blue">
+        <div class="kpi-label">Single-GPU Context</div>
+        <div class="kpi-val">2.0M tok</div>
+        <div class="kpi-sub">30.7 GiB peak (31,421 MiB) &middot; 3.71&times; KV shrink (<code>ZL2</code>)</div>
+      </div>
+      <div class="kpi k-amber">
+        <div class="kpi-label">AIME / LCB / SWE</div>
+        <div class="kpi-val">93.3%</div>
+        <div class="kpi-sub">89.3% LCB v6 hidden &middot; 41/50 SWE &middot; 0 non-TO TB2 losses</div>
+      </div>
     </div>
   </header>
 
-  <section class="card">
-    <table>
-      <thead><tr><th>Metric (Factory-Stock 420.00 W, 1&times; RTX 5090)</th><th class="num">ZeroLattice v2</th><th class="num">llama.cpp (8899c49)</th><th>Key Detail</th></tr></thead>
-      <tbody>
-        <tr><td>Raw B=1 Decode (<code>FP8</code>)</td><td class="num"><strong>332.90 tok/s</strong></td><td class="num">202.98 &plusmn; 5.42</td><td>82.6% GDDR7 (320.43 engine; 100% GPU-res baseline)</td></tr>
-        <tr><td>Prefill (2k / 32k FP8 / 32k ZL2)</td><td class="num"><strong>10,069.7 / 8,669.2</strong></td><td class="num">4,952.9 / 4,525.0</td><td>ZL2 32k: 8,441.7 tok/s, det=0.0</td></tr>
-        <tr><td>Concurrent B=4 16k / B=8 FP8</td><td class="num"><strong>882.01 / 1,745.58</strong></td><td class="num">&mdash;</td><td>2-stream overlap (+16.9% B=1, 2.45&times; B=8)</td></tr>
-        <tr><td>Shared-100k Swarm (B=8 / B=32)</td><td class="num"><strong>867.58 / 965.66</strong></td><td class="num">&mdash;</td><td><code>c=1024</code> (<code>c=2048</code>: 790.4 / 945.3); GPU graph: 1,512.05 agg</td></tr>
-        <tr><td>Speculative (Novel / Edit eq=1 / Repo)</td><td class="num"><strong>504.64 / 1,830</strong></td><td class="num">&mdash;</td><td>Cross-file RepoSuffix: 2,235.1 tok/s</td></tr>
-        <tr><td>Max Context (Single 32 GB GPU)</td><td class="num"><strong>2.0M (2,097,152)</strong></td><td class="num">128k (<code>F16</code> KV)</td><td>1,424 B/tok ZL2; 128k/500k/2.0M NIAH pass (1M/1.5M miss)</td></tr>
-        <tr><td>WikiText-2 PPL (16,384t, honest)</td><td class="num">6.4512</td><td class="num"><strong>6.1252</strong></td><td>Native MXFP4 teacher: 5.5228</td></tr>
-        <tr><td><code>AIME 2025 avg@16</code> / <code>LCB v6</code> Hidden <code>avg@3</code></td><td class="num"><strong>93.33% / 89.33%</strong></td><td class="num">&mdash;</td><td>448/480 AIME; 469/525 LCB (19,611 hidden tests)</td></tr>
-        <tr><td><code>SWE-bench Verified</code> (50-task stratified)</td><td class="num"><strong>41/50 (82.0%)</strong></td><td class="num">42/50 (84.0%)</td><td>McNemar p=1.0000; <strong>1.54&times;</strong> initial / <strong>1.28&times;</strong> incl. 2-task <code>step_limit=250</code> rerun (<code>step_limit=50</code> audit: 39/50)</td></tr>
-        <tr><td><code>Terminal-Bench 2.0</code> (50-task stratified)</td><td class="num"><strong>28/50 (56.0%)</strong></td><td class="num">32/50 (64.0%)</td><td>McNemar p=0.2891 (overlapping 95% CIs)</td></tr>
-      </tbody>
-    </table>
+  <section id="benchmarks">
+    <h2>ZeroLattice vs. <code>llama.cpp</code> vs. Native <code>MXFP4</code></h2>
+    <p class="section-lead">
+      Every value below is loaded directly from <a href="../benchmarks.json"><code>benchmarks.json</code></a>
+      at build time. Factory-stock <strong>420.00&nbsp;W</strong> moving-average cap
+      (<code>mem=13,801&nbsp;MHz</code>, <code>P0_gpc=0</code>, <code>P0_mem=0</code>, no <code>-lmc</code>)
+      on a single 32&nbsp;GB NVIDIA GeForce RTX 5090 (<code>Ubuntu 26.04.1 LTS (kernel 7.0.0-48-generic)</code>, <code>nvidia-open 620.70.10</code>, CUDA&nbsp;13.5.79).
+    </p>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric (Factory-Stock 420.00 W, 1&times; RTX 5090)</th>
+            <th class="num">ZeroLattice<br><span class="dim">0% Offload</span></th>
+            <th class="num"><code>llama.cpp</code> (8899c49)<br><span class="dim">UD-IQ2_XXS</span></th>
+            <th class="num">Native <code>MXFP4</code><br><span class="dim">Teacher Ref.</span></th>
+            <th>Key Detail / Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Model Footprint (Weights)</strong></td>
+            <td class="num win">26.52 GiB <code>.zlbin</code></td>
+            <td class="num">24.90 GiB GGUF</td>
+            <td class="num">58.1 GB</td>
+            <td><code>2.1773 bpw</code> MoE; 26.79 GiB pure <code>.safetensors</code> (0 pickles) + 0.495 GiB <code>MTP-3</code></td>
+          </tr>
+          <tr>
+            <td><strong>Raw B=1 Decode (<code>FP8</code>)</strong></td>
+            <td class="num win">320.43 / 332.90 tok/s</td>
+            <td class="num">202.98 &plusmn; 5.42</td>
+            <td class="num">3.28*</td>
+            <td>Engine (1.58&times;) / graph (1.64&times;, best 335.68); <strong>73.6%</strong> SL-adj BW (1,152.0 GB/s vs 1,564.9 ceil, 76.3% copy, 64.3% nom; 82.6% full-byte)</td>
+          </tr>
+          <tr>
+            <td><strong>Prefill (2k / 32k <code>FP8</code> / 32k <code>ZL2</code>)</strong></td>
+            <td class="num win">10,069.7 / 8,669.2 / 8,441.7</td>
+            <td class="num">4,952.9 / 4,525.0 / &mdash;</td>
+            <td class="num">232.41* <span class="dim">(8k)</span></td>
+            <td><strong>2.03&times;</strong> (2k) / <strong>1.92&times;</strong> (32k); <code>det_max_abs=0.0</code> post-hotfix (<code>53a841b</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Concurrent B=4 16k / B=8 Ident.</strong></td>
+            <td class="num win">882.01 / 1,745.58 agg</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>Isolated 2-stream: <strong>+15.2%</strong> B=1 / <strong>+18.0%</strong> B=8 (<code>max_abs=0.0</code>); bundled 2.68&times; w/ TC+LUT</td>
+          </tr>
+          <tr>
+            <td><strong>Shared-100k Swarm (B=8 / B=32)</strong></td>
+            <td class="num win">867.58 / 965.66 agg</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>Live <code>c=1024</code> (<code>c=2048</code>: 790.4 / 945.2); GPU graph B=8: 1,512.05 agg, 0 leaks</td>
+          </tr>
+          <tr>
+            <td><strong>Speculative (Novel / Edit eq=1)</strong></td>
+            <td class="num win">504.64 / 1,830 tok/s</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td><strong>2.47 accepted tok/step</strong> live SWE (295,117 steps); opt-in DSpark novel1: 350.74; <code>2,235.13</code> verifier replay ceiling (App.&nbsp;C)</td>
+          </tr>
+          <tr>
+            <td><strong>Long-Context Residency (32 GB)</strong></td>
+            <td class="num win">2.0M (2,097,152)</td>
+            <td class="num">128k tested <span class="dim">(F16 KV)</span></td>
+            <td class="num">Offload req.</td>
+            <td>1,424 B/tok <code>ZL2</code> (2.125/2.225 bpw, 3.71&times; shrink); 31,421 MiB, <code>ssm_rms=0.0539</code>; <code>llama.cpp</code> had 4.8 GiB free</td>
+          </tr>
+          <tr>
+            <td><strong><code>WikiText-2</code> PPL (uncalibrated)</strong></td>
+            <td class="num">6.4512 <span class="dim">(16,384t)</span></td>
+            <td class="num">6.1252 <span class="dim">(8,184t&dagger;)</span></td>
+            <td class="num">5.5228</td>
+            <td>ZeroLattice KLD 0.1809, Top-1 83.81% (earlier 26.79 GiB ckpt); <code>perplexity.cpp:540,622</code> scores warm half + per-chunk BOS</td>
+          </tr>
+          <tr>
+            <td><strong><code>AIME 2025</code> (<code>avg@16</code>, 30&times;16)</strong></td>
+            <td class="num win">93.33% <span class="dim">(448/480)</span></td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>Rollout CI [90.74%, 95.24%]; <code>maj@16</code> 29/30 [83.33%, 99.41%], <code>pass@16</code> 30/30</td>
+          </tr>
+          <tr>
+            <td><strong><code>LiveCodeBench v6</code> Hidden (<code>avg@3</code>)</strong></td>
+            <td class="num win">89.33% <span class="dim">(469/525)</span></td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>19,611 private tests; clust. 95% CI <strong>[84.95%, 93.33%]</strong>; Easy 100%, Med 96.2%, Hard 79.2%</td>
+          </tr>
+          <tr>
+            <td><strong><code>OpenAI-MRCR</code> (20/30 &le;128k)</strong></td>
+            <td class="num win">19/20 (95.0%)</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>284.31 tok/s (<code>max=4096</code>); paired M08 (<code>max=768</code>): 18/20 <code>FP8</code> vs 15/20 <code>ZL2</code></td>
+          </tr>
+          <tr>
+            <td><strong><code>BFCL v3</code> / <code>MATH-500 L5</code></strong></td>
+            <td class="num win">278/300 (92.7%) / 52/54</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td>0 JSON fails, 10/10 live Tekken v15 (<code>ZL2</code>: 279/300); SymPy L5 96.3% (raw regex 38/54)</td>
+          </tr>
+          <tr>
+            <td><strong><code>SWE-bench Verified</code> (50-task)</strong></td>
+            <td class="num win">39/50 &rarr; 41/50 (82.0%)</td>
+            <td class="num">42/50 (84.0%)</td>
+            <td class="num">&mdash;</td>
+            <td><strong>1.54&times;</strong> 1st-pass / <strong>1.28&times;</strong> +2 retry wall (<code>p=1.00</code>); <strong>1.89&times;</strong> comp tok/s (92.3% cache hit)</td>
+          </tr>
+          <tr>
+            <td><strong><code>Terminal-Bench 2.0</code> (50-task)</strong></td>
+            <td class="num">28/50 <span class="dim">(18 TO)</span></td>
+            <td class="num">32/50 <span class="dim">(10 TO)</span></td>
+            <td class="num">&mdash;</td>
+            <td><strong>0 non-timeout losses</strong>; <strong>1.53&times; median speedup</strong> on 25 clean <code>both_pass</code> pairs (<code>p=0.2891</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> (58.1&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
+      <code>&dagger;</code> <code>WikiText-2</code> spans are uncalibrated across engines until rerun on identical token IDs and masks.
+      At <code>chunk=2048</code> post-hotfix (<code>53a841b</code>), <code>NIAH</code> passed 128k/500k/2.0M (single trials at 1M/1.5M missed; unpartitioned <code>3&times;500k</code> passed 1/3 at 31,565&nbsp;MiB), while earlier <code>chunk=1024</code> passed 1.0M verbatim and partitioned <code>3&times;500k</code> 3/3.
+      Note: <code>test_engine.cpp</code> times post-<code>[/THINK]</code> emission on <code>code_edit</code>; the separate <code>2,235.13 tok/s</code> number is an exact-continuation verifier replay ceiling (Appendix&nbsp;C).
+    </p>
   </section>
 
-  <h2>Abstract &amp; Honest Novelty Framing</h2>
-  <p>ZeroLattice v2 is a full-stack single-GPU inference system and bare-metal Linux workstation architecture running <strong>95.2B hybrid MoE Mistral 5 Nano</strong> inside a single 32&nbsp;GB RTX&nbsp;5090 at <strong>0% host weight offload</strong> and <strong>420.00&nbsp;W factory-stock clocks</strong> (NVIDIA's hardware-locked 420.00&nbsp;W moving-average cap permits brief &lt;1&nbsp;s 432&ndash;438&nbsp;W spikes in raw telemetry). We credit <strong>QuIP / QuIP# / QTIP</strong> for Randomized Hadamard Transforms, Block-LDLQ error diffusion, and 8D vector codebooks, and explicitly retire our earlier <code>0^8</code> slot headline after isolated causal ablation showed replacing <code>0^8 &rarr; 1^8</code> shifted <code>lastKL</code> by <code>-0.02251</code> and Top-1 by <code>+3.13 pp</code>.</p>
-  <p class="note"><strong>Scope &amp; Integrity:</strong> Release <code>v2.0.0</code> is text/code-only (30-layer Pixtral vision tower untouched; loader deferred to <code>v2.1</code>). Closed Artificial Analysis leaderboards (<code>FrontierCode 2.0</code>, <code>SWE-Atlas</code>, <code>Terminal-Bench 4.1</code>) are cited strictly as upstream native-MXFP4 references; all our evaluations are 100% public and reproducible. Our earlier 82-task internal regression suite is demoted to an <em>Internal CI Smoke Test</em>. The daily 420&nbsp;W tuned profile (<code>1,669.55 GB/s</code>, 10/10 live SHA-256 == stock) is reported strictly in Appendix&nbsp;B.</p>
+  <section id="why">
+    <h2>Why Try ZeroLattice?</h2>
+    <p class="section-lead">Built for engineers, researchers, and autonomous coding harnesses that want maximum frontier capability per watt inside one consumer GPU.</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <h3><span class="num-badge">1</span>95B Power, Zero Offload</h3>
+        <p>Shrinks 58.1&nbsp;GB native <code>MXFP4</code> into 26.52&nbsp;GiB <code>.zlbin</code> (26.79&nbsp;GiB pure <code>.safetensors</code>, 0 pickles) + 0.495&nbsp;GiB <code>MTP-3</code> so every weight stays on-card at 420.00&nbsp;W.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">2</span>2M Context &amp; Live Swarms</h3>
+        <p><code>ZL2</code> holds 2,097,152 tokens in 30.7&nbsp;GiB peak VRAM, serves 8&ndash;32 shared-100k agents at 868&ndash;966&nbsp;agg tok/s, and cold-reloads 500k KV from NVMe in <strong>114.28&nbsp;ms</strong>.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">3</span>Radical Reproducibility</h3>
+        <p>Zero PyTorch (422&nbsp;MiB RSS, ~3.5&nbsp;s boot), weight-free 0.28&nbsp;s kernel verification, SHA-256 manifest, task IDs &amp; seeds, and 55 documented dead ends in <code>GRAVEYARD.md</code>.</p>
+      </div>
+    </div>
+  </section>
 
-  <figure><img src="figures/fig1_throughput_shootout.png" alt="ZeroLattice v2 vs llama.cpp throughput shootout"><figcaption><strong>Figure 1.</strong> Factory-stock 420.00&nbsp;W Linux RTX&nbsp;5090 shootout: ZeroLattice v2 vs. 100% GPU-resident Linux CUDA <code>llama.cpp</code> (<code>8899c49</code>, <code>UD-IQ2_XXS</code>, <code>-ngl 999 -fa 1</code>). All speculative bars report accepted-only emitted tokens.</figcaption></figure>
-  <figure><img src="figures/fig2_2stream_and_norm_waterfall.png" alt="Engineering progression waterfall"><figcaption><strong>Figure 2.</strong> Raw B=1 and concurrent B=8 progression from Python/Triton Linux baseline through zero-PyTorch C++20 runtime.</figcaption></figure>
-  <figure><img src="figures/fig3_memory_and_2m_context.png" alt="2M context VRAM scaling and 3-tier memory"><figcaption><strong>Figure 3.</strong> <code>ZL2</code> 2.15&nbsp;bpw (1,424&nbsp;B/tok) VRAM fit up to 2.0M tokens (31,421&nbsp;MiB) and 3&times;500k distinct sessions (31,565&nbsp;MiB) (*earlier <code>chunk=1024</code> verification passed 1.0M verbatim and partitioned 3&times;500k 3/3), alongside the 3-tier 500k hierarchy (<code>HugeTLB 48.5&nbsp;ms &rarr; 3-Zone diff 94.4&nbsp;ms &rarr; io_uring NVMe 114.29&nbsp;ms &rarr; cold re-prefill 70.7&nbsp;s</code>).</figcaption></figure>
-  <figure><img src="figures/fig4_roofline_and_m09_wins.png" alt="Active bytes breakdown and roofline wins"><figcaption><strong>Figure 4.</strong> Active decode traffic breakdown (87.7% non-MoE) and verified Blackwell roofline &amp; scheduler stock 420&nbsp;W wins.</figcaption></figure>
-  <figure><img src="figures/fig5_quality_and_ablation.png" alt="Dual-profile KV quality and public external benchmarks"><figcaption><strong>Figure 5.</strong> Dual-Profile KV boundary (why lossless <code>FP8</code> defaults &le;128k) and public external benchmarks with 95% Wilson CIs, including head-to-head <code>SWE-bench Verified</code> and <code>Terminal-Bench 2.0</code> vs. <code>llama.cpp</code>.</figcaption></figure>
+  <section id="contributions">
+    <h2>Six Core Systems Contributions</h2>
+    <p class="section-lead">In a 95.2B hybrid MoE, <strong>87.7% of active decode bytes per token are non-MoE</strong>. ZeroLattice co-designs quantization, CUDA Graphs, KV rotation, speculation, C++20 runtime, and Linux memory across one cohesive stack.</p>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3><span class="num-badge">1</span>Shortcut-Latent 2-Stream Overlap</h3>
+        <p>Overlaps <code>MoE || Mixer+Shared</code> inside CUDA Graphs on consumer <code>sm_120a</code> for <strong>+15.2% (B=1)</strong> and <strong>+18.0% (B=8)</strong> isolated speedups with bit-exact parity (<code>max_abs=0.0</code>; <code>PDL</code> killed at -1.45%).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">2</span>Cauchy-Schwarz <code>lm_head</code> Shortlist</h3>
+        <p><code>NVFP4_g16</code> Stage-1 + conservative FP16 row error norms + persistent 340-CTA sparse fallback cuts head latency from 0.475 to <strong>0.2594&nbsp;ms (1.83&times;)</strong> with <code>KL_FP64=3.25e-12</code> and zero host sync.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">3</span>Dual-Profile <code>FP8 &harr; ZL2</code> Sparse KV</h3>
+        <p>Joint RHT-128 + 2&nbsp;KB 8D-VQ compresses K, V, and DSA indexer keys to <strong>1,424&nbsp;B/tok</strong> (2.000 codes / 2.125 payload / 2.225 amortized bpw; 3.71&times; shrink) for 2.0M single-GPU residency, keeping lossless <code>FP8</code> default &le;128k.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">4</span>0.495&nbsp;GiB <code>MTP-3</code> + Exact-0.0 Rollback</h3>
+        <p><code>1.125&nbsp;bpw</code> RHT-128 native drafter (3.54&times; shrink, 0 pickles) + suffix stores + non-mutating Gated DeltaProduct scratch rollback sustains <strong>2.47 accepted tok/step</strong> across 295,117 live SWE-bench steps.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">5</span>Zero-PyTorch C++20 Runtime &amp; Scheduler</h3>
+        <p>Dropping PyTorch reclaims +1.3&nbsp;GiB VRAM (422.02&nbsp;MiB RSS, ~3.5&nbsp;s boot). Gap audits drive fine <code>PAGE_CAP_BUCKETS</code> (+10.3% B=4 16k), <code>fast_tail_</code> co-batching (+81.2% live 100k swarm), and 384-thread norm fusion (332.90 B=1).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">6</span>3-Tier Bare-Metal Linux Memory</h3>
+        <p><code>28&nbsp;GiB HugeTLB</code> DDR4 swaps at <strong>19.72&nbsp;GB/s</strong> (3.41&times;), <code>io_uring O_DIRECT</code> NVMe reloads 500k KV in <strong>114.28&nbsp;ms</strong> (6.49&nbsp;GB/s), and <code>CCD1</code> sidecars run at 0.0&nbsp;MiB GPU VRAM.</p>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Foundations &amp; Scope:</strong> Credits <strong>QuIP / QuIP# / QTIP</strong> for RHT, Block-LDLQ, and 8D vector codebooks; our controlled causal ablation retired exact-zero <code>0^8</code> (replacing <code>0^8 &rarr; 1^8</code> improved <code>lastKL</code> by <code>-0.02251</code> and Top-1 by <code>+3.13&nbsp;pp</code>).
+      Release <code>v1.0.0</code> covers text and code (untouched 30-layer Pixtral vision tower deferred to <code>v1.1</code>).
+      <code>FrontierCode 2.0</code>, <code>SWE-Atlas</code>, and <code>Terminal-Bench 4.1 (AA)</code> are closed leaderboards cited upstream only.
+      <strong>Appendix&nbsp;B Daily Efficiency Profile (non-headline):</strong> UUID-keyed 420&nbsp;W <code>+250 / +1,600&nbsp;MHz</code> (<code>15,401&nbsp;MHz</code>), <code>1,669.55&nbsp;GB/s</code> GDDR7, B=1 <code>343.25</code>, B=8 <code>1,829.88</code>, <code>ZL2</code> edit <code>1,839.3</code>, 10/10 live SHA-256 == stock.
+    </p>
+  </section>
 
-  <h2>Production Reliability &amp; Smart License Split</h2>
-  <p>A 25-minute chaotic production soak (<code>3,382</code> requests, <code>394</code> cancels, <code>585/588</code> cache hits, <code>10/10 semantic, 9/9 post-baseline bitwise</code>) passed <strong>10/10 hard gates</strong> with <code>0</code> errors, <code>0</code> leaked pages, <code>0.0 MiB</code> steady VRAM drift, and peak <code>65.42 &deg;C</code>.</p>
-  <div class="card">
-    <table>
-      <thead><tr><th>Component</th><th>License</th></tr></thead>
-      <tbody>
-        <tr><td>Core Engine (<code>zerolattice_cpp/</code>, <code>engine_v3/</code>, <code>zerolattice/</code>), Kernels &amp; Quantized Weights</td><td><strong>MIT No-Claude License (MITNC-1.0)</strong> &mdash; <code>Apache-2.0</code> commercial dual license via <code>chafik.moucharaf@encodex.ai</code> + Mistral 5 Ecosystem Open-Weight notice (<code>2026 - Mistral</code>)</td></tr>
-        <tr><td><code>reproduce/</code>, <code>tests/</code>, companion <code>zerolattice_test_kernels/bench/</code> &amp; <code>ZeroLattice-Benchmarks</code></td><td>Plain <strong>Apache-2.0</strong></td></tr>
-        <tr><td>Paper, Figures, Tables &amp; <code>docs/</code></td><td><strong>CC-BY-4.0</strong> (<code>PAPER_LICENSE</code>)</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <section id="quickstart">
+    <h2>Copy-Paste Quickstart</h2>
+    <p class="section-lead">Download pure <code>.safetensors</code> weights from Hugging Face, compile the zero-PyTorch engine on Linux + CUDA 13.x + RTX 5090, and verify locally.</p>
+    <div class="code-wrap">
+      <button class="copy-btn" type="button" data-copy="qs-code">Copy</button>
+      <pre><code id="qs-code"># 1. Download pure .safetensors weights (26.79 GiB, 0 pickles) + 0.495 GiB MTP-3 drafter
+huggingface-cli download EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw \
+  --local-dir ./weights/nemochonk-95b-zerolattice
 
-  <h2>Citation (BibTeX)</h2>
-  <pre><code>@article{moucharaf2026zerolatticev2,
-  title   = {ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090},
+# 2. Clone ZeroLattice (v1.0.0) and build zero-PyTorch sm_120a C++20 runtime (CUDA 13.x + RTX 5090)
+git clone --branch v1.0.0 https://github.com/EncodexLabs/ZeroLattice.git &amp;&amp; cd ZeroLattice
+bash reproduce/bootstrap_host.sh
+bash reproduce/build_zerolattice.sh
+
+# 3. Verify figures, SHA-256 manifest, paper sync, claim hygiene &amp; CPU unit tests
+bash reproduce/reproduce_all.sh &amp;&amp; pytest -q tests/test_zerolattice_cpu.py
+
+# 4. Optional: weight-free sm_120a kernel test (~0.28 s)
+git clone https://github.com/EncodexLabs/zerolattice_test_kernels.git</code></pre>
+    </div>
+    <p class="dim">
+      Need cross-architecture dense-attention MoE recipes? See
+      <a href="https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice"><code>Qwen3-30B-A3B-Instruct-2507-ZeroLattice</code></a> on Hugging Face or
+      <a href="https://github.com/EncodexLabs/ZeroLattice/blob/main/docs/MODEL_ADAPTATION_GUIDE.md"><code>docs/MODEL_ADAPTATION_GUIDE.md</code></a>.
+    </p>
+  </section>
+
+  <section id="figures">
+    <h2>Paper Figures (Click Any Figure for Full Resolution)</h2>
+    <p class="section-lead">All plots are generated directly from verified JSON/JSONL artifacts in <a href="../benchmarks.json"><code>benchmarks.json</code></a> and also bundled in vector PDF inside <a href="ZeroLattice_Paper.pdf"><code>ZeroLattice_Paper.pdf</code></a>.</p>
+    <figure class="fig-card">
+      <a href="figures/fig0_architecture_timeline.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig0_architecture_timeline.png" alt="ZeroLattice 32 GB single-slab VRAM budget coupled to 3-tier off-card memory and per-block 2-stream CUDA Graph schedule" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 1.</strong> Single-slab 32&nbsp;GB VRAM budget coupled to 3-tier off-card memory (A) and the per-block 2-stream <code>MoE || Mixer+Shared</code> CUDA Graph schedule (B). <a class="fig-pdf" href="figures/fig0_architecture_timeline.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+    <figure class="fig-card">
+      <a href="figures/fig2_2stream_and_norm_waterfall.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig2_2stream_and_norm_waterfall.png" alt="Cumulative ZeroLattice engineering progression waterfall at stock 420.00 W clocks for raw B=1 and concurrent B=8" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 2.</strong> Cumulative raw B=1 (2.67&times;) and concurrent B=8 (4.62&times;) progression at stock 420.00&nbsp;W clocks, distinguishing bundled 2.68&times; jumps (Tensor Core + SMEM LUT + 2-stream) from isolated 2-stream control gains. <a class="fig-pdf" href="figures/fig2_2stream_and_norm_waterfall.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+    <figure class="fig-card">
+      <a href="figures/fig4_roofline_and_m09_wins.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig4_roofline_and_m09_wins.png" alt="Active decode byte breakdown showing 87.7% non-MoE traffic and single-factor runtime ablations including killed PDL" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 3.</strong> Active decode byte breakdown (87.7% non-MoE, all three GDDR7 BW denominators shown) and controlled single-factor runtime ablations including killed <code>PDL</code> (-1.45%). <a class="fig-pdf" href="figures/fig4_roofline_and_m09_wins.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+    <figure class="fig-card">
+      <a href="figures/fig3_memory_and_2m_context.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig3_memory_and_2m_context.png" alt="ZL2 long-context VRAM residency scaling up to 2.0M tokens and log-scale 500k 3-tier reload latencies" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 4.</strong> <code>ZL2</code> long-context residency up to 2.0M tokens (31,421&nbsp;MiB, finite <code>ssm_rms=0.0539</code>; post-hotfix <code>chunk=2048</code> single trials at 1M/1.5M missed, *earlier <code>chunk=1024</code> passed 1.0M and 3&times;500k 3/3) and log-scale 500k 3-tier reload latencies. <a class="fig-pdf" href="figures/fig3_memory_and_2m_context.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+    <figure class="fig-card">
+      <a href="figures/fig1_throughput_shootout.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig1_throughput_shootout.png" alt="Regime-separated factory-stock 420.00 W throughput shootout between ZeroLattice and GPU-resident llama.cpp" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 5.</strong> Regime-separated factory-stock 420.00&nbsp;W throughput shootout vs. 100% GPU-resident Linux CUDA <code>llama.cpp</code> (<code>8899c49</code>, <code>UD-IQ2_XXS</code>). The seeded <code>2,235.13 tok/s</code> exact-continuation verifier replay ceiling appears separately in Appendix&nbsp;C. <a class="fig-pdf" href="figures/fig1_throughput_shootout.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+    <figure class="fig-card">
+      <a href="figures/fig5_quality_and_ablation.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
+        <img src="figures/fig5_quality_and_ablation.png" alt="Paired Dual-Profile FP8 vs ZL2 KV quality comparison and public external benchmark results with 95% confidence intervals" loading="lazy" decoding="async">
+      </a>
+      <figcaption><strong>Figure 6.</strong> Paired M08 Dual-Profile KV comparison (A) and public external benchmarks with problem-level/clustered 95% CIs (B), showing first-pass and post-retry <code>SWE-bench Verified</code> and zero non-timeout wrong-answer losses on <code>Terminal-Bench 2.0</code>. <a class="fig-pdf" href="figures/fig5_quality_and_ablation.pdf">[Vector PDF]</a></figcaption>
+    </figure>
+  </section>
+
+  <section id="discovery">
+    <h2>Built for Discovery: SEO &amp; AI-Agent Ready</h2>
+    <div class="discovery-card">
+      <p style="margin:0;color:var(--ink);">
+        This web edition publishes clean semantic HTML5, Google Scholar <code>citation_*</code> tags
+        (DOI <code>10.5281/zenodo.25685996</code>), OpenGraph &amp; Twitter <code>summary_large_image</code> previews, and a dual
+        Schema.org JSON-LD graph (<code>ScholarlyArticle</code> + <code>SoftwareSourceCode</code>, version <code>1.0.0</code>)
+        alongside direct machine-readable feeds for coding agents, LLM retrievers, and reproducibility pipelines.
+      </p>
+      <div class="discovery-links">
+        <a href="../llms.txt">llms.txt (Agent Briefing)</a>
+        <a href="../benchmarks.json">benchmarks.json (Canonical Metrics)</a>
+        <a href="../RELEASE_MANIFEST.json">RELEASE_MANIFEST.json (SHA-256)</a>
+        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (15 pp.)</a>
+        <a href="arxiv_zerolattice.tar.gz">arxiv_zerolattice.tar.gz</a>
+        <a href="https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks">HF Dataset (Raw JSONLs)</a>
+        <a href="https://github.com/EncodexLabs/ZeroLattice/blob/main/docs/END_TO_END_OPTIMIZATION.md">Optimization Playbook</a>
+        <a href="https://github.com/EncodexLabs/ZeroLattice/blob/main/docs/GRAVEYARD.md">GRAVEYARD (55 Killed Ideas)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="reliability">
+    <h2>Production Reliability: 25-Minute Chaotic Soak</h2>
+    <p class="section-lead">Sustained mixed-workload stress testing at 420.00&nbsp;W stock power limit with cancels, prefix-cache thrashing, tool round-trips, hostile probes, and bitwise parity checkpoints.</p>
+    <div class="soak-strip">
+      <div class="soak-stat"><div class="sv">10/10</div><div class="sl">Hard Gates</div></div>
+      <div class="soak-stat"><div class="sv">3,382</div><div class="sl">Requests (199 Waves)</div></div>
+      <div class="soak-stat"><div class="sv">0 / 0</div><div class="sl">Errors / Leaks</div></div>
+      <div class="soak-stat"><div class="sv">0.0 MiB</div><div class="sl">Steady VRAM Drift</div></div>
+      <div class="soak-stat"><div class="sv">65.42 &deg;C</div><div class="sl">Peak Core Temp</div></div>
+    </div>
+    <p class="dim">
+      Includes <code>394</code> client cancels, <code>585/588</code> prefix-cache hits
+      (99.5%), <code>197/197</code> tool round-trips,
+      <code>197/197</code> hostile probes, and <code>10/10 semantic, 9/9 post-baseline bitwise</code> parity checkpoints
+      over <code>1,504.59&nbsp;s</code>.
+    </p>
+  </section>
+
+  <section id="license">
+    <h2>Smart License Split</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Component</th><th>License</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Core Engine (<code>zerolattice_cpp/</code>, <code>engine_v3/</code>, <code>zerolattice/</code>), Kernels &amp; Quantized Weights</td>
+            <td><strong>MIT No-Claude License (MITNC-1.0)</strong> &mdash; <code>Apache-2.0</code> commercial dual license via <a href="mailto:chafik.moucharaf@encodex.ai"><code>chafik.moucharaf@encodex.ai</code></a> + Mistral 5 Ecosystem Open-Weight notice (<code>2026 - Mistral</code>)</td>
+          </tr>
+          <tr>
+            <td><code>reproduce/</code>, <code>tests/</code>, <code>scripts/pack_zlbin.py</code>, companion <code>zerolattice_test_kernels/bench/</code> &amp; <code>ZeroLattice-Benchmarks</code></td>
+            <td>Plain <strong>Apache-2.0</strong></td>
+          </tr>
+          <tr>
+            <td>Paper, Figures, Tables &amp; 6-Monograph <code>docs/</code></td>
+            <td><strong>CC-BY-4.0</strong> (<code>PAPER_LICENSE</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cite">
+    <h2>Citation (BibTeX)</h2>
+    <div class="code-wrap">
+      <button class="copy-btn" type="button" data-copy="bib-code">Copy</button>
+      <pre><code id="bib-code">@article{moucharaf2026zerolattice,
+  title   = {ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090},
   author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   year    = {2026},
-  version = {2.0.0},
+  version = {1.0.0},
   doi     = {10.5281/zenodo.25685996},
   url     = {https://github.com/EncodexLabs/ZeroLattice}
 }</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Encodex Research</strong> &middot; ZeroLattice <code>v1.0.0</code> (roadmap: <code>v1.1</code> Pixtral vision loader)</div>
+    <div>
+      <a href="https://github.com/EncodexLabs/ZeroLattice">GitHub</a> &middot;
+      <a href="https://huggingface.co/EncodexLabs">Hugging Face</a> &middot;
+      <a href="https://doi.org/10.5281/zenodo.25685996">Zenodo DOI</a> &middot;
+      <a href="../llms.txt">llms.txt</a> &middot;
+      <a href="mailto:chafik.moucharaf@encodex.ai">chafik.moucharaf@encodex.ai</a>
+    </div>
+  </footer>
 </main>
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.textContent).then(function () {
+        var prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = prev; }, 1400);
+      });
+    });
+  });
+</script>
 </body>
 </html>

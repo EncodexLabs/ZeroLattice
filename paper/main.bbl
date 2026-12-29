@@ -1,5 +1,12 @@
 \begin{thebibliography}{10}
 
+\bibitem{basalt2026mistral5}
+{Basalt Contributors}.
+\newblock {Basalt Single-Card Mistral 5 Nano Speed Benchmarks}.
+\newblock
+  \url{https://github.com/jesdga95/basalt/blob/main/docs/models/mistral5.md},
+  2026.
+
 \bibitem{chee2023quip}
 Jerry Chee, Yaohui Cai, Volodymyr Kuleshov, and Christopher~De Sa.
 \newblock {QuIP: 2-Bit Quantization of Large Language Models With Guarantees}.
@@ -37,6 +44,27 @@ Michael Helcig and Dan Alistarh.
   Manifolds}.
 \newblock {\em arXiv preprint arXiv:2605.00649}, 2026.
 
+\bibitem{hsieh2024ruler}
+Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei
+  Jia, Yang Zhang, and Boris Ginsburg.
+\newblock {RULER: What's the Real Context Size of Your Long-Context Language
+  Models?}
+\newblock In {\em Conference on Language Modeling (COLM)}, 2024.
+\newblock arXiv:2404.06654.
+
+\bibitem{hu2024sam}
+Yuxuan Hu, Ke~Wang, Xiaokang Zhang, Fanjin Zhang, Cuiping Li, Hong Chen, and
+  Jing Zhang.
+\newblock {SAM Decoding: Speculative Decoding via Suffix Automaton}.
+\newblock {\em arXiv preprint arXiv:2411.10666}, 2024.
+
+\bibitem{ista2026nemochonk}
+{ISTA-DASLab}.
+\newblock {NemoChonk-Nano-95B-A7B-Preview GSQ-RCO GGUFs}.
+\newblock
+  \url{https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF},
+  2026.
+
 \bibitem{jain2024livecodebench}
 Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida
   Wang, Armando Solar-Lezama, Koushik Sen, and Ion Stoica.
@@ -64,6 +92,24 @@ Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang,
   Acceleration}.
 \newblock {\em arXiv preprint arXiv:2306.00978}, 2023.
 
+\bibitem{liou2026replayssm}
+Ze-Wei Liou, Harris Nover, Amey Naik, Andrii Skliar, Igor Shovkun, Ido Shahaf,
+  and Tri Dao.
+\newblock {ReplaySSM: Cache SSM Inputs, Not State}.
+\newblock {\em arXiv preprint arXiv:2610.13778}, 2026.
+
+\bibitem{liu2024kivi}
+Zirui Liu, Jiayi Yuan, Hongyu Zhang, Yonghao Zhuang, Dao Du, Huazheng Wang, and
+  Beidi Chen.
+\newblock {KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache}.
+\newblock {\em arXiv preprint arXiv:2402.02750}, 2024.
+
+\bibitem{ma2026gdntreescan}
+Zhiyuan Ma.
+\newblock {GDN Tree-Scan: Served Tree Verification for Recurrent-Hybrid
+  Language Models}.
+\newblock {\em arXiv preprint arXiv:2609.23900}, 2026.
+
 \bibitem{malinovskii2024higgs}
 Vladimir Malinovskii, Andrei Panferov, Ivan Ilin, Han Guo, Peter Richt{\'a}rik,
   and Dan Alistarh.
@@ -84,6 +130,19 @@ NVIDIA, Felix Abecassis, Anjulie Agrusa, Dong Ahn, Jonah Alben, Stefania
 \newblock {Pretraining Large Language Models with NVFP4}.
 \newblock {\em arXiv preprint arXiv:2509.25149}, 2025.
 
+\bibitem{oliaro2025suffixdecoding}
+Gabriele Oliaro, Zhihao Jia, Daniel Campos, and Aurick Qiao.
+\newblock {SuffixDecoding: Extreme Speculative Decoding for Emerging AI
+  Applications}.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2025.
+\newblock arXiv:2411.04975.
+
+\bibitem{openai2025mrcr}
+{OpenAI}.
+\newblock {OpenAI-MRCR: Multi-Round Coreference Resolution Benchmark}.
+\newblock \url{https://huggingface.co/datasets/openai/mrcr}, 2025.
+
 \bibitem{rouhani2023mxfp}
 Bita~Darvish Rouhani, Ritchie Zhao, Ankit More, Mathew Hall, Alireza
   Khodamoradi, Summer Deng, Dhruv Choudhary, Marius Cornea, Eric Dellinger,
@@ -98,6 +157,39 @@ Julien Siems, Timur Carstensen, Arber Zela, Frank Hutter, Massimiliano Pontil,
   Householder Products}.
 \newblock {\em arXiv preprint arXiv:2502.10297}, 2025.
 
+\bibitem{siphon2026mistral5}
+{Siphon Contributors}.
+\newblock {NemoChonk-Nano-95B-A7B-Siphon-5090-1M}.
+\newblock
+  \url{https://huggingface.co/hxyulin/NemoChonk-Nano-95B-A7B-Siphon-5090-1M},
+  2026.
+
+\bibitem{strata2026shortlist}
+{Strata Contributors}.
+\newblock {4-bit Proxy Output-Head Shortlist with Cauchy-Schwarz Screening
+  (Strata Issue \#11179)}.
+\newblock \url{https://github.com/Niko1221/Strata/issues/11179}, 2026.
+\newblock Dated December 23, 2026.
+
+\bibitem{strata2026releases}
+{Strata Contributors}.
+\newblock {Strata Engine v0.2.42 and v0.2.44 Release Notes}.
+\newblock \url{https://github.com/Niko1221/Strata/releases/tag/v0.2.44}, 2026.
+
+\bibitem{su2025rotatekv}
+Zunhai Su, Zhe Chen, Wang Shen, Hanyu Wei, Linge Li, Huangqi Yu, and Kehong
+  Yuan.
+\newblock {RotateKV: Accurate and Robust 2-Bit KV Cache Quantization for LLMs
+  via Outlier-Aware Adaptive Rotations}.
+\newblock {\em arXiv preprint arXiv:2501.16383}, 2025.
+
+\bibitem{tang2024quest}
+Jiaming Tang, Yilong Zhao, Kan Zhu, Guangxuan Xiao, Baris Kasikci, and Song
+  Han.
+\newblock {Quest: Query-Aware Sparsity for Efficient Long-Context LLM
+  Inference}.
+\newblock {\em arXiv preprint arXiv:2406.10774}, 2024.
+
 \bibitem{tseng2024quipsharp}
 Albert Tseng, Jerry Chee, Qingyao Sun, Volodymyr Kuleshov, and Christopher~De
   Sa.
@@ -109,5 +201,10 @@ Albert Tseng, Jerry Chee, Qingyao Sun, Volodymyr Kuleshov, and Christopher~De
 Albert Tseng, Qingyao Sun, David Hou, and Christopher~De Sa.
 \newblock {QTIP: Quantization with Trellises and Incoherence Processing}.
 \newblock {\em arXiv preprint arXiv:2406.11235}, 2024.
+
+\bibitem{vllm2026dualstream}
+{vLLM Contributors}.
+\newblock {Dual-Stream MoE Expert Overlap (vLLM Issue \#48111)}.
+\newblock \url{https://github.com/vllm-project/vllm/issues/48111}, 2026.
 
 \end{thebibliography}

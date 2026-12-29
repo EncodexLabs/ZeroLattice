@@ -1,4 +1,4 @@
-"""Thin MCP Server (mcp 2.x MCPServer) for local ZeroLattice v2 inference."""
+"""Thin MCP Server (mcp 2.x MCPServer) for local ZeroLattice inference."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-# Encodex ZeroLattice v2 — Hugging Face Organization Collection Spec
+# Encodex ZeroLattice — Hugging Face Organization Collection Spec
 
-Collection pinned on **`https://huggingface.co/EncodexLabs`** for Release **`v2.0.0`**:
+Collection pinned on **`https://huggingface.co/EncodexLabs`** for Release **`v1.0.0`**:
 
-- **Collection Title:** `Encodex ZeroLattice v2 — 95B Hybrid MoE at 2M Context on One RTX 5090`
+- **Collection Title:** `Encodex ZeroLattice — 95B Hybrid MoE at 2M Context on One RTX 5090`
 - **Namespace:** `EncodexLabs`
 - **Items (3-piece Ecosystem Trifecta):**
   1. **Model:** `EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw` *(7 pure `.safetensors` shards + `0.495 GiB` `mtp_1bit.safetensors`, `0` pickle files)*

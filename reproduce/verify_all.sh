@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Encodex ZeroLattice v2 — End-to-End Verification Gate (Apache-2.0)
+# Encodex ZeroLattice — End-to-End Verification Gate (Apache-2.0)
 # Verifies checksums, benchmarks.json schema, Python unit tests, paper sync,
 # and optional live GPU kernel checks when run on an sm_120a workstation.
 
@@ -35,4 +35,4 @@ else
   echo "  [skip] Set ZLBIN=/path/to/zerolattice_m5.zlbin after reproduce/build_zerolattice.sh to run live GPU foundation smoke check."
 fi
 
-echo "PASS: ZeroLattice v2 verification checks succeeded."
+echo "PASS: ZeroLattice verification checks succeeded."

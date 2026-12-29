@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090",
+    "title": "ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090",
     "upload_type": "publication",
     "publication_type": "preprint",
     "publication_date": "2026-12-29",
-    "version": "2.0.0",
-    "description": "Full-stack single-GPU inference systems paper combining 2.18 bpw ZeroLattice compression, 2.0M 2-bit rotated sparse KV (1,424 B/tok) with Dual-Profile FP8/ZL2 routing, zero-PyTorch Blackwell sm_120a C++20 runtime (2-stream MoE || Mixer overlap, mathematically lossless Cauchy-Schwarz lm_head shortlist, 0.495 GiB 1.125 bpw RHT-128 MTP-3 with exact 0.0 GDP rollback), and bare-metal Linux workstation optimization (HugeTLB, io_uring O_DIRECT slabs, ten CCD0/CCD1 workstation co-processor subsystems). Headline benchmarks run at factory-stock 420.00 W clocks on 1x RTX 5090.",
+    "version": "1.0.0",
+    "description": "Full-stack bare-metal C++20/sm_120a inference for 95.2B hybrid MoE Mistral 5 Nano on one 32 GB RTX 5090 (420.00 W stock, 0% host weight offload): Shortcut-Latent 2-stream MoE || Mixer+Shared CUDA-Graph overlap (+15.2% B=1 / +18.0% B=8 isolated, bit-exact), CUDA-Graph Cauchy-Schwarz lm_head shortlist (0.259 ms, KL=3.25e-12), Dual-Profile FP8/ZL2 rotated sparse KV (1,424 B/tok, 2.0M residency), 0.495 GiB 1.125 bpw RHT-128 MTP-3 + suffix drafting with exact-0.0 GDP rollback (2.47 live SWE tok/step), 3-tier HugeTLB + io_uring O_DIRECT NVMe memory hierarchy, 320.43/332.90 tok/s B=1 (1.58x/1.64x vs llama-bench; 73.6% shortlist-adjusted of 1,564.9 GB/s ceiling), 10,069.7 tok/s 2k prefill, 93.33% AIME 2025 avg@16, 89.33% LCB v6 hidden avg@3 (clustered 95% CI [84.95%, 93.33%]), SWE-bench Verified 39/50 first-pass / 41/50 post-retry (1.54x/1.28x faster gen wall vs llama.cpp), zero non-timeout wrong-answer losses on Terminal-Bench 2.0 (1.53x median speedup on clean pairs), and 3,382 zero-error chaotic soak requests.",
     "creators": [
       {"name": "Moucharaf, Chafik", "affiliation": "Encodex Research"},
       {"name": "Gupta, Ashish", "affiliation": "Encodex Research"},

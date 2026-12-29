@@ -1,8 +1,8 @@
-# Hardware & OS Reference Spec — ZeroLattice v2 (`reproduce/`)
+# Hardware & OS Reference Spec — ZeroLattice (`reproduce/`)
 
 Reproduces all headline factory-stock `420 W` numbers on a single consumer Blackwell workstation:
 
-| Subsystem | Reference Spec (`v2.0.0`) | Portable Rule |
+| Subsystem | Reference Spec (`v1.0.0`) | Portable Rule |
 | :--- | :--- | :--- |
 | **GPU** | `1× NVIDIA GeForce RTX 5090` (`sm_120a`, `170` SMs, `96 MiB` L2, `32,607 MiB` GDDR7) | Any `sm_120a` GPU (`32–96 GB`); re-run `nsys`/`ncu` sweep on new SM counts |
 | **Power Cap** | **`420.00 W`** (`systemd`, `70%` of `600 W` max VBIOS) | `0.70–0.80 × max_vbios_w`; **never** use `-lmc` on Blackwell `nvidia-open` |

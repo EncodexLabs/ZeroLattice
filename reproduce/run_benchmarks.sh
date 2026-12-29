@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Encodex ZeroLattice v2 — Stock 420W Benchmark Reproduction Wrapper (Apache-2.0)
+# Encodex ZeroLattice — Stock 420W Benchmark Reproduction Wrapper (Apache-2.0)
 # Usage: bash reproduce/run_benchmarks.sh [--zlbin /path/to/zerolattice_m5.zlbin] [--refs /path/to/m07_engine_refs.bin] [--llama-bench /path/to/llama-bench --gguf /path/to/model.gguf]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,7 +24,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-echo "=== ZeroLattice v2 Stock 420W Benchmark Suite ==="
+echo "=== ZeroLattice Stock 420W Benchmark Suite ==="
 if command -v nvidia-smi >/dev/null 2>&1; then
   nvidia-smi --query-gpu=name,power.limit,clocks.gr,clocks.mem,temperature.gpu --format=csv,noheader
 fi
@@ -43,7 +43,7 @@ else
 fi
 
 if [[ -n "${LLAMA_BENCH}" && -n "${GGUF}" ]]; then
-  "${LLAMA_BENCH}" -m "${GGUF}" -ngl 999 -fa 1 -p 512,2048,8192 -n 128 -r 3 -o json
+  "${LLAMA_BENCH}" -m "${GGUF}" -ngl 999 -fa 1 -p 512,2048,8192,32768 -n 128 -r 3 -o json
 else
   echo "[skip] Pass --llama-bench <bin> --gguf <model> to run matched llama.cpp comparisons."
 fi

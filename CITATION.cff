@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-title: "ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090"
-message: "If you use ZeroLattice v2, its C++20 sm_120a runtime, benchmarks, workstation optimization playbook, or SafeTensors checkpoints, please cite this work."
+title: "ZeroLattice: Full-Stack Bare-Metal Inference for 95B Hybrid MoE Models at 2M Context on a Single 32 GB RTX 5090"
+message: "If you use ZeroLattice, its C++20 sm_120a runtime, benchmarks, workstation optimization playbook, or SafeTensors checkpoints, please cite this work."
 type: software
-version: "2.0.0"
+version: "1.0.0"
 date-released: "2026-12-29"
 authors:
   - family-names: Moucharaf

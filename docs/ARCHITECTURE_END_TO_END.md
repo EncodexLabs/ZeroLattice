@@ -1,4 +1,4 @@
-# ZeroLattice v2 — End-to-End Architecture Walkthrough
+# ZeroLattice — End-to-End Architecture Walkthrough
 
 From raw open-weight `.safetensors` packing down to `sm_120a` CUDA graphs, 3-tier `VRAM → HugeTLB → io_uring NVMe` memory, `MTP-3` speculative verification, `W1–W10` CPU co-processors, and OpenAI / Responses / MCP streaming.
 
@@ -45,16 +45,16 @@ From raw open-weight `.safetensors` packing down to `sm_120a` CUDA graphs, 3-tie
 
 - **Stream 0 (`s_main`):** `32` IEEE-exact FP32 Gated DeltaProduct layers + `8` NoPE DeepSeek Sparse Attention layers + shared experts.
 - **Stream 1 (`s_moe`):** `28` routed MoE layers (`B=1`: scalar 40-reg W1 + bank-free `s_h[64][33]` W2; `K>=2`: `mma.m16n8k16` + `16 KB` pre-signed `bf16x2` SMEM LUT + 4-warp `Split-K=4` W2).
-- **Speedup:** **`+16.9%` `B=1`, `2.45×` `B=8`**, `max_abs = 0.000000`. `PDL` (`griddepcontrol`) is kept OFF (`G048`).
+- **Speedup:** Isolated all-else-fixed 2-stream vs. 1-stream (`v2_zl_stock_improve.json`): **`+15.2%` `B=1` (`278.06 → 320.43`)**, **`+18.0%` `B=8` (`1,479.04 → 1,745.58`)**, `max_abs = 0.000000` (bundled `2.68×` cumulative `B=8` jump combines Tensor Core `mma.m16n8k16` + 16 KB pre-signed `bf16x2` SMEM LUT + 2-stream). `PDL` (`griddepcontrol`) is kept OFF (`-1.45%`, `G048`).
 - **Norm Fusion:** `384`-thr register-resident `wide_read_norm` / `wide_read_norm_pair` (`-28` launches/step) + `192`-thr `float4` `moe_reduce_norm_b1`.
 - **Lossless `lm_head` Shortlist:** `NVFP4_g16` Stage-1 + conservative FP16 row error norm guarantees zero greedy / `min_p` divergence (`KL = 3.25e-12` FP64). Dispatched for `B <= 8`, FP8 fallback otherwise.
 
 ## Stage 3 — Dual-Profile Paged Memory (`FP8 ↔ ZL2`) & 3-Tier Hierarchy
 
 - **`FP8` Default (`<= 128k`, `5,280 B/tok`):** Lossless daily coding, tool calling, and verbatim recall (`G049`).
-- **`ZL2` Ultra-Long (`500k–2.0M` & Swarms, `1,424 B/tok`, `3.71×` smaller):** `RHT-128` + `gaussvq8z_256` + FP16 signed `[k_min, k_max]` coarse box (`P_coarse=512`) + 4-page HotFP8Window. Fits **`2.0M` (`2,097,152`)** or **`3×500k` distinct** inside `32 GB` VRAM.
+- **`ZL2` Ultra-Long (`500k–2.0M` & Swarms, `1,424 B/tok`, `2.125` payload / `2.225` amortized bpw, `3.71×` smaller):** `RHT-128` + `gaussvq8z_256` + FP16 signed `[k_min, k_max]` coarse box (`P_coarse=512`, `1.56%` at 2M) + 4-page HotFP8Window. Fits **`2.0M` (`2,097,152`)** or **`3×500k` distinct** inside `32 GB` VRAM.
 - **Tier-2 (`HugeTLB` `2 MiB` Pinned DDR4):** `mmap(MAP_HUGETLB)` → `cudaHostRegister(<=1 GiB)` → `IORING_REGISTER_BUFFERS(<=1 GiB)` (`19.72 GB/s` FP8 / `14.67 GB/s` ZL2 swaps, `max_abs=0.0`).
-- **Tier-3 (`io_uring` `O_DIRECT` + `LMDB`):** Pre-allocated fixed `10 GiB` slabs on CPU-direct `M.2_1`, raw uncompressed (never `LZ4`/`Zstd` on entropy-saturated 2-bit KV!), keyed by `BLAKE3(weights || quant || kv_codec || tok || parent || tokens)`. Cold `500k` reload: **`114.29 ms` (`6.49 GB/s`)**.
+- **Tier-3 (`io_uring` `O_DIRECT` + `LMDB`):** Pre-allocated fixed `10 GiB` slabs on CPU-direct `M.2_1`, raw uncompressed (never `LZ4`/`Zstd` on entropy-saturated 2-bit KV!), keyed by `BLAKE3(weights || quant || kv_codec || tok || parent || tokens)`. Cold `500k` reload: **`114.28 ms` (`6.49 GB/s`)**.
 
 ## Stage 4 — Speculative Decoding & Exact Recurrent Rollback
 

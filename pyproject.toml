@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zerolattice"
-version = "2.0.0"
-description = "ZeroLattice v2: Full-stack single-GPU inference systems for 95B hybrid MoE models at 2.0M context on one RTX 5090 (sm_120a C++20 runtime, 0.495 GiB MTP-3, HugeTLB/io_uring)."
+version = "1.0.0"
+description = "ZeroLattice: Full-stack bare-metal inference for 95B hybrid MoE models at 2.0M context on a single 32 GB RTX 5090 (sm_120a C++20 runtime, 0.495 GiB MTP-3, HugeTLB/io_uring)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-MITNC-1.0"

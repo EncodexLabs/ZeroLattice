@@ -157,7 +157,7 @@ def create_app(
         else:
             raise ValueError(
                 f"Unsupported ZEROLATTICE_BACKEND={backend!r}. "
-                "The ZeroLattice v2 gateway runs the zero-PyTorch C++20 runtime (ZEROLATTICE_BACKEND=cpp); "
+                "The ZeroLattice gateway runs the zero-PyTorch C++20 runtime (ZEROLATTICE_BACKEND=cpp); "
                 "use `zerolattice serve` for the standalone Python SafeTensors runtime."
             )
     else:

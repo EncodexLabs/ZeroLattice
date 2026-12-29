@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Encodex ZeroLattice v2 — Workstation Bootstrap Check & Package Helper (Apache-2.0)
+# Encodex ZeroLattice — Workstation Bootstrap Check & Package Helper (Apache-2.0)
 # Safe read-only check by default; pass --install-apt to install system build dependencies.
 
 DO_INSTALL=0
 [[ "${1:-}" == "--install-apt" ]] && DO_INSTALL=1
 
-echo "=== ZeroLattice v2 Host Preflight ==="
+echo "=== ZeroLattice Host Preflight ==="
 echo "Kernel: $(uname -r)"
 echo "CPU:    $(lscpu | awk -F: '/Model name/ {sub(/^ +/,"",$2); print $2; exit}')"
 echo "RAM:    $(free -h | awk '/Mem:/ {print $2 " total, " $7 " avail"}')"

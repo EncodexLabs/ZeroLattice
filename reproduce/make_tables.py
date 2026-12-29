@@ -1,6 +1,6 @@
 """Historical v1 Archive Table Generator — Reads reproduce/results_frozen/*.json only.
 
-For canonical ZeroLattice v2 macros & PDF build, run `python3 paper/build_paper_v2.py` (reads benchmarks.json).
+For canonical ZeroLattice macros & PDF build, run `python3 paper/build_paper.py` (reads benchmarks.json).
 Outputs strictly to `reproduce/generated/v1/` (historical v1 archive tables).
 """
 

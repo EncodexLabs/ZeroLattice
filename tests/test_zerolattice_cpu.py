@@ -151,7 +151,7 @@ def test_cli_quantize_honest_exit_and_eval_audit_flag(capsys: pytest.CaptureFixt
     aq = parser.parse_args(["quantize", "--base-model", "m", "--recipe", "r.json", "--out-dir", "out"])
     rc = aq.fn(aq)
     assert rc == 2
-    assert "v2.1" in capsys.readouterr().err
+    assert "v1.1" in capsys.readouterr().err
 
     ae = parser.parse_args(["eval", "--suite", "audit"])
     assert ae.fn(ae) == 2
@@ -289,3 +289,39 @@ def test_doctor_clear_cache_outputs_valid_json_stdout(
     assert payload["triton_cache_dir"] == str(cache_dir)
     assert "Cleared Triton cache" in captured.err
     assert not cache_dir.exists()
+
+
+def test_zlbin_pack_and_verify_roundtrip(tmp_path: Path) -> None:
+    import sys
+
+    scripts_dir = str(Path(__file__).resolve().parent.parent / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import pack_zlbin
+
+    st_dir = tmp_path / "shards"
+    st_dir.mkdir()
+    save_file(
+        {"b00.attn_norm": np.ones((16,), dtype=np.float32)},
+        str(st_dir / "model-00001-of-00001.safetensors"),
+    )
+    mtp_path = tmp_path / "mtp_1bit.safetensors"
+    save_file({"mtp.w1_bits": np.zeros((32,), dtype=np.uint8)}, str(mtp_path))
+    out_zlbin = tmp_path / "test.zlbin"
+
+    pack_res = pack_zlbin.pack_from_safetensors(st_dir, out_zlbin, mtp_path=mtp_path)
+    assert pack_res["num_tensors"] == 2
+    assert pack_res["section_bytes"]["base"] == 64
+    assert pack_res["section_bytes"]["mtp"] == 32
+
+    ver = pack_zlbin.verify_zlbin(out_zlbin)
+    assert ver["valid"] is True and ver["num_tensors"] == 2
+
+    # Negative control: corrupt 1 byte inside metadata JSON -> checksum MUST reject!
+    raw = bytearray(out_zlbin.read_bytes())
+    raw[pack_zlbin.HEADER_SIZE + 2] ^= 0xFF
+    corrupt = tmp_path / "corrupt.zlbin"
+    corrupt.write_bytes(bytes(raw))
+    with pytest.raises(ValueError, match="FNV-1a64 mismatch"):
+        pack_zlbin.verify_zlbin(corrupt)
+

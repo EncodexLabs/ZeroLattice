@@ -6,14 +6,54 @@
   "base_engine_commit": "3634e8f6cea83d4ec8103110fbb41c132d3acad7",
   "zl_prefill_hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
   "zl_prefill_hotfix_note": "Removed unused dsa_pf_quant_append_fp8_kernel in dv.is_zl2 branch and passed ws.dsa_wi_raw to zl2_pf_box_coarse_kernel and zl2_pf_fine_score_kernel; added dsa_zl2_prefill_2560_idx test + spec warmup in NIAH.",
+  "provenance": {
+    "strict_builder": true,
+    "frozen_in_repo": [
+      "reproduce/results_frozen/ABLATIONS.json",
+      "reproduce/results_frozen/qwen3_30b_verified.json",
+      "reproduce/results_frozen/raw/ablations_a0_a1.json",
+      "reproduce/results_frozen/raw/wikitext2_kld_paired.json",
+      "reproduce/results_frozen/raw/mrcr_student.jsonl"
+    ],
+    "external_raw_artifacts_read_at_build": [
+      "v2_stock_academic.json",
+      "v2_zl_stock_improve.json",
+      "v2_llamacpp_bench.json",
+      "v2_llamacpp_pp32k.json",
+      "v2_llamacpp_ppl.log",
+      "v2_swebench_verified_50_zl.json",
+      "v2_swebench_verified_50_llama.json",
+      "v2_terminal_bench_zl.json",
+      "v2_terminal_bench_llama.json",
+      "v2_lcb_v6_all_ckpt.jsonl",
+      "m09_group0_wins.json",
+      "m09_group2_a096.json",
+      "m09_a096_tier3.json",
+      "m09_group2_a097.json",
+      "m09_a097_cpp.json",
+      "m09_group2_a098.json",
+      "m09_group3_silicon.json",
+      "m09_group3_engine_tuned.json",
+      "m08_quality_summary.json",
+      "m08_quality_zl2_summary.json",
+      "m08_quality_lcb_seed2.json",
+      "m08_soak_telemetry.json",
+      "m08_diag_lcb_v2_control.json",
+      "release_manifest_step0.json"
+    ],
+    "missing_in_public_tag_note": "Per-problem rollout traces for AIME 2025 v2 were not persisted by the runner; all other headline values map to verified raw JSON/JSONL records and task IDs."
+  },
   "hardware": {
     "gpu": "NVIDIA GeForce RTX 5090",
     "arch": "sm_120a",
     "sms": 170,
     "l2_mib": 96,
     "vram_mib": 32607,
+    "gddr7_nominal_spec_gbps": 1792.0,
+    "gddr7_stock_p1_theoretical_gbps": 1766.5,
     "gddr7_peak_spec_gbps": 1564.9,
     "gddr7_stock_copy_gbps": 1510.54,
+    "roofline_note": "Analytical active-byte estimates (3.8829 GB/tok unshortlisted; 3.4605 GB/tok shortlist-adjusted). Hardware ncu DRAM counters were not collected over the full timed graph replay. Distinguish nominal 1,792 GB/s (28 Gbps x 512b), stock-P1 theoretical 1,766.5 GB/s, measured streaming ceiling 1,564.9 GB/s, and D2D copy 1,510.54 GB/s.",
     "cpu": "AMD Ryzen 9 5950X 16C/32T (CCD0 0-7,16-23; CCD1 8-15,24-31)",
     "ram": "64 GB DDR4 (3000 MT/s non-XMP) + 28 GiB HugeTLB 2 MiB",
     "nvme": "Crucial P5 Plus (CPU-direct M.2_1, ext4)",
@@ -45,8 +85,13 @@
     "zerolattice_v2": {
       "raw_b1_fp8_graph_profile_tok_s": 332.9,
       "raw_b1_fp8_graph_profile_best_tok_s": 335.68,
+      "raw_b1_fp8_active_gb_full": 3.8829,
+      "raw_b1_fp8_active_gb_shortlist": 3.4605,
       "raw_b1_fp8_eff_bw_full_pct": 82.6,
       "raw_b1_fp8_eff_bw_sl_pct": 73.6,
+      "raw_b1_fp8_eff_bw_sl_gbps": 1152.0,
+      "raw_b1_fp8_eff_bw_sl_vs_copy_pct": 76.3,
+      "raw_b1_fp8_eff_bw_sl_vs_nominal_pct": 64.3,
       "raw_b1_fp8_test_engine_stream_tok_s": 320.432,
       "raw_b1_fp8_test_engine_graph_tok_s": 320.52,
       "raw_b2_fp8_agg_tok_s": 516.765,
@@ -114,9 +159,12 @@
         "code_edit_fp8_eq_nonspec": true,
         "code_edit_zl2_test_engine_tok_s": 1796.91,
         "code_edit_zl2_eq_nonspec": true,
+        "code_edit_timer_note": "test_engine.cpp enables measure_post_think=true on code_edit, excluding prefill and thinking tokens and timing post-[/THINK] emission only.",
         "novel0_fp8_test_engine_tok_s": 456.467,
         "novel1_fp8_test_engine_tok_s": 359.774,
         "code_edit_w3_reposuffix_tok_s": 2235.13,
+        "exact_continuation_replay_ceiling_tok_s": 2235.13,
+        "exact_continuation_replay_note": "Exact-continuation replay microbenchmark (appendix best-case verifier ceiling, NOT held-out cross-file editing): test_w3_w4.cpp ingests the greedy completion into RepoSuffixStore, constructs an unused 64-tok xfile_prompt, re-runs the full code_edit prompt, and starts timing after ingestion, prefill, and token 0.",
         "code_edit_w3_sam_tok_s": 1894.23
       },
       "prefill_tok_s": {
@@ -130,6 +178,101 @@
         "zl2_32k_det_max_abs": 0.0,
         "fp8_32k_c2048_live": 8425.6,
         "zl2_32k_c2048_live": 8223.4
+      },
+      "zl2_cache_accounting": {
+        "values_per_tok_per_layer": 640,
+        "code_bytes_per_tok_per_layer": 160,
+        "scale_bytes_per_tok_per_layer": 10,
+        "box_meta_bytes_per_tok_per_layer": 8,
+        "total_bytes_per_tok_per_layer": 178,
+        "total_bytes_per_tok_8l": 1424,
+        "bits_per_val_codes_only": 2.0,
+        "bits_per_val_with_scales": 2.125,
+        "bits_per_val_with_box_metadata": 2.225,
+        "archived_gib_at_2m": 2.78125,
+        "p_coarse_pages": 512,
+        "p_coarse_tokens": 32768,
+        "p_coarse_frac_at_2m_pct": 1.5625
+      },
+      "isolated_runtime_ablations_stock_420w": {
+        "two_stream_vs_one_stream_fixed_all": {
+          "1s_b1_stream": 278.06,
+          "2s_b1_stream": 320.43,
+          "b1_stream_gain_pct": 15.24,
+          "1s_b1_graph": 277.85,
+          "2s_b1_graph": 320.52,
+          "b1_graph_gain_pct": 15.36,
+          "1s_b8_stream": 1474.24,
+          "2s_b8_stream": 1742.03,
+          "b8_stream_gain_pct": 18.16,
+          "1s_b8_graph": 1479.04,
+          "2s_b8_graph": 1745.58,
+          "b8_graph_gain_pct": 18.02,
+          "max_abs": 0.0,
+          "source": "v2_zl_stock_improve.json"
+        },
+        "pdl_killed": {
+          "nopdl_b1_stream": 320.43,
+          "pdl_b1_stream": 315.79,
+          "b1_stream_gain_pct": -1.45,
+          "nopdl_b8_graph": 1745.58,
+          "pdl_b8_graph": 1739.17,
+          "b8_graph_gain_pct": -0.37,
+          "source": "v2_zl_stock_improve.json"
+        },
+        "l2_pin_and_stream_l2": {
+          "off_b1_stream": 317.5,
+          "on_b1_stream": 320.43,
+          "b1_stream_gain_pct": 0.92,
+          "off_b8_graph": 1739.93,
+          "on_b8_graph": 1745.58,
+          "b8_graph_gain_pct": 0.32,
+          "source": "v2_zl_stock_improve.json"
+        },
+        "gdp_vsplits": {
+          "v1_b1": 316.34,
+          "v4_b1": 316.18,
+          "v8_b1": 315.31,
+          "vauto_b1": 320.43,
+          "vauto_vs_v1_pct": 1.29,
+          "source": "v2_zl_stock_improve.json"
+        },
+        "lm_head_shortlist_v2_ckpt": {
+          "off_b1": 241.48,
+          "on_b1": 253.43,
+          "b1_gain_pct": 4.95,
+          "kernel_fp8_ms": 0.475,
+          "kernel_sl_ms": 0.2594,
+          "kernel_speedup": 1.83,
+          "source": "M05 ladder (TRUTH.yaml m05_measured)"
+        },
+        "norm_fusion_384thr_c2": {
+          "before_b1_graph": 314.97,
+          "after_b1_graph": 332.9,
+          "gain_pct": 5.69,
+          "source": "m09_group0_wins.json"
+        },
+        "page_cap_buckets_c4_b4_16k": {
+          "before_agg": 799.56,
+          "after_agg": 882.01,
+          "gain_pct": 10.31,
+          "source": "m09_group0_wins.json"
+        },
+        "fast_tail_swarm_c1_b8_100k": {
+          "before_agg": 478.8,
+          "after_agg": 867.58,
+          "gain_pct": 81.2,
+          "source": "m09_group0_wins.json"
+        },
+        "prefill_t2048_2s_nt4": {
+          "1s_nt2": 8121.5,
+          "1s_nt4": 9067.5,
+          "2s_nt4": 9904.8,
+          "nt4_vs_nt2_pct": 11.65,
+          "2s_vs_1s_pct": 9.23,
+          "post_hotfix_2s_nt4": 10069.7,
+          "source": "GRAVEYARD G047 (M07 T=2048 prefill race)"
+        }
       },
       "rss_mib_zl2": 422.02,
       "boot_to_ready_s": 3.5,
@@ -157,15 +300,19 @@
         "ppl_std": 0.17041,
         "chunks": 8,
         "n_ctx": 2048,
-        "tokens": 16384
+        "context_window_tokens": 16384,
+        "scored_predictions": 8184,
+        "scoring_span": "second_half_1023_per_2048_chunk_with_per_chunk_bos",
+        "calibrated_vs_zl_16384t": false
       },
       "fit_128k": true,
       "server_cmd": "llama-server -m NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf -ngl 999 -fa 1 -np 1 -c 131072 --no-warmup --jinja",
       "n_cpu_moe": 0,
       "gpu_resident_model_gib": 24.9,
       "vram_used_128k_mib": 27705,
+      "vram_headroom_at_128k_mib": 4902,
       "kv_cache_dtype": "f16",
-      "kv_cache_caveat": "Default F16 KV cache used for llama.cpp; Q8_0 KV quantization could further reduce VRAM or shift throughput slightly.",
+      "kv_cache_caveat": "Default F16 KV cache used for llama.cpp; 128k was requested, leaving 4,902 MiB of device memory unused (not a measured maximum). Q8_0 KV quantization could alter VRAM/speed.",
       "notes": "Measured on identical Linux RTX 5090, factory stock 420.00 W, nvidia-open 620.70.10, CUDA 13.5, 100% GPU-resident (-ngl 999 -fa 1 -np 1 -c 131072, n_cpu_moe=0)."
     },
     "native_mxfp4_teacher_ref": {
@@ -186,7 +333,9 @@
       "kld_p95": 0.67587,
       "kld_max_spike": 7.2776,
       "top1_match": 0.83813,
-      "top5_match": 0.97809
+      "top5_match": 0.97809,
+      "checkpoint_tested": "v2_m5_ckpt_shards (26.79 GiB)",
+      "denominator_caveat": "ZeroLattice scored all 16,384 cold-start tokens (8x2,048, BOS once at window 0) on v2_m5_ckpt_shards; llama.cpp perplexity.cpp:540,622 (8899c49) overwrites pos 0 of each chunk with BOS and scores only 8x1,023 = 8,184 warm second-half predictions. Uncalibrated until rerun on identical token IDs and masks."
     },
     "aime25_avg16_stock_420w": {
       "n_problems": 30,
@@ -211,7 +360,17 @@
         "max_power_limit_w": 420.0,
         "samples": 2641
       },
-      "zero_page_leak": true
+      "zero_page_leak": true,
+      "maj_at_16_wilson_95_ci": [
+        83.33,
+        99.41
+      ],
+      "pass_at_16_wilson_95_ci": [
+        88.65,
+        100.0
+      ],
+      "ci_scope_note": "wilson_95_ci_rollout treats 480 rollouts as independent; it is NOT a problem-level CI over N=30 problems.",
+      "per_problem_trace_note": "The v2 academic harness discarded per-problem rollout traces for AIME 2025; problem-level resampling requires persisting per-problem scores."
     },
     "lcb_v6_private_stock_420w": {
       "difficulty_filter": "all",
@@ -269,7 +428,31 @@
         "max_power_limit_w": 420.0,
         "samples": 7871
       },
-      "zero_page_leak": true
+      "zero_page_leak": true,
+      "per_problem_solved_hist": {
+        "0": 14,
+        "1": 3,
+        "2": 8,
+        "3": 150
+      },
+      "problem_cluster_se_pp": 2.16,
+      "problem_cluster_boot_95_ci": [
+        84.95,
+        93.33
+      ],
+      "pass_at_3": "161/175",
+      "pass_at_3_pct": 92.0,
+      "pass_at_3_wilson_95_ci": [
+        87.02,
+        95.17
+      ],
+      "maj_at_3": "158/175",
+      "maj_at_3_pct": 90.29,
+      "maj_at_3_wilson_95_ci": [
+        84.99,
+        93.85
+      ],
+      "ci_scope_note": "problem_cluster_boot_95_ci resamples the 175 problems with each problem's 3 rollouts kept together (20,000 reps, seed=20261229); wilson_95_ci_rollout is rollout-level only."
     },
     "mrcr_full_stock_420w": {
       "passed": 19,
@@ -292,7 +475,10 @@
         "samples": 258
       },
       "zero_page_leak": true,
-      "subset_disclosure": "20/30 context-bounded subset of OpenAI-MRCR (max prompt 58,830 tokens; 10 prompts exceeding 128k excluded from the default 128k FP8 profile)."
+      "binary_pass_threshold": 0.85,
+      "scoring_metric": "prefix_gated_SequenceMatcher_ratio",
+      "subset_disclosure": "20/30 context-bounded subset of OpenAI-MRCR (max prompt 58,830 tokens; 10 prompts exceeding 128k excluded from the default 128k FP8 profile).",
+      "protocol_comparison_note": "Standalone v2 stock run (max_new=4096, think=1024) scored 19/20 (mean ratio 0.9496, max prompt 58,830 tokens); paired M08 Dual-Profile run (max_new=768, think=256) scored 18/20 FP8 vs 15/20 ZL2."
     },
     "swebench_verified_50_head_to_head": {
       "dataset": "SWE-bench/SWE-bench_Verified",
@@ -545,7 +731,18 @@
         "llama_only_ids": [
           "mwaskom__seaborn-3187"
         ],
-        "step_limit_50_mcnemar_p": 0.25
+        "step_limit_50_mcnemar_p": 0.25,
+        "first_pass_diff_pp": -6.0,
+        "first_pass_boot_95_ci_pp": [
+          -14.0,
+          0.0
+        ],
+        "with_retries_diff_pp": -2.0,
+        "with_retries_boot_95_ci_pp": [
+          -6.0,
+          0.0
+        ],
+        "equivalence_note": "McNemar p=1.00 on n=50 does not establish equivalence or non-inferiority; only the 2 truncated ZL tasks were retried at step_limit=250 (finishing in 37 and 26 API calls)."
       }
     },
     "terminal_bench_2_0_head_to_head": {
@@ -692,7 +889,17 @@
           "nginx-request-logging",
           "password-recovery",
           "rstan-to-pystan"
-        ]
+        ],
+        "diff_pp": -8.0,
+        "boot_95_ci_pp": [
+          -18.0,
+          2.0
+        ],
+        "llama_only_all_zl_timeouts": true,
+        "both_pass_no_timeout_n": 25,
+        "both_pass_no_timeout_median_speedup": 1.53,
+        "both_pass_no_timeout_zl_faster_count": 17,
+        "protocol_caveat": "llama.cpp combined 8 earlier tasks at concurrency 1 with 42 at concurrency 3 (including 3 retries); summed task wall time (45,085.7 s vs 36,044.9 s) counts overlapping tasks separately and cannot isolate quantization from timeout/concurrency effects."
       }
     },
     "niah_full_window_stock_420w": {
@@ -837,7 +1044,9 @@
         "zero_page_leak": true
       },
       "hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
-      "decode_speed_note": "128k (47.97 tok/s) and 500k (41.88 tok/s) ran with spec=True where length-bucket SpecVerifyEngine::ensure_verify_graph CUDA Graph recapture (~1.5 s) folded into short 67-69-token decode_ms, whereas 1M-2.0M ran spec=False (244.22-256.53 tok/s).",
+      "2_0m_est_prefill_s": 364.3,
+      "config_split_note": "128k and 500k ran with draft+shortlist ON (folding CUDA Graph capture into short 67-69-token decode timers: 47.97 and 41.88 tok/s), while 1M, 1.5M, and 2M ran with draft+shortlist OFF (244.22-256.53 tok/s).",
+      "decode_speed_note": "128k and 500k ran with draft+shortlist ON (folding CUDA Graph capture into short 67-69-token decode timers: 47.97 and 41.88 tok/s), while 1M, 1.5M, and 2M ran with draft+shortlist OFF (244.22-256.53 tok/s).",
       "sensitivity_and_prior_chunk1024_note": "At chunk_size=2048 post-hotfix, 128k, 500k, and 2.0M (2,097,152 tokens, HYPER-2M-ZL2-9042) pass verbatim while 1.0M and 1.5M miss their single needle (all windows finite ssm_rms and zero_page_leak=True). Earlier chunk_size=1024 verification passed 1.0M verbatim (OMEGA-M08-1M-6429, 29,743 MiB) and partitioned 3x500k (reserved_pages=7900, 30,509 MiB, 3/3), whereas unpartitioned chunk_size=2048 3x500k passed 1/3 (31,565.3 MiB, zero_page_leak=True) \u2014 illustrating 2.15 bpw single-needle sensitivity at 1M+.",
       "prior_chunk1024_verified": {
         "niah_1m_chunk1024": {
@@ -1007,7 +1216,7 @@
           "elapsed_s": 1787.6,
           "mean_decode_tok_s": 155.41
         },
-        "zero_regression_control": "zero regression; temp=1.0 variance"
+        "zero_regression_control": "4/8 v2 fresh control (temp=1.0 single-seed variance)"
       },
       "zl2_ultra_long": {
         "bfcl_v3": {
@@ -1308,7 +1517,7 @@
       "speedup": 25.1
     },
     "tier3_nvme_500k": {
-      "cold_reload_ms": 114.29,
+      "cold_reload_ms": 114.28,
       "gbps": 6.49,
       "lmdb_reopen_ms": 0.1,
       "live_restart_hit_pct": 99.52,
@@ -1495,7 +1704,7 @@
     }
   ],
   "appendix_b_daily_tuned_420w": {
-    "label": "Appendix B \u2014 Daily Efficiency Profile (NOT used in headline paper tables)",
+    "label": "Appendix A \u2014 Daily Efficiency Profile (NOT used in headline paper tables)",
     "profile": {
       "gpc_offset_mhz": 250,
       "mem_offset_nvml": 3200,

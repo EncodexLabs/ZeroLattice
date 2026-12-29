@@ -1,6 +1,6 @@
 # Model Adaptation Guide — The Exact ~10% That Changes Per New Model
 
-Roughly **85%–90%** of ZeroLattice v2 is a permanent, model-agnostic chassis. Onboarding a new sparse MoE, hybrid-SSM, or Transformer family requires editing only a **~10% model adapter** (~200–300 lines), leaving core `sm_120a` kernels, 3-tier memory, speculative verification, and the OpenAI/MCP gateway untouched.
+Roughly **85%–90%** of ZeroLattice is a permanent, model-agnostic chassis. Onboarding a new sparse MoE, hybrid-SSM, or Transformer family requires editing only a **~10% model adapter** (~200–300 lines), leaving core `sm_120a` kernels, 3-tier memory, speculative verification, and the OpenAI/MCP gateway untouched.
 
 ---
 

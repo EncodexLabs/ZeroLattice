@@ -11,7 +11,7 @@ import os
 import tempfile
 from pathlib import Path
 
-__version__ = "2.0.0"
+__version__ = "1.0.0"
 
 
 def _ensure_writable_triton_cache() -> None:

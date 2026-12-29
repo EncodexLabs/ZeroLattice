@@ -135,19 +135,19 @@
     "zerolattice_test_w3_w4": "eff8943d42e0563f58154eafcd71e493b229f1408beace702030a37183c124c5"
   },
   "date": "2026-12-29",
-  "release_tag": "v2.0.0",
+  "release_tag": "v1.0.0",
   "published_surface_artifacts": {
     "benchmarks.json": {
-      "bytes": 50444,
-      "sha256": "2f8eb3d444eaa21cb41e3e7b9d8bc4105b13e118b91e441c5717f950f993edb8"
+      "bytes": 59712,
+      "sha256": "83d9b6f098f1da9840ca3e0a673ee0a5541b16680d058f7c62c37b1dd52fff50"
     },
     "llms.txt": {
-      "bytes": 5483,
-      "sha256": "7122b884250fe41da97b073c7a0e195c74b8ed43cc1435558e9c6b27748cefcb"
+      "bytes": 7546,
+      "sha256": "e680e3d8c203f8cb4a2a203d3b1139ec836e8cf8449f857ae2cc25cdc004cdd1"
     },
     "CITATION.cff": {
-      "bytes": 1093,
-      "sha256": "5426ff31403d271fa1200fb7d41229b57211ceb1d76bc1f0f787322cc17ac02b"
+      "bytes": 1090,
+      "sha256": "4d67c5b130191816e1d606e59ece46f0fb48e6147ca603f56fa1e2b9665f7b6e"
     },
     "LICENSE": {
       "bytes": 5946,
@@ -166,57 +166,61 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 10766,
-      "sha256": "f23fe77a9c80e43d188b27589a03afe72d7ec38d12fcf4f6c12b1c4c2bc16059"
+      "bytes": 16773,
+      "sha256": "42ef520da5ee4b5c44f3c88d1cfd3cd55342d965cfed2106a2e28a53f9b222ad"
     },
-    "paper/ZeroLattice_Paper_v2.pdf": {
-      "bytes": 330392,
-      "sha256": "f61e6f066f255e5bae6af6e2d944b25d71fb8f8ef8a8ccdacf8209d5162955fc"
+    "paper/ZeroLattice_Paper.pdf": {
+      "bytes": 423653,
+      "sha256": "4dacb14141a51daf5ea4706f380c07e6c3bd71fa784b99f1fe4394bf779776e0"
     },
-    "paper/arxiv_zerolattice_v2.tar.gz": {
-      "bytes": 157947,
-      "sha256": "d42e4abded7dcd181e7f8d3038b4429df870b81088fa8e6cbf16c808e9c41c81"
+    "paper/arxiv_zerolattice.tar.gz": {
+      "bytes": 211967,
+      "sha256": "0932a18657914ae1a9d6d607f50c2e9539e449d4147a439fe815f8aa7d4e6fc0"
     },
     "paper/index.html": {
-      "bytes": 14251,
-      "sha256": "1fbe99c9626cd0eaf9cfd5239d9fcdef6443653141e5d55b0d98affd0e391921"
+      "bytes": 53070,
+      "sha256": "151cafd776e71b6dbcb87ec2274912f1f9c99a56966ddee9092929703d207ad3"
     },
-    "paper/generated/metrics_v2.tex": {
-      "bytes": 2371,
-      "sha256": "cb737197915a96a9df5cb1e0680787b052b04314f3eb96d895bbc82e148946f1"
+    "paper/generated/metrics.tex": {
+      "bytes": 3509,
+      "sha256": "d23ac0f4824f1ffb2e5ea498986154fb8a8df6c2e9bddf9fccc341ca6a7f2cb0"
     },
-    "paper/ZENODO_METADATA_v2.json": {
-      "bytes": 2126,
-      "sha256": "04dccdfbb3ed49c5ac05c1ef5833259c023a7236b77f0bae36c5236c495317ff"
+    "paper/ZENODO_METADATA.json": {
+      "bytes": 2574,
+      "sha256": "ae34b4a91cf93363476f2ec96ee959cef3289f7381bf546b94e91cd60466c414"
+    },
+    "scripts/pack_zlbin.py": {
+      "bytes": 10365,
+      "sha256": "41243f1d7eb12c8140931e9e6e8cec3e9a33a7b991ca05a3e47eabae588f912d"
     },
     "docs/END_TO_END_OPTIMIZATION.md": {
       "bytes": 10102,
       "sha256": "9dc764d464275354cb711e1c2b6a892c6451c988909c833d6ecc05be8da0660f"
     },
     "docs/HOW_WE_BUILT_IT.md": {
-      "bytes": 9585,
-      "sha256": "765c0bd65cbcef2e34a1039b176d290db6284479c79526c9e118afdf4f05391d"
+      "bytes": 9894,
+      "sha256": "a11cf4e93274918500ca62b4484ff4d559159ce0f1afadf329964dbe96d7e1ad"
     },
     "docs/ARCHITECTURE_END_TO_END.md": {
-      "bytes": 8169,
-      "sha256": "495246f753e3e63ecee10892214bed2d23ccbab3efbd76ac859f8fe2560a6381"
+      "bytes": 8485,
+      "sha256": "b0d663b50ca95133d91d0ac9e3b9080e695df0bf0917959b64a83d63ad755fd3"
     },
     "docs/ROOFLINE_FORENSICS.md": {
-      "bytes": 5325,
-      "sha256": "1d542f2fa45fa56edc51885b13cf215964574b5ea15cf187c30b80423d591eef"
+      "bytes": 5728,
+      "sha256": "9d4dd97e4b4029fd845365cf5dc5494436e2c1fd26717c0c403007b9520852ab"
     },
     "docs/GRAVEYARD.md": {
       "bytes": 30341,
       "sha256": "67c09757d56c254955d21588f4b5d95d0784d4ca2496309264969387f1a2e7ce"
     },
     "docs/MODEL_ADAPTATION_GUIDE.md": {
-      "bytes": 4484,
-      "sha256": "9a0a56beec1f32bdf7abc541f8aace466dc0b57461f2c0ab11db87795267a51d"
+      "bytes": 4481,
+      "sha256": "93d75a3968c9984bacc1d524fc0901819eed245f94742f5f313978f4bce914d8"
     }
   },
   "milestone_ledger_summary": {
-    "M01_to_M03": "Linux port, PagedDSAPool, RowFP8, 2.15 bpw ZL2 rotated sparse KV, 2.0M context fit",
-    "M04_to_M06": "sm_120a CUDA/PTX kernels, lossless Cauchy-Schwarz lm_head shortlist, 2-stream MoE || Mixer overlap (+16.9% B=1, 2.45x B=8)",
+    "M01_to_M03": "Linux port, PagedDSAPool, RowFP8, 2.125/2.225 bpw (1,424 B/tok) ZL2 rotated sparse KV, 2.0M context residency",
+    "M04_to_M06": "sm_120a CUDA/PTX kernels, Cauchy-Schwarz lm_head shortlist, 2-stream MoE || Mixer+Shared overlap (isolated +15.2% B=1, +18.0% B=8; 2.68x bundled with TC+LUT)",
     "M07": "Standalone zero-PyTorch C++20 runtime (422 MiB RSS, ~3.5s boot) + 0.495 GiB 1.125 bpw RHT-128 MTP-3 + exact 0.0 GDP rollback",
     "M08": "25-min chaotic production soak (3,382 reqs, 10/10 gates, 0 errs, 0 leaks) + Dual-Profile FP8/ZL2 routing",
     "M09": "Blackwell roofline & scheduler pass (332.90 B=1, 1,745.58 B=8, 867.58 live 100k swarm) + 10 workstation co-processor subsystems (HugeTLB, io_uring O_DIRECT, CCD0/CCD1) + Appendix B 420 W daily profile",

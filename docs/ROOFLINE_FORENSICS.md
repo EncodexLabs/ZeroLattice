@@ -1,6 +1,6 @@
 # Roofline Forensics — Blackwell `sm_120a` `nsys` & `ncu` Methodology
 
-How we located and eliminated the biggest hidden bottlenecks on a single **RTX 5090 (`170` SMs, `96 MiB` L2, `1,564.9 GB/s` peak GDDR7 spec / `1,510.54 GB/s` factory-stock copy BW)** before tuning a single micro-kernel.
+How we located and eliminated the biggest hidden bottlenecks on a single **RTX 5090 (`170` SMs, `96 MiB` L2)** across all four GDDR7 bandwidth denominators: **`1,792.0 GB/s` nominal spec (`28 Gbps × 512 b`)**, **`1,766.5 GB/s` stock-P1 theoretical (`13,801 MHz`)**, **`1,564.9 GB/s` measured streaming ceiling**, and **`1,510.54 GB/s` measured D2D copy**.
 
 ---
 
@@ -19,7 +19,7 @@ Measuring **exact bytes read per decode step** revealed why compressing MoE expe
 | **Total Active Weight Traffic** | **`3,882.9 MB`** | **`87.7%` non-MoE** |
 
 - **Physical Copy Roof (`3,882.9 MB @ 1,564.9 GB/s`):** `2.481 ms/tok` (**`403.0 tok/s`** theoretical ceiling without `lm_head` shortlist).
-- With Stage-1 `NVFP4_g16` lossless `lm_head` shortlist (`453.5 MB` + sparse FP8 survivors, active traffic `~3.46 GB/tok`), **`332.90–335.68 tok/s` (`3.00–2.98 ms`)** achieves **`82.6%` full-weight / `73.6%` shortlist-adjusted GDDR7 utilization** at factory stock `420 W`!
+- With Stage-1 `NVFP4_g16` lossless `lm_head` shortlist (`453.5 MB` + sparse FP8 survivors, active traffic `3.4605 GB/tok`), **`332.90 tok/s` (`3.00 ms`)** achieves **`1,152.0 GB/s` shortlist-adjusted analytical bandwidth (`73.6%` of `1,564.9 GB/s` streaming ceiling, `76.3%` of `1,510.54 GB/s` D2D copy, `64.3%` of `1,792.0 GB/s` nominal spec; `82.6%` full unshortlisted-byte equivalent)** at factory stock `420.00 W`! *(Complementary to kernel-level `ncu` profiles; full-graph hardware DRAM counter capture remains future instrumentation.)*
 
 ---
 

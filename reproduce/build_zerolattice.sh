@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Encodex ZeroLattice v2 — Build Standalone C++20 sm_120a Runtime (Apache-2.0)
+# Encodex ZeroLattice — Build Standalone C++20 sm_120a Runtime (Apache-2.0)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SRC="${1:-${ROOT_DIR}/zerolattice_cpp}"
