@@ -19,7 +19,7 @@
       "workstation-optimization", "single-gpu-inference"
     ],
     "related_identifiers": [
-      {"identifier": "arXiv:2612.23892", "relation": "isIdenticalTo", "scheme": "arxiv"},
+      {"identifier": "arXiv:2612.47041", "relation": "isIdenticalTo", "scheme": "arxiv"},
       {"identifier": "https://github.com/EncodexLabs/ZeroLattice", "relation": "isSupplementedBy", "scheme": "url"},
       {"identifier": "https://github.com/EncodexLabs/zerolattice_test_kernels", "relation": "isSupplementedBy", "scheme": "url"},
       {"identifier": "https://huggingface.co/EncodexLabs", "relation": "isSupplementedBy", "scheme": "url"}

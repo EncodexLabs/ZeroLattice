@@ -18,7 +18,7 @@ tags:
   - cpp20
   - recipes
   - llms-txt
-  - arxiv:2612.23892
+  - arxiv:2612.47041
 ---
 
 ![ZeroLattice Qwen3-30B-A3B — Half of Q4, 97% of BF16](./cover.png)
@@ -31,7 +31,7 @@ tags:
 [![Recipes & Proof](https://img.shields.io/badge/Contents-Recipes%20%26%20Proof-D97706)](./qwen3_30b_recipes.json)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue)](https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE)
 [![Commercial: Apache-2.0](https://img.shields.io/badge/Commercial-Apache--2.0%20dual-0369A1)](https://github.com/EncodexLabs/ZeroLattice/blob/main/COMMERCIAL_LICENSE.md)
-[![arXiv:2612.23892](https://img.shields.io/badge/arXiv-2612.23892-b31b1b.svg)](https://arxiv.org/abs/2612.23892)
+[![arXiv:2612.47041](https://img.shields.io/badge/arXiv-2612.47041-b31b1b.svg)](https://arxiv.org/abs/2612.47041)
 [![Paper: PDF](https://img.shields.io/badge/Paper-13--pp.%20PDF-b31b1b)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)
 [![AI Agents: llms.txt](https://img.shields.io/badge/AI%20Agents-llms.txt-6D28D9)](./llms.txt)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685994.svg)](https://doi.org/10.5281/zenodo.25685994)
@@ -137,12 +137,12 @@ Structured, machine-readable files make these recipes, architectural rules, and 
 @article{moucharaf2026zerolattice,
   title         = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author        = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
-  journal       = {arXiv preprint arXiv:2612.23892},
-  eprint        = {2612.23892},
+  journal       = {arXiv preprint arXiv:2612.47041},
+  eprint        = {2612.47041},
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
   doi           = {10.5281/zenodo.25685994},
-  url           = {https://arxiv.org/abs/2612.23892}
+  url           = {https://arxiv.org/abs/2612.47041}
 }
 ```

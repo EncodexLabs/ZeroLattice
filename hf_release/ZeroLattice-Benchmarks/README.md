@@ -24,7 +24,7 @@ tags:
   - hugetlb
   - io_uring
   - energy
-  - arxiv:2612.23892
+  - arxiv:2612.47041
 ---
 
 ![ZeroLattice — 95B on One RTX 5090 at 333 tok/s and 2M Context](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw/resolve/main/cover.png)
@@ -42,7 +42,7 @@ This dataset is the machine-readable, strict-provenance telemetry and reproducib
 | **Flagship 95B Weights** | [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) | `26.79 GiB` (7 `safetensors` shards) + `0.495 GiB` `MTP-3` draft head |
 | **Qwen3 Recipes** | [`EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice) | Verified `Qwen3-30B-A3B` quantization recipes & artifacts |
 | **GitHub Engine (`v1.0.0`)** | [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) | Full C++20/CUDA runtime, `reproduce/` suite, `scripts/pack_zlbin.py` |
-| **arXiv Preprint** | [`arXiv:2612.23892`](https://arxiv.org/abs/2612.23892) | Official arXiv paper page (`cs.NE` / `cs.LG` / `cs.CL` / `cs.DC`) |
+| **arXiv Preprint** | [`arXiv:2612.47041`](https://arxiv.org/abs/2612.47041) | Official arXiv paper page (`cs.NE` / `cs.CL` / `cs.DC`) |
 | **13-Page Paper PDF** | [`ZeroLattice_Paper.pdf`](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) | Full architecture, ablations, GDDR7 roofline & Appendix C verifier analysis |
 | **Blackwell Kernels (`0.28s`)** | [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) | Standalone `sm_120a` CUDA kernel verification harness |
 | **Archival DOI** | [`10.5281/zenodo.25685994`](https://doi.org/10.5281/zenodo.25685994) | Permanent Zenodo citation record (`v1.0.0`) |
@@ -182,13 +182,13 @@ print("llms.txt bytes:", len(llms_txt.encode("utf-8")))
 @article{moucharaf2026zerolattice,
   title         = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author        = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
-  journal       = {arXiv preprint arXiv:2612.23892},
-  eprint        = {2612.23892},
+  journal       = {arXiv preprint arXiv:2612.47041},
+  eprint        = {2612.47041},
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
   doi           = {10.5281/zenodo.25685994},
-  url           = {https://arxiv.org/abs/2612.23892},
+  url           = {https://arxiv.org/abs/2612.47041},
   note          = {Dataset: https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks}
 }
 ```
