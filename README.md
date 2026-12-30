@@ -10,7 +10,7 @@
 [![reproduce/ Apache-2.0](https://img.shields.io/badge/reproduce%2F-Apache--2.0-green)](reproduce/LICENSE)
 [![Paper CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Docs-CC--BY--4.0-lightgrey)](PAPER_LICENSE)
 [![arXiv:2612.23892](https://img.shields.io/badge/arXiv-2612.23892-b31b1b.svg)](https://arxiv.org/abs/2612.23892)
-[![DOI 10.5281/zenodo.25685996](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
+[![DOI 10.5281/zenodo.25685994](https://zenodo.org/badge/DOI/10.5281/zenodo.25685994.svg)](https://doi.org/10.5281/zenodo.25685994)
 
 **[Download Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[arXiv:2612.23892](https://arxiv.org/abs/2612.23892)** · **[Read the 13-Page Paper (PDF)](paper/ZeroLattice_Paper.pdf)** · **[HTML5 Web Edition](paper/index.html)** · **[arXiv Bundle](paper/arxiv_zerolattice.tar.gz)** · **[Test Blackwell Kernels in 0.28s](https://github.com/EncodexLabs/zerolattice_test_kernels)** · **[Audit Benchmarks Dataset](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)**
 
@@ -149,7 +149,7 @@ ZeroLattice ships structured, verifiable metadata and drop-in agentic serving en
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
-  doi           = {10.5281/zenodo.25685996},
+  doi           = {10.5281/zenodo.25685994},
   url           = {https://arxiv.org/abs/2612.23892}
 }
 ```

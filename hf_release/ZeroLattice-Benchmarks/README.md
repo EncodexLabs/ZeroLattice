@@ -45,7 +45,7 @@ This dataset is the machine-readable, strict-provenance telemetry and reproducib
 | **arXiv Preprint** | [`arXiv:2612.23892`](https://arxiv.org/abs/2612.23892) | Official arXiv paper page (`cs.NE` / `cs.LG` / `cs.CL` / `cs.DC`) |
 | **13-Page Paper PDF** | [`ZeroLattice_Paper.pdf`](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) | Full architecture, ablations, GDDR7 roofline & Appendix C verifier analysis |
 | **Blackwell Kernels (`0.28s`)** | [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) | Standalone `sm_120a` CUDA kernel verification harness |
-| **Archival DOI** | [`10.5281/zenodo.25685996`](https://doi.org/10.5281/zenodo.25685996) | Permanent Zenodo citation record (`v1.0.0`) |
+| **Archival DOI** | [`10.5281/zenodo.25685994`](https://doi.org/10.5281/zenodo.25685994) | Permanent Zenodo citation record (`v1.0.0`) |
 
 ---
 
@@ -187,7 +187,7 @@ print("llms.txt bytes:", len(llms_txt.encode("utf-8")))
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
-  doi           = {10.5281/zenodo.25685996},
+  doi           = {10.5281/zenodo.25685994},
   url           = {https://arxiv.org/abs/2612.23892},
   note          = {Dataset: https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks}
 }

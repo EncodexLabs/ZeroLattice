@@ -151,7 +151,7 @@ def render_all() -> None:
 - Paper PDF (13 pp.): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
 - HTML5 paper: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html
 - Hugging Face org: https://huggingface.co/EncodexLabs
-- Zenodo DOI: https://doi.org/10.5281/zenodo.25685996
+- Zenodo DOI: https://doi.org/10.5281/zenodo.25685994
 """
     (ROOT / "llms.txt").write_text(llms_txt, encoding="utf-8")
 
@@ -165,7 +165,7 @@ def render_all() -> None:
 [![Commercial: Apache-2.0](https://img.shields.io/badge/Commercial-Apache--2.0%20dual-0369A1)](COMMERCIAL_LICENSE.md)
 [![Repro & Eval: Apache-2.0](https://img.shields.io/badge/reproduce%2F-Apache--2.0-green)](reproduce/LICENSE)
 [![Paper & Docs: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Docs-CC--BY--4.0-lightgrey)](PAPER_LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685994.svg)](https://doi.org/10.5281/zenodo.25685994)
 
 ![ZeroLattice Single-Slab Budget and 2-Stream CUDA Graph Timeline](paper/figures/fig0_architecture_timeline.png)
 
@@ -250,7 +250,7 @@ For standalone kernel verification **without model weights (`0.28 s`)**: [`Encod
   author  = {{Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush}},
   year    = {{2026}},
   version = {{1.0.0}},
-  doi     = {{10.5281/zenodo.25685996}},
+  doi     = {{10.5281/zenodo.25685994}},
   url     = {{https://github.com/EncodexLabs/ZeroLattice}}
 }}
 ```

@@ -143,11 +143,11 @@
     },
     "llms.txt": {
       "bytes": 7672,
-      "sha256": "0b81a726c9a458cf63b0cfd50fbadc602c3a36dc7cc2e5471363393dc58ede72"
+      "sha256": "7c02d52bbc8fba64db27612aabe06a2e33d775d3ba3dce235dd79fd97e841d34"
     },
     "CITATION.cff": {
       "bytes": 1389,
-      "sha256": "cf26a55721ca34720a5cade1e8490be8f12bec9d21fbb6ac9e14a52210ce27af"
+      "sha256": "7d33eb4ff710f143df1828b2232e8200564f08552438af5d49661d3c2da7d69e"
     },
     "LICENSE": {
       "bytes": 5946,
@@ -167,7 +167,7 @@
     },
     "README.md": {
       "bytes": 17056,
-      "sha256": "4b3d5675e00636df3b6e8b30a7d43c39c57714ef23690f00581267f87fc530b0"
+      "sha256": "8df889ce8b621c2e16f7176f593bee89b7e2c6b839903d46ee35f06837d5fcff"
     },
     "paper/ZeroLattice_Paper.pdf": {
       "bytes": 407324,
@@ -179,7 +179,7 @@
     },
     "paper/index.html": {
       "bytes": 53392,
-      "sha256": "5edf572e080cec9cb5c3552a0eb4baafe4a0aa1ba45b0775b33bc4050a7bf607"
+      "sha256": "ca5d7b86e765b9d3586770648e278ad7dba6faf9e0a383456fde41a2d205b9cb"
     },
     "paper/generated/metrics.tex": {
       "bytes": 3509,

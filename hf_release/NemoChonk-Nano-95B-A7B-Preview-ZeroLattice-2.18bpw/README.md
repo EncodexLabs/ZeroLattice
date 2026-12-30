@@ -167,7 +167,7 @@ python3 scripts/pack_zlbin.py --verify ./zerolattice_m5.zlbin
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
-  doi           = {10.5281/zenodo.25685996},
+  doi           = {10.5281/zenodo.25685994},
   url           = {https://arxiv.org/abs/2612.23892}
 }
 ```

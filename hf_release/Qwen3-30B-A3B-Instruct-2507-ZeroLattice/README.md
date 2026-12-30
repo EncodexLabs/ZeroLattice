@@ -34,7 +34,7 @@ tags:
 [![arXiv:2612.23892](https://img.shields.io/badge/arXiv-2612.23892-b31b1b.svg)](https://arxiv.org/abs/2612.23892)
 [![Paper: PDF](https://img.shields.io/badge/Paper-13--pp.%20PDF-b31b1b)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)
 [![AI Agents: llms.txt](https://img.shields.io/badge/AI%20Agents-llms.txt-6D28D9)](./llms.txt)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685994.svg)](https://doi.org/10.5281/zenodo.25685994)
 
 > [!IMPORTANT]
 > **Status — Quantization Recipes & Cross-Architecture Proof Only (No Weight Shards):** This repository hosts the verified [`qwen3_30b_recipes.json`](./qwen3_30b_recipes.json) configurations and distribution-fidelity proof demonstrating that ZeroLattice transfers cleanly beyond hybrid SSM/MoE models to dense-attention MoE architectures (`Qwen3-30B-A3B-Instruct-2507`).
@@ -142,7 +142,7 @@ Structured, machine-readable files make these recipes, architectural rules, and 
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
-  doi           = {10.5281/zenodo.25685996},
+  doi           = {10.5281/zenodo.25685994},
   url           = {https://arxiv.org/abs/2612.23892}
 }
 ```
