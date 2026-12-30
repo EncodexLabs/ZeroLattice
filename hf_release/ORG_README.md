@@ -10,6 +10,7 @@
 [![Commercial: Apache-2.0](https://img.shields.io/badge/Commercial-Apache--2.0%20dual-0369A1)](https://github.com/EncodexLabs/ZeroLattice/blob/main/COMMERCIAL_LICENSE.md)
 [![Dataset: Apache-2.0](https://img.shields.io/badge/Benchmarks-Apache--2.0-green)](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)
 [![Paper: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Docs-CC--BY--4.0-lightgrey)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)
+[![arXiv:2612.23892](https://img.shields.io/badge/arXiv-2612.23892-b31b1b.svg)](https://arxiv.org/abs/2612.23892)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685996.svg)](https://doi.org/10.5281/zenodo.25685996)
 
 Encodex Research builds bare-metal C++20 and Blackwell `sm_120a` inference stacks that bring frontier-class Mixture-of-Experts models down to a **single 32 GB RTX 5090** at factory-stock **`420.00 W`** (`mem=13,801 MHz`, `NO -lmc`) — no cluster, no host weight offload, and no PyTorch runtime overhead.
@@ -36,7 +37,7 @@ Encodex Research builds bare-metal C++20 and Blackwell `sm_120a` inference stack
 | **[`ZeroLattice-Benchmarks`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)** | HF Dataset | Canonical `benchmarks.json` (incl. `SWE-bench Verified` & `Terminal-Bench 2.0` task IDs/seeds), `RELEASE_MANIFEST.json`, raw JSONLs, KLD stats, `nvidia-smi` telemetry, `llms.txt` | `Apache-2.0` |
 | **[`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** | GitHub (`v1.0.0`) | Zero-PyTorch `sm_120a` C++20 runtime, `scripts/pack_zlbin.py`, OpenAI/Responses/MCP gateway, 6-monograph `docs/`, `reproduce/` scripts, arXiv bundle | Split (`MITNC-1.0` / `Apache-2.0` / `CC-BY-4.0`) |
 | **[`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels)** | GitHub (`v1.0.0`) | Standalone Blackwell `sm_120a` CUDA/PTX kernel suite (**`0.28 s --synthetic`**, no weights needed), negative controls & `nsys`/`ncu` roofline harnesses | `MITNC-1.0` kernels · `Apache-2.0` `tests/` & `bench/` |
-| **[`ZeroLattice_Paper.pdf` (13 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** | Paper PDF | Full systems paper: Shortcut-Latent 2-stream overlap, Cauchy-Schwarz `lm_head`, `ZL2` KV, `MTP-3` exact-`0.0` GDP rollback, causal ablations, App. B tuned profile | `CC-BY-4.0` |
+| **[`arXiv:2612.23892`](https://arxiv.org/abs/2612.23892)** & **[`ZeroLattice_Paper.pdf` (13 pp.)](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** | Paper | Full systems paper: Shortcut-Latent 2-stream overlap, Cauchy-Schwarz `lm_head`, `ZL2` KV, `MTP-3` exact-`0.0` GDP rollback, causal ablations, App. B tuned profile | `CC-BY-4.0` |
 | **[HTML5 Web Edition](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html)** | Web Paper | Browser-native edition of the ZeroLattice technical report with interactive navigation | `CC-BY-4.0` |
 | **[`llms.txt`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw/resolve/main/llms.txt)** | AI Index | Plain-text machine-readable summary of verified numbers, scope, licenses & canonical URLs | `CC-BY-4.0` |
 
@@ -60,7 +61,7 @@ git clone https://github.com/EncodexLabs/zerolattice_test_kernels.git
 
 Every EncodexLabs release ships machine-readable provenance so coding agents, researchers, and eval harnesses can verify claims directly without scraping PDFs:
 
-[`llms.txt` (Flagship)](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw/resolve/main/llms.txt) · [`llms.txt` (GitHub)](https://github.com/EncodexLabs/ZeroLattice/blob/main/llms.txt) · [`benchmarks.json`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main/benchmarks.json) · [`RELEASE_MANIFEST.json`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main/RELEASE_MANIFEST.json) · [`qwen3_30b_recipes.json`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice/resolve/main/qwen3_30b_recipes.json) · [`CITATION.cff`](https://github.com/EncodexLabs/ZeroLattice/blob/main/CITATION.cff) · [`Zenodo 10.5281/zenodo.25685996`](https://doi.org/10.5281/zenodo.25685996)
+[`llms.txt` (Flagship)](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw/resolve/main/llms.txt) · [`llms.txt` (GitHub)](https://github.com/EncodexLabs/ZeroLattice/blob/main/llms.txt) · [`benchmarks.json`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main/benchmarks.json) · [`RELEASE_MANIFEST.json`](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main/RELEASE_MANIFEST.json) · [`qwen3_30b_recipes.json`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice/resolve/main/qwen3_30b_recipes.json) · [`CITATION.cff`](https://github.com/EncodexLabs/ZeroLattice/blob/main/CITATION.cff) · [`arXiv:2612.23892`](https://arxiv.org/abs/2612.23892) · [`Zenodo 10.5281/zenodo.25685996`](https://doi.org/10.5281/zenodo.25685996)
 
 ---
 

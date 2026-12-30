@@ -20,6 +20,8 @@ HF_DATASET_URL = "https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchm
 HF_QWEN_URL = "https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice"
 DOI = "10.5281/zenodo.25685996"
 DOI_URL = f"https://doi.org/{DOI}"
+ARXIV_ID = "2612.23892"
+ARXIV_URL = f"https://arxiv.org/abs/{ARXIV_ID}"
 RELEASE_TAG = "v1.0.0"
 VERSION = "1.0.0"
 DATE_ISO = "2026-12-29"
@@ -147,7 +149,7 @@ def main() -> int:
         {"@type": "Person", "name": "Ashish Gupta", "affiliation": {"@type": "Organization", "name": "Encodex Research"}},
         {"@type": "Person", "name": "Prayush Adhikari", "affiliation": {"@type": "Organization", "name": "Encodex Research"}},
     ]
-    same_as = [REPO_URL, KERNELS_URL, HF_ORG_URL, HF_MODEL_URL, HF_DATASET_URL, DOI_URL]
+    same_as = [REPO_URL, KERNELS_URL, HF_ORG_URL, HF_MODEL_URL, HF_DATASET_URL, ARXIV_URL, DOI_URL]
 
     json_ld_graph = {
         "@context": "https://schema.org",
@@ -167,7 +169,10 @@ def main() -> int:
                 "url": SITE_URL,
                 "mainEntityOfPage": SITE_URL,
                 "image": HERO_IMG,
-                "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": DOI},
+                "identifier": [
+                    {"@type": "PropertyValue", "propertyID": "arXiv", "value": ARXIV_ID},
+                    {"@type": "PropertyValue", "propertyID": "DOI", "value": DOI},
+                ],
                 "sameAs": same_as,
                 "encoding": {
                     "@type": "MediaObject",
@@ -312,12 +317,15 @@ bash reproduce/reproduce_all.sh && pytest -q tests/test_zerolattice_cpu.py
 git clone {KERNELS_URL}.git"""
 
     bibtex_str = f"""@article{{moucharaf2026zerolattice,
-  title   = {{{title}}},
-  author  = {{Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush}},
-  year    = {{{DATE_ISO[:4]}}},
-  version = {{{VERSION}}},
-  doi     = {{{DOI}}},
-  url     = {{{REPO_URL}}}
+  title         = {{{title}}},
+  author        = {{Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush}},
+  journal       = {{arXiv preprint arXiv:{ARXIV_ID}}},
+  eprint        = {{{ARXIV_ID}}},
+  archivePrefix = {{arXiv}},
+  year          = {{{DATE_ISO[:4]}}},
+  version       = {{{VERSION}}},
+  doi           = {{{DOI}}},
+  url           = {{{ARXIV_URL}}}
 }}"""
 
     doc = f"""<!doctype html>
@@ -350,6 +358,7 @@ git clone {KERNELS_URL}.git"""
   <meta name="citation_technical_report_institution" content="Encodex Research">
   <meta name="citation_language" content="en">
   <meta name="citation_pdf_url" content="ZeroLattice_Paper.pdf">
+  <meta name="citation_arxiv_id" content="{ARXIV_ID}">
   <meta name="citation_doi" content="{DOI}">
   <meta name="citation_abstract" content="{_esc(meta_desc)}">
   <meta name="citation_keywords" content="{_esc(keywords_str)}">
@@ -918,6 +927,7 @@ git clone {KERNELS_URL}.git"""
 
     <div class="cta-row">
       <a class="btn primary" href="{HF_MODEL_URL}">Download Weights (HF)</a>
+      <a class="btn primary" href="{ARXIV_URL}">arXiv:{ARXIV_ID}</a>
       <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 13-pp. PDF</a>
       <a class="btn secondary" href="{REPO_URL}">GitHub Engine ({RELEASE_TAG})</a>
       <a class="btn" href="{KERNELS_URL}">Test Kernels (0.28s)</a>
@@ -1168,6 +1178,7 @@ git clone {KERNELS_URL}.git"""
         <a href="../llms.txt">llms.txt (Agent Briefing)</a>
         <a href="../benchmarks.json">benchmarks.json (Canonical Metrics)</a>
         <a href="../RELEASE_MANIFEST.json">RELEASE_MANIFEST.json (SHA-256)</a>
+        <a href="{ARXIV_URL}">arXiv:{ARXIV_ID} (Preprint)</a>
         <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (13 pp.)</a>
         <a href="arxiv_zerolattice.tar.gz">arxiv_zerolattice.tar.gz</a>
         <a href="{HF_DATASET_URL}">HF Dataset (Raw JSONLs)</a>
@@ -1231,6 +1242,7 @@ git clone {KERNELS_URL}.git"""
     <div>
       <a href="{REPO_URL}">GitHub</a> &middot;
       <a href="{HF_ORG_URL}">Hugging Face</a> &middot;
+      <a href="{ARXIV_URL}">arXiv:{ARXIV_ID}</a> &middot;
       <a href="{DOI_URL}">Zenodo DOI</a> &middot;
       <a href="../llms.txt">llms.txt</a> &middot;
       <a href="mailto:{CONTACT}">{CONTACT}</a>

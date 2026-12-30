@@ -30,6 +30,7 @@ tags:
   - llms-txt
   - quantization
   - long-context
+  - arxiv:2612.23892
 ---
 
 ![ZeroLattice — 95B Mistral 5 Nano on One RTX 5090 at 333 tok/s and 2M Context](./cover.png)
@@ -38,7 +39,7 @@ tags:
 
 **Run a 95.2B hybrid MoE model on ONE 32 GB RTX 5090 — 333 tok/s decode, 1,830 tok/s code edits, 2.0M context, 93.3% AIME, 0% host offload, 0 pickles.**
 
-[**C++20 Engine (`v1.0.0`)**](https://github.com/EncodexLabs/ZeroLattice) · [**13-Page Paper PDF**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [**HTML5 Paper**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · [**Blackwell Kernels (0.28s)**](https://github.com/EncodexLabs/zerolattice_test_kernels) · [**Benchmarks Dataset**](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
+[**C++20 Engine (`v1.0.0`)**](https://github.com/EncodexLabs/ZeroLattice) · [**arXiv:2612.23892**](https://arxiv.org/abs/2612.23892) · [**13-Page Paper PDF**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [**HTML5 Paper**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) · [**Blackwell Kernels (0.28s)**](https://github.com/EncodexLabs/zerolattice_test_kernels) · [**Benchmarks Dataset**](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks) · **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
 
 ---
 
@@ -159,11 +160,14 @@ python3 scripts/pack_zlbin.py --verify ./zerolattice_m5.zlbin
 
 ```bibtex
 @article{moucharaf2026zerolattice,
-  title   = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
-  author  = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
-  year    = {2026},
-  version = {1.0.0},
-  doi     = {10.5281/zenodo.25685996},
-  url     = {https://github.com/EncodexLabs/ZeroLattice}
+  title         = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
+  author        = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
+  journal       = {arXiv preprint arXiv:2612.23892},
+  eprint        = {2612.23892},
+  archivePrefix = {arXiv},
+  year          = {2026},
+  version       = {1.0.0},
+  doi           = {10.5281/zenodo.25685996},
+  url           = {https://arxiv.org/abs/2612.23892}
 }
 ```
