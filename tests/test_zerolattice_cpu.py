@@ -325,3 +325,31 @@ def test_zlbin_pack_and_verify_roundtrip(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="FNV-1a64 mismatch"):
         pack_zlbin.verify_zlbin(corrupt)
 
+
+def test_cli_pack_build_serve_and_dockerfile_hygiene(tmp_path: Path) -> None:
+    from zerolattice.cli import main as cli_main
+
+    parser = build_parser()
+    a_cpp = parser.parse_args([
+        "serve", "--backend", "cpp", "--zlbin", "/tmp/m5.zlbin",
+        "--kv-mode", "zl2", "--max-ctx", "2097152", "--port", "8080",
+    ])
+    assert a_cpp.backend == "cpp" and a_cpp.zlbin == "/tmp/m5.zlbin" and a_cpp.kv_mode == "zl2"
+
+    a_build = parser.parse_args(["build", "--cuda-arch", "120a", "-j", "8"])
+    assert a_build.cuda_arch == "120a" and a_build.jobs == 8
+
+    # End-to-end `zerolattice pack` + `zerolattice pack --verify` via CLI
+    st_dir = tmp_path / "shards"
+    st_dir.mkdir()
+    save_file({"b00.norm": np.ones((8,), dtype=np.float32)}, str(st_dir / "model-00001-of-00001.safetensors"))
+    out_zlbin = tmp_path / "cli_out.zlbin"
+    assert cli_main(["pack", "--safetensors-dir", str(st_dir), "--out", str(out_zlbin)]) == 0
+    assert cli_main(["pack", "--verify", str(out_zlbin)]) == 0
+
+    # Regression guard: Dockerfile must never enable expandable_segments (Appendix A Landmine #2)
+    repo_root = Path(__file__).resolve().parent.parent
+    dockerfile_txt = (repo_root / "Dockerfile").read_text(encoding="utf-8")
+    assert "expandable_segments" not in dockerfile_txt
+    assert "zerolattice_cpp/" in dockerfile_txt and "engine_v3/" in dockerfile_txt
+

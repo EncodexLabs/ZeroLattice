@@ -1,4 +1,4 @@
-"""Encodex ZeroLattice CLI — serve | run | export-safetensors | eval | doctor | smoke-test | audit-zero-offload | quantize."""
+"""Encodex ZeroLattice CLI — build | pack | serve | run | export-safetensors | eval | doctor | smoke-test | audit-zero-offload | quantize."""
 
 from __future__ import annotations
 
@@ -60,10 +60,17 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
                 shutil.rmtree(d, ignore_errors=True)
                 print(f"[doctor] Cleared Triton cache: {d}", file=sys.stderr)
 
+    repo_root = Path(__file__).resolve().parent.parent
+    cpp_bin = repo_root / "zerolattice_cpp" / "build" / "zerolattice_server"
     info: dict[str, Any] = {
         "python": sys.version.split()[0],
         "platform": sys.platform,
         "triton_cache_dir": os.environ.get("TRITON_CACHE_DIR", str(Path.home() / ".triton" / "cache")),
+        "cpp_server_binary": str(cpp_bin),
+        "cpp_server_built": cpp_bin.is_file(),
+        "nvcc": shutil.which("nvcc") or "not found",
+        "cmake": shutil.which("cmake") or "not found",
+        "ninja": shutil.which("ninja") or "not found",
     }
     try:
         import torch
@@ -85,6 +92,8 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
                 info["arch_status"] = "Native Blackwell consumer (sm_120) — optimal path verified."
             else:
                 info["arch_warning"] = f"Untested compute capability sm_{cap[0]}{cap[1]}; Triton JIT will compile freshly."
+    except ModuleNotFoundError:
+        info["torch_status"] = "not installed (zero-PyTorch C++20 mode; install `.[triton]` for legacy Python/Triton)"
     except Exception as exc:
         info["torch_error"] = str(exc)
 
@@ -155,7 +164,81 @@ def _cmd_export_safetensors(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_build(args: argparse.Namespace) -> int:
+    """Compile the standalone zero-PyTorch C++20 sm_120a runtime via reproduce/build_zerolattice.sh."""
+    repo_root = Path(__file__).resolve().parent.parent
+    script = repo_root / "reproduce" / "build_zerolattice.sh"
+    if not script.exists():
+        print(f"[zerolattice build] Missing build script: {script}", file=sys.stderr)
+        return 2
+    bash = shutil.which("bash")
+    if not bash:
+        print("[zerolattice build] `bash` is required.", file=sys.stderr)
+        return 2
+    env = {**os.environ, "CMAKE_CUDA_ARCHITECTURES": args.cuda_arch}
+    if args.jobs:
+        env["JOBS"] = str(args.jobs)
+    cmd = [bash, str(script)]
+    if args.src:
+        cmd.append(str(args.src))
+    if args.build_dir:
+        if not args.src:
+            cmd.append(str(repo_root / "zerolattice_cpp"))
+        cmd.append(str(args.build_dir))
+    return int(subprocess.run(cmd, env=env, check=False).returncode)
+
+
+def _cmd_pack(args: argparse.Namespace) -> int:
+    """Pack sharded SafeTensors into ZLBN v1 (.zlbin) or verify an existing .zlbin."""
+    script = Path(__file__).resolve().parent.parent / "scripts" / "pack_zlbin.py"
+    if not script.exists():
+        print(f"[zerolattice pack] Missing packer script: {script}", file=sys.stderr)
+        return 2
+    cmd = [sys.executable, str(script)]
+    if args.verify:
+        cmd.extend(["--verify", str(args.verify)])
+    else:
+        if not args.safetensors_dir or not args.out:
+            print("[zerolattice pack] Pass --verify <file.zlbin> OR --safetensors-dir <dir> --out <file.zlbin>.", file=sys.stderr)
+            return 2
+        cmd.extend(["--safetensors-dir", str(args.safetensors_dir), "--out", str(args.out)])
+        if args.mtp:
+            cmd.extend(["--mtp", str(args.mtp)])
+        if args.shortlist:
+            cmd.extend(["--shortlist", str(args.shortlist)])
+    return int(subprocess.run(cmd, check=False).returncode)
+
+
 def _cmd_serve(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    backend = getattr(args, "backend", "auto")
+    zlbin = getattr(args, "zlbin", None)
+    model_arg = args.model_opt or args.model_dir
+    if args.model_dir and args.model_opt and args.model_dir != args.model_opt:
+        parser.error(f"Conflicting model arguments: positional={args.model_dir!r} vs --model={args.model_opt!r}.")
+
+    use_cpp = backend == "cpp" or (
+        backend == "auto" and (bool(zlbin) or (bool(model_arg) and str(model_arg).endswith(".zlbin")))
+    )
+    if use_cpp:
+        repo_root = Path(__file__).resolve().parent.parent
+        os.environ.setdefault("LAB_ROOT", str(repo_root))
+        os.environ["ZEROLATTICE_HOST"] = str(args.host)
+        os.environ["ZEROLATTICE_PORT"] = str(args.port)
+        os.environ["ZEROLATTICE_MAX_CTX"] = str(args.max_ctx)
+        os.environ["ZEROLATTICE_KV_MODE"] = str(getattr(args, "kv_mode", "fp8"))
+        if zlbin:
+            os.environ["ZEROLATTICE_ZLBIN"] = str(zlbin)
+        elif model_arg and str(model_arg).endswith(".zlbin"):
+            os.environ["ZEROLATTICE_ZLBIN"] = str(model_arg)
+        if model_arg and not str(model_arg).endswith(".zlbin"):
+            os.environ["ZEROLATTICE_MODEL_DIR"] = str(model_arg)
+        if getattr(args, "cpp_bin", None):
+            os.environ["ZEROLATTICE_CPP_BIN"] = str(args.cpp_bin)
+        if getattr(args, "api_key", None):
+            os.environ["ZEROLATTICE_API_KEY"] = str(args.api_key)
+        from engine_v3.server.app import main as engine_v3_main
+        return int(engine_v3_main())
+
     from zerolattice.server import serve_openai
     model_dir = _resolve_model_arg(parser, args)
     return serve_openai(
@@ -231,9 +314,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    pd = sub.add_parser("doctor", help="Inspect CUDA/sm_120/sm_121/Triton/SafeTensors environment.")
+    pd = sub.add_parser("doctor", help="Inspect C++20 binary, CUDA/sm_120/sm_121, Triton, and SafeTensors environment.")
     pd.add_argument("--clear-triton-cache", action="store_true")
     pd.set_defaults(fn=_cmd_doctor)
+
+    pb = sub.add_parser("build", help="Compile the standalone zero-PyTorch C++20 sm_120a runtime (Ninja/CMake).")
+    pb.add_argument("--cuda-arch", default="120a", help="CUDA architecture target (default: 120a for RTX 5090).")
+    pb.add_argument("--src", default=None, help="Override zerolattice_cpp source path.")
+    pb.add_argument("--build-dir", default=None, help="Override CMake build output directory.")
+    pb.add_argument("-j", "--jobs", type=int, default=None, help="Parallel compile jobs.")
+    pb.set_defaults(fn=_cmd_build)
+
+    ppk = sub.add_parser("pack", help="Pack SafeTensors shards into ZLBN v1 (.zlbin) or verify an existing .zlbin.")
+    ppk.add_argument("--verify", default=None, help="Verify header + FNV-1a64 metadata checksum of an existing .zlbin.")
+    ppk.add_argument("--safetensors-dir", default=None, help="Directory of sharded .safetensors files.")
+    ppk.add_argument("--mtp", default=None, help="Optional mtp_1bit.safetensors path.")
+    ppk.add_argument("--shortlist", default=None, help="Optional NVFP4 shortlist .safetensors path.")
+    ppk.add_argument("--out", default=None, help="Output .zlbin path.")
+    ppk.set_defaults(fn=_cmd_pack)
 
     ps = sub.add_parser("smoke-test", help="Run fast < 2-min codebook + SafeTensors (+ GPU) verification.")
     ps.add_argument("--cpu-only", action="store_true")
@@ -248,8 +346,13 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--skip-verify", action="store_true")
     pe.set_defaults(fn=_cmd_export_safetensors)
 
-    psv = sub.add_parser("serve", help="Start OpenAI-compatible /v1/chat/completions server with SSE streaming & kernel warmup.")
+    psv = sub.add_parser("serve", help="Start OpenAI / Responses / MCP server (C++20 sm_120a engine_v3 or legacy Triton).")
     _add_model_args(psv)
+    psv.add_argument("--backend", choices=("auto", "cpp", "triton"), default="auto")
+    psv.add_argument("--zlbin", default=None, help="Path to packed .zlbin for the zero-PyTorch C++20 runtime.")
+    psv.add_argument("--cpp-bin", default=None, help="Path to zerolattice_server binary (default: zerolattice_cpp/build/zerolattice_server).")
+    psv.add_argument("--kv-mode", choices=("fp8", "zl2"), default="fp8")
+    psv.add_argument("--api-key", default=None, help="Bearer API key for engine_v3 gateway (or set ZEROLATTICE_API_KEY).")
     psv.add_argument("--host", default="127.0.0.1")
     psv.add_argument("--port", type=int, default=8000)
     psv.add_argument("--max-ctx", type=int, default=131072)

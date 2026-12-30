@@ -19,24 +19,25 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install CPU PyTorch and ZeroLattice
+      - name: Install ZeroLattice (zero-PyTorch core + dev)
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu torch
           pip install -e ".[dev]"
 
-      - name: Unit tests (CPU)
+      - name: Unit tests (CPU, zero PyTorch)
         run: pytest -q
 
       - name: Smoke test (CPU codebook + SafeTensors round-trip)
         run: zerolattice smoke-test --cpu-only
 
-      - name: Verify v2 artifacts, JSONs, licenses & sm_120a hygiene
+      - name: Verify v1.0.0 artifacts, JSONs, licenses, Dockerfile & sm_120a hygiene
         run: |
+          set -euo pipefail
           python3 -m json.tool benchmarks.json >/dev/null
           python3 -m json.tool RELEASE_MANIFEST.json >/dev/null
-          test -f llms.txt && test -f CITATION.cff && test -f LICENSE && test -f COMMERCIAL_LICENSE.md && test -f PAPER_LICENSE && test -f reproduce/LICENSE
-          test -f paper/ZeroLattice_Paper_v2.pdf && test -f paper/arxiv_zerolattice_v2.tar.gz && test -f paper/index.html
+          for f in llms.txt CITATION.cff LICENSE COMMERCIAL_LICENSE.md PAPER_LICENSE reproduce/LICENSE paper/ZeroLattice_Paper.pdf paper/arxiv_zerolattice.tar.gz paper/index.html Makefile; do
+            test -f "$f"
+          done
           if grep -rnE "tcgen05|tmem\.ld|tmem\.st" zerolattice_cpp/kernels/ zerolattice_cpp/include/ | grep -vE ':[0-9]+:\s*//'; then
             echo "FAIL: datacenter sm_100 instruction detected!"
             exit 1
@@ -45,7 +46,11 @@ jobs:
             echo "FAIL: --use_fast_math breaks IEEE-exact GDP recurrence!"
             exit 1
           fi
-          echo "OK: v2 artifacts, licenses, and sm_120a hygiene verified"
+          if grep -n "expandable_segments" Dockerfile; then
+            echo "FAIL: expandable_segments breaks CUDA Graphs (Appendix A Landmine #2)!"
+            exit 1
+          fi
+          echo "OK: v1.0.0 artifacts, licenses, Dockerfile, and sm_120a hygiene verified"
 
-      - name: Reproduce v2 verification checks
+      - name: Reproduce verification checks
         run: bash reproduce/verify_all.sh
