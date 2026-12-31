@@ -11,8 +11,9 @@
 [![Paper CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Docs-CC--BY--4.0-lightgrey)](PAPER_LICENSE)
 [![arXiv:2612.47041](https://img.shields.io/badge/arXiv-2612.47041-b31b1b.svg)](https://arxiv.org/abs/2612.47041)
 [![DOI 10.5281/zenodo.25685994](https://zenodo.org/badge/DOI/10.5281/zenodo.25685994.svg)](https://doi.org/10.5281/zenodo.25685994)
+[![X @EncodexLabs](https://img.shields.io/badge/X-@EncodexLabs-050608)](https://x.com/EncodexLabs)
 
-**[Download Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[arXiv:2612.47041](https://arxiv.org/abs/2612.47041)** · **[Read the 13-Page Paper (PDF)](paper/ZeroLattice_Paper.pdf)** · **[HTML5 Web Edition](paper/index.html)** · **[arXiv Bundle](paper/arxiv_zerolattice.tar.gz)** · **[Test Blackwell Kernels in 0.28s](https://github.com/EncodexLabs/zerolattice_test_kernels)** · **[Audit Benchmarks Dataset](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)**
+**[Download Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[arXiv:2612.47041](https://arxiv.org/abs/2612.47041)** · **[Read the 13-Page Paper (PDF)](paper/ZeroLattice_Paper.pdf)** · **[HTML5 Web Edition](paper/index.html)** · **[arXiv Bundle](paper/arxiv_zerolattice.tar.gz)** · **[Test Blackwell Kernels in 0.28s](https://github.com/EncodexLabs/zerolattice_test_kernels)** · **[Audit Benchmarks Dataset](https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks)** · **[Follow @EncodexLabs on X](https://x.com/EncodexLabs)**
 
 **Machine-Readable:** [`llms.txt`](llms.txt) · [`benchmarks.json`](benchmarks.json) · [`RELEASE_MANIFEST.json`](RELEASE_MANIFEST.json)
 
