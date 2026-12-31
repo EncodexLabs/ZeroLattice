@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZeroLattice — 95B Hybrid MoE at 2M Context on One RTX 5090</title>
-  <meta name="description" content="Mistral 5 Nano (95.2B) needs 58 GB in native 4-bit precision, nearly twice a 32 GB RTX 5090. ZeroLattice keeps the entire model in pure VRAM with 0% host offload at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2M-token context residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.">
+  <meta name="description" content="ZeroLattice applies 2.18 bits/weight (2.1773 bpw) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization to mistralai/NemoChonk-Nano-95B-A7B-Preview (95.2B total / 6.7B active), shrinking 58.10 GB native MXFP4 (3.28 tok/s PCIe offload) to 26.79 GiB in 7 pure .safetensors shards and 27.44 GiB packed in VRAM (0% CPU weight offload) at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2.0M-token residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.">
   <meta name="keywords" content="ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference">
   <meta name="author" content="Chafik Moucharaf, Ashish Gupta, Prayush Adhikari">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -13,7 +13,7 @@
   <link rel="alternate" type="text/plain" href="../llms.txt" title="LLM &amp; AI Agent Summary">
   <link rel="alternate" type="application/json" href="../benchmarks.json" title="Verified Benchmark Metrics JSON">
   <link rel="alternate" type="application/json" href="../RELEASE_MANIFEST.json" title="Release Artifacts SHA-256 Manifest">
-  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (13 pp. PDF)">
+  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (14 pp. PDF)">
 
   <!-- Google Scholar / Highwire Citation Meta -->
   <meta name="citation_title" content="ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090">
@@ -30,7 +30,7 @@
   <meta name="citation_pdf_url" content="ZeroLattice_Paper.pdf">
   <meta name="citation_arxiv_id" content="2612.47041">
   <meta name="citation_doi" content="10.5281/zenodo.25685994">
-  <meta name="citation_abstract" content="Mistral 5 Nano (95.2B) needs 58 GB in native 4-bit precision, nearly twice a 32 GB RTX 5090. ZeroLattice keeps the entire model in pure VRAM with 0% host offload at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2M-token context residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.">
+  <meta name="citation_abstract" content="ZeroLattice applies 2.18 bits/weight (2.1773 bpw) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization to mistralai/NemoChonk-Nano-95B-A7B-Preview (95.2B total / 6.7B active), shrinking 58.10 GB native MXFP4 (3.28 tok/s PCIe offload) to 26.79 GiB in 7 pure .safetensors shards and 27.44 GiB packed in VRAM (0% CPU weight offload) at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2.0M-token residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.">
   <meta name="citation_keywords" content="ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference">
 
   <!-- OpenGraph / Social Cards -->
@@ -50,7 +50,7 @@
   <meta name="twitter:image:alt" content="Encodex ZeroLattice release banner: 95B hybrid MoE running on one 32 GB RTX 5090 at 333 tok/s raw decode, 1,830 tok/s code edit, 2.0M context, and 93.3% AIME 2025 with zero PyTorch and 0% host weight offload">
 
   <!-- Dual JSON-LD Graph: ScholarlyArticle + SoftwareSourceCode -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ScholarlyArticle","@id":"https://encodex.ai/zerolattice#paper","headline":"ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090","name":"ZeroLattice","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"datePublished":"2026-12-29","dateModified":"2026-12-29","version":"1.0.0","inLanguage":"en","license":"https://creativecommons.org/licenses/by/4.0/","url":"https://encodex.ai/zerolattice","mainEntityOfPage":"https://encodex.ai/zerolattice","image":"figures/cover_hero.png","identifier":[{"@type":"PropertyValue","propertyID":"arXiv","value":"2612.47041"},{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.25685994"}],"sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://arxiv.org/abs/2612.47041","https://doi.org/10.5281/zenodo.25685994"],"encoding":{"@type":"MediaObject","contentUrl":"ZeroLattice_Paper.pdf","encodingFormat":"application/pdf","name":"ZeroLattice_Paper.pdf"},"keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","description":"Mistral 5 Nano (95.2B) needs 58 GB in native 4-bit precision, nearly twice a 32 GB RTX 5090. ZeroLattice keeps the entire model in pure VRAM with 0% host offload at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2M-token context residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.","isBasedOn":["https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview","https://github.com/EncodexLabs/ZeroLattice"],"about":[{"@type":"Thing","name":"Large language model inference optimization"},{"@type":"Thing","name":"Mixture of Experts quantization"},{"@type":"Thing","name":"Long-context KV cache compression"},{"@type":"Thing","name":"Speculative decoding"}]},{"@type":"SoftwareSourceCode","@id":"https://encodex.ai/zerolattice#software","name":"ZeroLattice","description":"Zero-PyTorch bare-metal C++20/sm_120a inference engine for 95.2B hybrid MoE models at 2.0M single-GPU context on one 32 GB RTX 5090 (332.90 tok/s B=1 graph, 1,745.58 agg B=8, 10,069.7 tok/s 2k prefill, 0% host weight offload).","version":"1.0.0","datePublished":"2026-12-29","dateModified":"2026-12-29","url":"https://encodex.ai/zerolattice","codeRepository":"https://github.com/EncodexLabs/ZeroLattice","downloadUrl":"https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","programmingLanguage":["C++20","CUDA","PTX","Python"],"runtimePlatform":"Linux x86_64, CUDA 13.5, NVIDIA Blackwell sm_120a (RTX 5090 32 GB)","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","license":"https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"releaseNotes":"https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0","image":"figures/cover_hero.png","keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://arxiv.org/abs/2612.47041","https://doi.org/10.5281/zenodo.25685994"]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ScholarlyArticle","@id":"https://encodex.ai/zerolattice#paper","headline":"ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090","name":"ZeroLattice","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"datePublished":"2026-12-29","dateModified":"2026-12-29","version":"1.0.0","inLanguage":"en","license":"https://creativecommons.org/licenses/by/4.0/","url":"https://encodex.ai/zerolattice","mainEntityOfPage":"https://encodex.ai/zerolattice","image":"figures/cover_hero.png","identifier":[{"@type":"PropertyValue","propertyID":"arXiv","value":"2612.47041"},{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.25685994"}],"sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://arxiv.org/abs/2612.47041","https://doi.org/10.5281/zenodo.25685994"],"encoding":{"@type":"MediaObject","contentUrl":"ZeroLattice_Paper.pdf","encodingFormat":"application/pdf","name":"ZeroLattice_Paper.pdf"},"keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","description":"ZeroLattice applies 2.18 bits/weight (2.1773 bpw) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization to mistralai/NemoChonk-Nano-95B-A7B-Preview (95.2B total / 6.7B active), shrinking 58.10 GB native MXFP4 (3.28 tok/s PCIe offload) to 26.79 GiB in 7 pure .safetensors shards and 27.44 GiB packed in VRAM (0% CPU weight offload) at 420 W stock: 320-333 tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, 2.0M-token residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6.","isBasedOn":["https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview","https://github.com/EncodexLabs/ZeroLattice"],"about":[{"@type":"Thing","name":"Large language model inference optimization"},{"@type":"Thing","name":"Mixture of Experts quantization"},{"@type":"Thing","name":"Long-context KV cache compression"},{"@type":"Thing","name":"Speculative decoding"}]},{"@type":"SoftwareSourceCode","@id":"https://encodex.ai/zerolattice#software","name":"ZeroLattice","description":"Zero-PyTorch bare-metal C++20/sm_120a inference engine for 95.2B hybrid MoE models at 2.0M single-GPU context on one 32 GB RTX 5090 (332.90 tok/s B=1 graph, 1,745.58 agg B=8, 10,069.7 tok/s 2k prefill, 0% host weight offload).","version":"1.0.0","datePublished":"2026-12-29","dateModified":"2026-12-29","url":"https://encodex.ai/zerolattice","codeRepository":"https://github.com/EncodexLabs/ZeroLattice","downloadUrl":"https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","programmingLanguage":["C++20","CUDA","PTX","Python"],"runtimePlatform":"Linux x86_64, CUDA 13.5, NVIDIA Blackwell sm_120a (RTX 5090 32 GB)","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","license":"https://github.com/EncodexLabs/ZeroLattice/blob/main/LICENSE","author":[{"@type":"Person","name":"Chafik Moucharaf","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Ashish Gupta","affiliation":{"@type":"Organization","name":"Encodex Research"}},{"@type":"Person","name":"Prayush Adhikari","affiliation":{"@type":"Organization","name":"Encodex Research"}}],"publisher":{"@type":"Organization","name":"Encodex Research","url":"https://encodex.ai/zerolattice"},"releaseNotes":"https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0","image":"figures/cover_hero.png","keywords":"ZeroLattice, Encodex Research, RTX 5090, Blackwell, sm_120a, 95B MoE, hybrid MoE, Mistral 5 Nano, NemoChonk-Nano-95B-A7B-Preview, 2M context, 2-bit KV cache, ZL2, MTP-3 speculative decoding, zero-PyTorch, C++20, CUDA Graphs, HugeTLB, io_uring, SWE-bench Verified, Terminal-Bench 2.0, LiveCodeBench v6, AIME 2025, local LLM inference","sameAs":["https://github.com/EncodexLabs/ZeroLattice","https://github.com/EncodexLabs/zerolattice_test_kernels","https://huggingface.co/EncodexLabs","https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw","https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks","https://arxiv.org/abs/2612.47041","https://doi.org/10.5281/zenodo.25685994"]}]}</script>
 
   <style>
     :root {
@@ -210,8 +210,16 @@
     .meta {
       color: var(--muted);
       font-size: 0.94rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0.9rem;
     }
+    .hero-lead {
+      margin: 0 0 1.25rem;
+      max-width: 78ch;
+      font-size: 0.99rem;
+      line-height: 1.62;
+      color: var(--ink);
+    }
+    .hero-lead strong { color: var(--ink-strong); }
     .hero-frame {
       margin: 1rem 0 1.35rem;
       border-radius: 14px;
@@ -563,7 +571,9 @@
   <div class="topnav-inner">
     <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>ENCODEX &middot; ZEROLATTICE</a>
     <div class="navlinks">
+      <a href="#abstract">Abstract &amp; 2.18 bpw</a>
       <a href="#benchmarks">Benchmarks</a>
+      <a href="#niah-forensic">2.0M NIAH</a>
       <a href="#why">Why ZeroLattice</a>
       <a href="#contributions">Architecture</a>
       <a href="#quickstart">Quickstart</a>
@@ -580,9 +590,10 @@
   <header class="hero">
     <div class="eyebrow-row">
       <span class="pill">Encodex Research &middot; Release v1.0.0</span>
+      <span class="pill pill-muted">2.18 bpw (2.1773 bpw) QuIP# / QTIP 8D VQ</span>
       <span class="pill pill-muted">December 29, 2026</span>
       <span class="pill pill-muted">DOI <a href="https://doi.org/10.5281/zenodo.25685994">10.5281/zenodo.25685994</a></span>
-      <span class="pill pill-muted">0% Host Weight Offload &middot; 420.00 W Stock</span>
+      <span class="pill pill-muted">0% CPU Weight Offload &middot; 420.00 W Stock</span>
     </div>
     <h1>ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090</h1>
     <div class="meta">
@@ -590,6 +601,18 @@
       <a href="mailto:chafik.moucharaf@encodex.ai"><code>chafik.moucharaf@encodex.ai</code></a> &middot;
       Zero-PyTorch C++20 / Blackwell <code>sm_120a</code>
     </div>
+    <p class="hero-lead">
+      <strong>2.18 bits/weight (<code>2.1773 bpw</code>) mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization</strong>
+      (<code>gaussvq8z_256</code> + Randomized Hadamard Transform + 8-column Block-LDLQ on routed MoE experts, keeping high-fragility layers,
+      VIP experts, and dense projections in <code>MXFP4</code>/<code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code>) shrinks
+      <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> (<strong>95.2B total / 6.7B active</strong>) from
+      <strong>58.10&nbsp;GB</strong> native <code>MXFP4</code> (3.28&nbsp;tok/s PCIe offload) to
+      <strong>26.79&nbsp;GiB in 7 pure <code>.safetensors</code> shards</strong> on disk and
+      <strong>27.44&nbsp;GiB total packed in VRAM</strong>
+      (26.52&nbsp;GiB <code>.zlbin</code> base + 0.422&nbsp;GiB shortlist +
+      0.495&nbsp;GiB <code>1.125&nbsp;bpw</code> <code>MTP-3</code> drafter,
+      <strong>0% CPU weight offload</strong>).
+    </p>
 
     <div class="hero-frame">
       <img src="figures/cover_hero.png" alt="Encodex ZeroLattice release banner: 95B hybrid MoE running on one 32 GB RTX 5090 at 333 tok/s raw decode, 1,830 tok/s code edit, 2.0M context, and 93.3% AIME 2025 with zero PyTorch and 0% host weight offload" width="1600" height="900" fetchpriority="high" decoding="async">
@@ -598,7 +621,7 @@
     <div class="cta-row">
       <a class="btn primary" href="https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw">Download Weights (HF)</a>
       <a class="btn primary" href="https://arxiv.org/abs/2612.47041">arXiv:2612.47041</a>
-      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 13-pp. PDF</a>
+      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 14-pp. PDF</a>
       <a class="btn secondary" href="https://github.com/EncodexLabs/ZeroLattice">GitHub Engine (v1.0.0)</a>
       <a class="btn" href="https://github.com/EncodexLabs/zerolattice_test_kernels">Test Kernels (0.28s)</a>
       <a class="btn" href="arxiv_zerolattice.tar.gz">arXiv Bundle</a>
@@ -618,9 +641,9 @@
         <div class="kpi-sub"><strong>1,746</strong> agg B=8 &middot; 2.47 accepted tok/step live SWE</div>
       </div>
       <div class="kpi k-blue">
-        <div class="kpi-label">Single-GPU Context</div>
+        <div class="kpi-label">Single-GPU Residency</div>
         <div class="kpi-val">2.0M tok</div>
-        <div class="kpi-sub">30.7 GiB peak (31,421 MiB) &middot; 3.71&times; KV shrink (<code>ZL2</code>)</div>
+        <div class="kpi-sub">30.68 GiB peak (31,421 MiB) &middot; 3.71&times; KV shrink (<code>ZL2</code>) &middot; <a href="#niah-forensic">forensics</a></div>
       </div>
       <div class="kpi k-amber">
         <div class="kpi-label">AIME / LCB / SWE</div>
@@ -629,6 +652,76 @@
       </div>
     </div>
   </header>
+
+  <section id="abstract">
+    <h2>Abstract &amp; 2.18 bpw / 32 GB Memory Budget</h2>
+    <div class="card">
+      <p style="margin-top:0;">
+        <strong>Abstract.</strong> Mistral 5 Nano (<code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code>, 95.2B total / 6.7B active)
+        occupies <strong>58.10&nbsp;GB</strong> in native <code>MXFP4</code>&mdash;nearly twice the 32&nbsp;GB GDDR7 memory of an RTX 5090&mdash;and
+        spilling weights across PCIe collapses decode to <strong>3.28&nbsp;tok/s</strong>. Yet shrinking the routed
+        Mixture-of-Experts weights alone misses the bigger bottleneck: <strong>87.7% of the bytes read per token are non-MoE</strong>, while Python overhead,
+        KV-cache growth, and recurrent-state rollback stall the GPU. ZeroLattice combines <strong>2.18 bits/weight (<code>2.1773 bpw</code>)
+        mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization</strong> (<code>gaussvq8z_256</code> + Randomized Hadamard Transform +
+        8-column Block-LDLQ on routed MoE experts, keeping high-fragility layers, VIP experts, and dense projections in
+        <code>MXFP4</code>/<code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code>) with a zero-PyTorch C++20/CUDA engine, 2-stream overlap,
+        Cauchy-Schwarz vocabulary screening, 2-bit sparse KV backed by Linux hugepage and NVMe tiers, and exact recurrent rollback.
+      </p>
+      <p style="margin-bottom:0;">
+        On factory-stock <strong>420.00&nbsp;W</strong> clocks with <strong>0% CPU weight offload</strong>, ZeroLattice hits
+        <strong>320&ndash;333&nbsp;tok/s</strong> raw decode (1.58&ndash;1.64&times; vs. <code>llama.cpp</code>),
+        <strong>10k&nbsp;tok/s</strong> prefill, <strong>1,830&nbsp;tok/s</strong> bit-exact code edits,
+        <strong>2.0M-token</strong> single-GPU residency, <strong>93.33%</strong> on <code>AIME 2025</code>,
+        <strong>89.33%</strong> on <code>LiveCodeBench v6</code>, <strong>39/50</strong> first-pass
+        (<strong>41/50</strong> post-retry) on <code>SWE-bench Verified</code>, and <strong>3,382</strong>
+        zero-error requests in a 25-minute soak.
+      </p>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Artifact / Resident Component</th>
+            <th class="num">Size</th>
+            <th>Precision / Recipe</th>
+            <th>Role on 32 GB RTX 5090 (32,607 MiB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Upstream Base (<code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code>)</strong></td>
+            <td class="num">58.10 GB <span class="dim">(54.11 GiB)</span></td>
+            <td>Native <code>MXFP4</code></td>
+            <td>Exceeds 32&nbsp;GB VRAM; PCIe offload collapses decode to 3.28&nbsp;tok/s</td>
+          </tr>
+          <tr>
+            <td><strong>ZeroLattice Disk Checkpoint</strong></td>
+            <td class="num win">26.79 GiB</td>
+            <td><strong>2.18 bpw (<code>2.1773</code>)</strong> QuIP# / QTIP 8D VQ</td>
+            <td><strong>7 pure <code>.safetensors</code> shards</strong> (0 pickles): <code>gaussvq8z_256</code> + RHT + 8-col Block-LDLQ on routed MoE; <code>Block 14</code> + top-16 Zipf VIPs in <code>MXFP4</code>; dense/routers/norms in <code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code></td>
+          </tr>
+          <tr>
+            <td><strong>Packed Base Runtime Slab (<code>.zlbin</code>)</strong></td>
+            <td class="num win">26.52 GiB</td>
+            <td>Aligned GPU single-slab</td>
+            <td>1,704 packed tensors; <strong>0% CPU weight offload</strong>; ~3.5&nbsp;s boot (422.02&nbsp;MiB host RSS)</td>
+          </tr>
+          <tr>
+            <td><strong><code>lm_head</code> Shortlist + <code>MTP-3</code> Drafter</strong></td>
+            <td class="num">0.422 + 0.495 GiB</td>
+            <td><code>NVFP4_g16</code> + <code>1.125 bpw</code> RHT-128</td>
+            <td>On for default <code>FP8</code> &le;128k (0.917&nbsp;GiB); turned off &ge;1.0M to free ~0.92&nbsp;GiB for <code>ZL2</code> KV pages</td>
+          </tr>
+          <tr>
+            <td><strong>Total Packed Weights in VRAM</strong></td>
+            <td class="num win">27.44 GiB</td>
+            <td><strong>0% CPU Weight Offload</strong></td>
+            <td>Leaves ~4.5&nbsp;GiB free KV headroom: <strong>28.11&nbsp;GiB</strong> @ 128k default lossless <code>FP8</code> KV (5,280&nbsp;B/tok) or <strong>31,421&nbsp;MiB (30.68&nbsp;GiB)</strong> peak @ 2.0M opt-in <code>ZL2</code> (1,424&nbsp;B/tok)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="benchmarks">
     <h2>ZeroLattice vs. <code>llama.cpp</code> vs. Native <code>MXFP4</code></h2>
@@ -752,10 +845,119 @@
       </table>
     </div>
     <p class="note">
-      <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> (58.1&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
+      <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> (58.10&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
       <code>&dagger;</code> <code>WikiText-2</code> spans are uncalibrated across engines until rerun on identical token IDs and masks.
-      At <code>chunk=2048</code> post-hotfix (<code>53a841b</code>), <code>NIAH</code> passed 128k/500k/2.0M (single trials at 1M/1.5M missed; unpartitioned <code>3&times;500k</code> passed 1/3 at 31,565&nbsp;MiB), while earlier <code>chunk=1024</code> passed 1.0M verbatim and partitioned <code>3&times;500k</code> 3/3.
+      See <a href="#niah-forensic"><strong>Paper Table 1 &amp; 4-Part NIAH Forensics</strong></a> below for the full residency, <code>[THINK]</code> truncation, OOD top-512 coarse-screen, and <code>Draft+SL</code> decode-jump audit across 128k&ndash;2.0M windows.
       Note: <code>test_engine.cpp</code> times post-<code>[/THINK]</code> emission on <code>code_edit</code>; the separate <code>2,235.13 tok/s</code> number is an exact-continuation verifier replay ceiling (Appendix&nbsp;C).
+    </p>
+  </section>
+
+  <section id="niah-forensic">
+    <h2>Long-Context Residency &amp; NIAH Forensics (Paper Table 1)</h2>
+    <p class="section-lead">
+      Post-hotfix (<code>53a841b</code>, <code>chunk=2048</code>, <code>N=1</code> per window, factory-stock <strong>420.00&nbsp;W</strong>)
+      <code>ZL2</code> residency and single-needle retrieval audit verified directly against <a href="../benchmarks.json"><code>benchmarks.json</code></a>.
+      Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD).
+    </p>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Prompt Window</th>
+            <th class="num">Peak VRAM (MiB)</th>
+            <th class="num">Prefill (tok/s &middot; Est.)</th>
+            <th class="num">Decode (tok/s)</th>
+            <th class="num">Gen Toks</th>
+            <th>Draft+SL</th>
+            <th class="num"><code>ssm_rms</code></th>
+            <th>Retrieval Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>131,072 (128k)</strong></td>
+            <td class="num">29,893</td>
+            <td class="num">7,633.5 <span class="dim">(17s)</span></td>
+            <td class="num">47.97&dagger;</td>
+            <td class="num">67</td>
+            <td>On</td>
+            <td class="num">0.0618</td>
+            <td><strong>Pass</strong> verbatim (<code>ZLAT-V2-128K-5504</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>500,000 (500k)</strong></td>
+            <td class="num">30,417</td>
+            <td class="num">7,071.6 <span class="dim">(71s)</span></td>
+            <td class="num">41.88&dagger;</td>
+            <td class="num">69</td>
+            <td>On</td>
+            <td class="num">0.0586</td>
+            <td><strong>Pass</strong> verbatim (<code>ZLAT-V2-500K-3819</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>1,048,576 (1.0M)</strong></td>
+            <td class="num">30,001</td>
+            <td class="num">6,579.1 <span class="dim">(159s)</span></td>
+            <td class="num">256.53</td>
+            <td class="num">1,024</td>
+            <td>Off</td>
+            <td class="num">0.0625</td>
+            <td><strong>Miss</strong> (<code>chunk=2048</code>): located <code>[log_1m=004838]</code>, hit <code>gen_toks=1024</code> inside <code>[THINK]</code>; <strong>Pass</strong> verbatim @ <code>chunk=1024</code> (105t, 29,743&nbsp;MiB, <code>OMEGA-M08-1M-6429</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>1,572,864 (1.5M)</strong></td>
+            <td class="num">30,715</td>
+            <td class="num">6,132.4 <span class="dim">(256s)</span></td>
+            <td class="num">250.71</td>
+            <td class="num">191</td>
+            <td>Off</td>
+            <td class="num">0.0557</td>
+            <td><strong>Miss</strong> (1.5&times; OOD, <code>N=1</code>): needle page missed top-512 <code>ZL2</code> coarse cutoff (2.08% window); returned wrong fallback UUID (<code>7f3a9c2e-...</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>2,097,152 (2.0M)</strong></td>
+            <td class="num win">31,421 <span class="dim">(30.68 GiB)</span></td>
+            <td class="num win">5,756.0 <span class="dim">(~364s)</span></td>
+            <td class="num win">244.22</td>
+            <td class="num">155</td>
+            <td>Off</td>
+            <td class="num">0.0539</td>
+            <td><strong>Pass</strong> verbatim (2.0&times; OOD, <code>N=1</code>): needle page survived top-512 screen (1.56% window) &rarr; <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code></td>
+          </tr>
+          <tr>
+            <td><strong>3&times;500k Distinct</strong></td>
+            <td class="num">31,565.3 <span class="dim">/ 30,509</span></td>
+            <td class="num">7,101.2&ndash;7,195.8</td>
+            <td class="num">275.4&ndash;279.0</td>
+            <td class="num">&mdash;</td>
+            <td>Off</td>
+            <td class="num">finite</td>
+            <td><strong>1/3</strong> unpartitioned <code>chunk=2048</code> (31,565.3&nbsp;MiB) vs. <strong>3/3</strong> partitioned <code>chunk=1024</code> (<code>reserved_pages=7900</code>, 30,509&nbsp;MiB), 0 leaks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3><span class="num-badge">1</span>5/5 Residency &amp; Numerical Stability</h3>
+        <p>All 5 windows (<code>128k</code>, <code>500k</code>, <code>1.0M</code>, <code>1.5M</code>, <code>2.0M</code>) completed with <strong>0 OOMs</strong>, <strong>0 leaked pages</strong> (<code>zero_page_leak = true</code>), and finite FP32 GDP recurrent states (<code>ssm_rms</code> <code>0.0539&ndash;0.0625</code>), peaking at <strong>31,421&nbsp;MiB (30.68&nbsp;GiB)</strong> at 2,097,152 tokens (~364&nbsp;s prefill).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">2</span>1.0M <code>[THINK]</code> Truncation vs. <code>chunk=1024</code> Pass</h3>
+        <p>In the <code>chunk=2048</code> <code>N=1</code> trial, <code>output_preview</code> confirms the model <strong>actually located the exact buried needle record</strong> (<code>[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...</code>), entered a <code>[THINK]</code> verification loop second-guessing the ~2.2-bit <code>ZL2</code> value, and hit the hard <code>gen_toks = 1024</code> cap before closing <code>[/THINK]</code>. Earlier <code>chunk=1024</code> verification passed 1.0M verbatim in 105 tokens (<code>FINAL_ANSWER: OMEGA-M08-1M-6429</code>, 29,743&nbsp;MiB) and partitioned <code>3&times;500k</code> passed <strong>3/3</strong> (30,509&nbsp;MiB, vs. 1/3 unpartitioned at 31,565.3&nbsp;MiB).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">3</span>1.5M Miss vs. 2.0M Pass (OOD + Top-512 Screen)</h3>
+        <p>Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD). At each decode step, <code>DSA</code> coarse box screening over ~2.2-bit <code>ZL2</code> KV retains only <strong>512 pages (32,768 tokens = 2.08% of 1.5M, 1.56% of 2.0M)</strong>. On <code>N=1</code> single-needle trials, 1.5M's needle page fell below the quantized top-512 cutoff (returning wrong fallback UUID <code>7f3a9c2e-4b81-4d6f-9e27-0a5c8d1f6b42</code>), whereas 2.0M's needle page survived screening and emitted <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code> verbatim.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">4</span>47.97 / 41.88 &rarr; 256.53 / 244.22 tok/s Jump</h3>
+        <p>&dagger;At 128k and 500k, <code>Draft+SL</code> (0.917&nbsp;GiB) were <strong>On</strong>, folding a one-time ~1.5&nbsp;s CUDA Graph recapture into tiny 67&ndash;69-token decode timers (47.97 and 41.88&nbsp;tok/s). At 1.0M&ndash;2.0M, <code>Draft+SL</code> were turned <strong>Off</strong> to free ~0.92&nbsp;GiB VRAM for KV pages, measuring steady non-speculative decode (244.22&ndash;256.53&nbsp;tok/s).</p>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Honest Framing:</strong> The 2.0M milestone proves <strong>single-GPU VRAM residency and numerical stability</strong> on a 32&nbsp;GB card&mdash;<strong>not dependable multi-needle retrieval past 1.0M</strong>.
+      Default lossless <strong><code>FP8</code> KV (&le;128k)</strong> is the recommended profile for reliable retrieval, and multi-needle <strong>RULER</strong> sweeps with stage-by-stage coarse-screen survival logging are planned next work.
     </p>
   </section>
 
@@ -765,11 +967,11 @@
     <div class="grid-3">
       <div class="mini-card">
         <h3><span class="num-badge">1</span>95B Power, Zero Offload</h3>
-        <p>Shrinks 58.1&nbsp;GB native <code>MXFP4</code> into 26.52&nbsp;GiB <code>.zlbin</code> (26.79&nbsp;GiB pure <code>.safetensors</code>, 0 pickles) + 0.495&nbsp;GiB <code>MTP-3</code> so every weight stays on-card at 420.00&nbsp;W.</p>
+        <p>Shrinks 58.10&nbsp;GB native <code>MXFP4</code> via 2.18&nbsp;bpw (<code>2.1773</code>) QuIP#/QTIP 8D VQ into 26.79&nbsp;GiB (7 pure <code>.safetensors</code> shards) and 27.44&nbsp;GiB VRAM packed (0% CPU weight offload) at 420.00&nbsp;W.</p>
       </div>
       <div class="mini-card">
-        <h3><span class="num-badge">2</span>2M Context &amp; Live Swarms</h3>
-        <p><code>ZL2</code> holds 2,097,152 tokens in 30.7&nbsp;GiB peak VRAM, serves 8&ndash;32 shared-100k agents at 868&ndash;966&nbsp;agg tok/s, and cold-reloads 500k KV from NVMe in <strong>114.28&nbsp;ms</strong>.</p>
+        <h3><span class="num-badge">2</span>2.0M Residency &amp; Live Swarms</h3>
+        <p><code>ZL2</code> holds 2,097,152 tokens in 30.68&nbsp;GiB peak VRAM (31,421&nbsp;MiB, 0 leaks), serves 8&ndash;32 shared-100k agents at 868&ndash;966&nbsp;agg tok/s, and cold-reloads 500k KV from NVMe in <strong>114.28&nbsp;ms</strong>.</p>
       </div>
       <div class="mini-card">
         <h3><span class="num-badge">3</span>Radical Reproducibility</h3>
@@ -867,7 +1069,7 @@ git clone https://github.com/EncodexLabs/zerolattice_test_kernels.git</code></pr
       <a href="figures/fig3_memory_and_2m_context.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
         <img src="figures/fig3_memory_and_2m_context.png" alt="ZL2 long-context VRAM residency scaling up to 2.0M tokens and log-scale 500k 3-tier reload latencies" loading="lazy" decoding="async">
       </a>
-      <figcaption><strong>Figure 4.</strong> <code>ZL2</code> long-context residency up to 2.0M tokens (31,421&nbsp;MiB, finite <code>ssm_rms=0.0539</code>; post-hotfix <code>chunk=2048</code> single trials at 1M/1.5M missed, *earlier <code>chunk=1024</code> passed 1.0M and 3&times;500k 3/3) and log-scale 500k 3-tier reload latencies. <a class="fig-pdf" href="figures/fig3_memory_and_2m_context.pdf">[Vector PDF]</a></figcaption>
+      <figcaption><strong>Figure 4.</strong> <code>ZL2</code> long-context residency across all 5 windows up to 2.0M tokens (31,421&nbsp;MiB / 30.68&nbsp;GiB, 0 OOMs, 0 leaked pages, finite <code>ssm_rms=0.0539</code>; post-hotfix <code>chunk=2048</code> single trials missed 1.0M via <code>[THINK]</code> truncation at <code>gen_toks=1024</code> after locating the needle and missed 1.5M at 1.5&times; OOD top-512 screening, while earlier <code>chunk=1024</code> passed 1.0M verbatim and partitioned 3&times;500k 3/3) and log-scale 500k 3-tier reload latencies. <a class="fig-pdf" href="figures/fig3_memory_and_2m_context.pdf">[Vector PDF]</a></figcaption>
     </figure>
     <figure class="fig-card">
       <a href="figures/fig1_throughput_shootout.png" target="_blank" rel="noopener" title="Open full-resolution PNG">
@@ -897,7 +1099,7 @@ git clone https://github.com/EncodexLabs/zerolattice_test_kernels.git</code></pr
         <a href="../benchmarks.json">benchmarks.json (Canonical Metrics)</a>
         <a href="../RELEASE_MANIFEST.json">RELEASE_MANIFEST.json (SHA-256)</a>
         <a href="https://arxiv.org/abs/2612.47041">arXiv:2612.47041 (Preprint)</a>
-        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (13 pp.)</a>
+        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (14 pp.)</a>
         <a href="arxiv_zerolattice.tar.gz">arxiv_zerolattice.tar.gz</a>
         <a href="https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks">HF Dataset (Raw JSONLs)</a>
         <a href="https://github.com/EncodexLabs/ZeroLattice/blob/main/docs/END_TO_END_OPTIMIZATION.md">Optimization Playbook</a>

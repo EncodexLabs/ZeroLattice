@@ -29,150 +29,119 @@ tags:
 
 ![ZeroLattice — 95B on One RTX 5090 at 333 tok/s and 2M Context](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw/resolve/main/cover.png)
 
-# ZeroLattice Benchmarks — Audit Every Single Number (`Apache-2.0`)
+# ZeroLattice Benchmarks — Strict-Provenance Audit Ledger (`Apache-2.0`)
 
-> **Don't trust benchmark marketing screenshots. Inspect every seed, task ID, CI, GDDR7 denominator, and SHA-256 checksum.**
+**Machine-readable telemetry, SHA-256 digests, and full NIAH forensics for ZeroLattice (`v1.0.0`) — running `2.18 bpw` (`2.1773 bpw`) QuIP#/QTIP 8D lattice vector-quantized `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`58.10 GB → 26.79 GiB` pure `.safetensors` / `27.44 GiB` packed runtime, `0%` CPU offload) on `1×` factory-stock `420.00 W` NVIDIA GeForce RTX 5090 (`sm_120a`, `32 GB` GDDR7).**
 
-This dataset is the machine-readable, strict-provenance telemetry and reproducibility ledger for **ZeroLattice (`v1.0.0`)** — Encodex Research's full-stack bare-metal C++20/CUDA inference engine running the **95.2B hybrid MoE `NemoChonk-Nano-95B-A7B-Preview`** with **0% host weight offload** on a single **factory-stock `420.00 W` NVIDIA GeForce RTX 5090 (`32 GB` GDDR7, `sm_120a`)**.
+> **Plain `Apache-2.0` License:** Every JSON, manifest, and benchmark record in this dataset is licensed under plain **`Apache-2.0`** so independent auditors and automated eval pipelines can inspect every seed, task ID, CI, GDDR7 denominator, and failure mode without friction.
 
-### Quick Links — Download, Verify & Reproduce
-
-| Resource | Link | What You Get |
-| :--- | :--- | :--- |
-| **Flagship 95B Weights** | [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) | `26.79 GiB` (7 `safetensors` shards) + `0.495 GiB` `MTP-3` draft head |
-| **Qwen3 Recipes** | [`EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice`](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice) | Verified `Qwen3-30B-A3B` quantization recipes & artifacts |
-| **GitHub Engine (`v1.0.0`)** | [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) | Full C++20/CUDA runtime, `reproduce/` suite, `scripts/pack_zlbin.py` |
-| **arXiv Preprint** | [`arXiv:2612.47041`](https://arxiv.org/abs/2612.47041) | Official arXiv paper page (`cs.NE` / `cs.CL` / `cs.DC`) |
-| **13-Page Paper PDF** | [`ZeroLattice_Paper.pdf`](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [HTML5](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/index.html) | Full architecture, ablations, GDDR7 roofline & Appendix C verifier analysis |
-| **Blackwell Kernels (`0.28s`)** | [`EncodexLabs/zerolattice_test_kernels`](https://github.com/EncodexLabs/zerolattice_test_kernels) | Standalone `sm_120a` CUDA kernel verification harness |
-| **Archival DOI** | [`10.5281/zenodo.25685994`](https://doi.org/10.5281/zenodo.25685994) | Permanent Zenodo citation record (`v1.0.0`) |
+[**Flagship `2.18 bpw` Weights**](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) · [**Qwen3 Recipes**](https://huggingface.co/EncodexLabs/Qwen3-30B-A3B-Instruct-2507-ZeroLattice) · [**GitHub Engine (`v1.0.0`)**](https://github.com/EncodexLabs/ZeroLattice) · [**Blackwell Kernels (`0.28 s`)**](https://github.com/EncodexLabs/zerolattice_test_kernels) · [**arXiv:2612.47041**](https://arxiv.org/abs/2612.47041) · [**14-Page PDF**](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) · [**Live Demo MP4**](https://encodex.ai/media/zerolattice-5090-demo.mp4) · [**Zenodo DOI**](https://doi.org/10.5281/zenodo.25685994)
 
 ---
 
-## Side-by-Side Throughput, Footprint & Systems Comparison (RTX 5090, Stock `420.00 W`)
+## `benchmarks.json` Schema & Verification Commands
 
-All headline runs execute at **factory-stock `420.00 W`** (`mem=13,801 MHz`, no clock lock, `0%` CPU weight offload for ZeroLattice). **`llama.cpp`** baseline: commit `8899c49`, `UD-IQ2_XXS`, `-ngl 999 -fa 1 -np 1 -c 131072` (`F16` KV cache).
+`benchmarks.json` (`schema: "zerolattice.benchmarks.v2"`) is the single machine-readable source of truth feeding all paper tables, figures, and websites:
 
-| Metric | **ZeroLattice (`v1.0.0`, `0%` Offload)** | **`llama.cpp` (`8899c49`, `UD-IQ2_XXS`)** | **Native `MXFP4`** | Notes & Exact Accounting |
-| :--- | ---: | ---: | ---: | :--- |
-| **Model Footprint** | **`26.79 GiB`** (7 shards) / **`27.44 GiB`** packed runtime | Fits `32 GB` (`4.9 GiB` free @ `128k`) | `58.10 GB` (offloaded) | Runtime includes shortlist + **`0.495 GiB` `MTP-3`** (`1.125 bpw`) |
-| **Raw `B=1` Decode (`FP8`)** | **`320.43`** engine / **`332.90`** graph *(best `335.68`)* | `202.98 ± 5.42 tok/s` | `3.28 tok/s` (offloaded) | **`1.58×`** engine / **`1.64×`** graph vs `llama.cpp`; see 4 GDDR7 denominators below |
-| **Prefill (`2k` prompt)** | **`10,069.7 tok/s`** | `4,952.9 tok/s` | — | **`2.03×`** vs `llama.cpp`; `det_max_abs = 0.0` |
-| **Prefill (`32k`, `FP8` KV)** | **`8,669.2 tok/s`** | `4,525.0 tok/s` | — | **`1.92×`** vs `llama.cpp`; `det_max_abs = 0.0` |
-| **Prefill (`32k`, `ZL2` KV)** | **`8,441.7 tok/s`** | — | — | `det_max_abs = 0.0` (exact replay determinism) |
-| **Concurrent `B=4 @ 16k`** | **`882.01 agg tok/s`** | — | — | Multi-request long-context batching on 1 GPU |
-| **Concurrent `B=8` Identical** | **`1,745.58 agg tok/s`** | — | — | Isolated 2-stream overlap: **`+15.2%`** (`B=1`) / **`+18.0%`** (`B=8`), `max_abs = 0.0` |
-| **Live `100k` Swarm (`B=8` / `16` / `32`, `c=1024`)** | **`867.58` / `943.11` / `965.66 agg`** | — | — | At `c=2048`: `790.4` / `918.4` / `945.3 agg`; GPU graph: **`1,512.05 agg`** |
-| **Speculative — Novel** | **`504.64 tok/s`** | — | — | Accepted-only tokens with `0.495 GiB` `MTP-3` |
-| **Speculative — Hard C++ (`DSpark`)** | **`350.74 tok/s`** | — | — | **`+11.9%`** opt-in `DSpark` gain |
-| **Speculative — Prompt-Local Edit (`eq=1`)** | **`1,830.00 tok/s`** | — | — | Post-`[/THINK]` exact match |
-| **Speculative — Live `SWE-bench`** | **`2.47` accepted tok/step** | — | — | Measured across **`295,117` live agent steps** |
-| **Verifier Replay Ceiling (App. C)** | `2,235.13 tok/s` *(upper bound only)* | — | — | Exact-continuation verifier replay ceiling only; not free-form generation (see Appendix C) |
-| **KV Cache Density (`ZL2`)** | **`1,424 B/tok`** (`2.125/2.225 bpw`) | `F16` KV (`-c 131072` tested) | — | **`3.71×` smaller than `FP8`** KV |
-| **Max Single-GPU Residency** | **`2.0M` (`2,097,152` tokens)** in `31,421 MiB` (`30.68 GiB`) | `-c 131072` tested (`F16` KV) | — | `ssm_rms = 0.0539`; `128k` / `500k` / `2.0M` pass; `1M` / `1.5M` single-trial miss |
-
-### Four Analytical GDDR7 Bandwidth Denominators (`332.90 tok/s`, `B=1` `FP8` Graph)
-
-To prevent roofline cherry-picking, `benchmarks.json` reports the **`1,152.0 GB/s`** shortlist-adjusted bandwidth across every standard RTX 5090 denominator (and separately reports the full unshortlisted byte equivalent):
-
-| Denominator | Reference BW | ZeroLattice SL-Adj. Share |
-| :--- | ---: | ---: |
-| **Measured streaming ceiling** | `1,564.9 GB/s` | **`73.6%`** (`82.6%` full-byte equiv.) |
-| **Measured D2D copy** | `1,510.54 GB/s` | **`76.3%`** |
-| **Nominal RTX 5090 spec** | `1,792.0 GB/s` | **`64.3%`** |
-
----
-
-## Complete Public Quality, Head-to-Head Coding & Soak Results
-
-Every seed, problem ID, confidence interval, and scoring script reference is recorded in `benchmarks.json`.
-
-| Benchmark | Split / Protocol | **ZeroLattice (`v1.0.0`)** | **`llama.cpp` (`UD-IQ2_XXS`)** | Key Statistics & Caveats |
-| :--- | :--- | ---: | ---: | :--- |
-| **`AIME 2025`** | `avg@16` (`30×16 = 480`) | **`93.33%`** (`448/480`) | — | `maj@16 = 29/30` (CI **`[83.33%, 99.41%]`**), **`pass@16 = 30/30`** |
-| **`LiveCodeBench v6`** | Hidden `avg@3` (`175×3 = 525`, `19,611` tests) | **`89.33%`** (`469/525`) | — | Cluster 95% CI **`[84.95%, 93.33%]`**, `pass@3 = 161/175`, `maj@3 = 158/175` |
-| **`OpenAI-MRCR`** | `20` items (`≤ 128k`, thr. `0.85`) | **`19/20 (95.0%)`** | — | Paired M08 check: **`18/20`** (`FP8`) vs **`15/20`** (`ZL2`) |
-| **`BFCL v3`** | `300` tool-calling items | **`278/300 (92.7%)`** | — | **`0` JSON parse failures** |
-| **`MATH-500 L5`** | `54`-problem Level-5 slice | **`52/54 (96.3%)`** | — | Verified symbolic grading |
-| **`NIAH` (`ZL2` Long-Context)** | Single-trial needle checks up to `2.0M` | **`128k` / `500k` / `2.0M` pass** | — | `31,421 MiB` (`30.68 GiB`), `ssm_rms = 0.0539`; **`1M` / `1.5M` single-trial miss** |
-| **`SWE-bench Verified`** | `n=50` stratified head-to-head | **`39/50`** (1st) → **`41/50 (82.0%)`** | `42/50 (84.0%)` | 1st-pass: **`1.54×` wall**; post-retry: **`1.28×` wall**, **`1.89×` comp tok/s**, **`92.3%` cache hit**, **`p = 1.0000`** |
-| **`Terminal-Bench 2.0`** | `n=50` stratified head-to-head | `28/50` (`18` TO) | `32/50` (`10` TO) | **`p = 0.2891`**, **`0` non-timeout losses**, **`1.53×` median clean speedup** |
-| **`WikiText-2` PPL** | **Uncalibrated spans** *(methodology note)* | `6.4512` (`16,384t` cold-start) | `6.1252` (`8,184t` warm half) | Native `MXFP4` teacher: **`5.5228`**; `llama.cpp` scores warm half w/ per-chunk BOS (`perplexity.cpp:540,622`) |
-
-### 25-Minute Chaotic Production Soak
-
-| Requests | Gates Passed | Errors | Leaked Pages | Steady VRAM Drift | Peak Temp |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| **`3,382`** | **`10/10`** | **`0`** | **`0`** | **`0.0 MiB`** | **`65.42 °C`** |
-
----
-
-## Built for AI Agents & Automated Evaluation (Copy-Paste Loader)
-
-Machine-readable metadata is published directly at the root of this Hugging Face dataset so coding agents, eval harnesses, and citation indexers can pull canonical figures and checksums without scraping HTML.
-
-### Quick Fetch (`curl`)
+| Top-Level Key | What You Can Audit Inside |
+| :--- | :--- |
+| `hardware` | RTX 5090 (`sm_120a`), `nvidia-open 620.70.10`, `CUDA 13.5.79`, factory-stock `420.00 W` (`mem=13,801 MHz`, `NO -lmc`) |
+| `model` | `95.2B` total / `6.7B` active, `2.1773 bpw`, `26.79 GiB` SafeTensors (`7` shards, `0` pickles), `27.44 GiB` runtime (`26.52 + 0.422 + 0.495`) |
+| `headline_stock_420w` | Raw `B=1` / `B=4` / `B=8` / `100k` swarm, prefill `2k`/`32k`, speculative decode, 4 GDDR7 BW denominators, `llama.cpp` `8899c49` baseline |
+| `quality_and_fidelity` | `aime25_avg16_stock_420w`, `lcb_v6_private_stock_420w`, `swebench_verified_50_head_to_head`, `terminal_bench_2_0_head_to_head`, `mrcr_full_stock_420w`, `niah_full_window_stock_420w`, `dual_profile_kv_comparison`, `wikitext2_16384t_full_vocab`, `exact_zero_causal_ablation_footnote`, `qwen3_30b_cross_arch` |
+| `workstation_coprocessor` | `28 GiB` HugeTLB (`19.72` FP8 / `14.67` ZL2 GB/s), `io_uring O_DIRECT` NVMe (`114.28 ms` cold `500k`) |
+| `soak_25min` | `3,382` requests, `10/10` hard gates, `0` errors, `0` leaked pages, `0.0 MiB` steady VRAM drift, peak `65.42 °C` |
+| `appendix_b_daily_tuned_420w` | Non-headline daily `420 W` tuned profile (`1,669.55 GB/s`, `10/10` live SHA-256 == stock) isolated from headlines |
 
 ```bash
+# 1. Fetch canonical JSONs + llms.txt directly
 BASE="https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main"
-
-curl -fsSL "$BASE/llms.txt" -o llms.txt
 curl -fsSL "$BASE/benchmarks.json" -o benchmarks.json
 curl -fsSL "$BASE/RELEASE_MANIFEST.json" -o RELEASE_MANIFEST.json
+curl -fsSL "$BASE/llms.txt" -o llms.txt
+
+# 2. Verify schema, NIAH records, and local artifact SHA-256 in Python (zero extra deps)
+python3 - <<'PY'
+import hashlib, json
+bm = json.load(open("benchmarks.json"))
+mf = json.load(open("RELEASE_MANIFEST.json"))
+assert bm["schema"] == "zerolattice.benchmarks.v2"
+print("Hardware:", bm["hardware"]["gpu"], "@", bm["hardware"]["power_limit_w"], "W")
+niah = bm["quality_and_fidelity"]["niah_full_window_stock_420w"]
+for w in ("128k", "500k", "1m", "1_5m", "2_0m"):
+    r = niah[w]
+    print(f"  {w:4s}  pass={str(r['passed']):5s}  pp={r['pp_tok_s']:6.1f}  dec={r['dec_tok_s']:6.2f}  gen={r['gen_toks']:4d}  vram={r['peak_vram_mib']:.0f} MiB  leak={not r['zero_page_leak']}")
+print("Manifest artifacts tracked:", len(mf.get("artifacts", {})))
+PY
 ```
-
-### Zero-Dependency Python Loader
-
-```python
-import hashlib
-import json
-import urllib.request
-
-BASE = "https://huggingface.co/datasets/EncodexLabs/ZeroLattice-Benchmarks/resolve/main"
-
-def fetch(name: str) -> bytes:
-    with urllib.request.urlopen(f"{BASE}/{name}") as resp:
-        return resp.read()
-
-benchmarks = json.loads(fetch("benchmarks.json"))
-manifest = json.loads(fetch("RELEASE_MANIFEST.json"))
-llms_txt = fetch("llms.txt").decode("utf-8")
-
-print("Schema:", benchmarks["schema"])
-print("Hardware:", benchmarks["hardware"]["gpu"], "@", benchmarks["hardware"]["power_limit_w"], "W")
-print("Sections:", ", ".join(benchmarks["quality_and_fidelity"].keys()))
-print("Manifest artifacts:", len(manifest["artifacts"]))
-print("llms.txt bytes:", len(llms_txt.encode("utf-8")))
-
-# Verify any downloaded local artifact against RELEASE_MANIFEST.json:
-# digest = hashlib.sha256(open("mtp_1bit.safetensors", "rb").read()).hexdigest()
-# assert digest == manifest["artifacts"]["mtp_1bit.safetensors"]["sha256"]
-```
-
-### File Inventory
-
-| Path | Location | Format | Contents |
-| :--- | :--- | :--- | :--- |
-| **`benchmarks.json`** | This dataset root | JSON | Canonical strict-provenance metrics: all GDDR7 denominators, isolated single-factor ablations, `ZL2` `2.125/2.225 bpw` accounting, problem-clustered `LiveCodeBench v6` CI, `SWE-bench` / `Terminal-Bench 2.0` task IDs & seeds |
-| **`RELEASE_MANIFEST.json`** | This dataset root | JSON | SHA-256 checksums and exact byte sizes for the 7 weight shards, `mtp_1bit.safetensors`, `.zlbin`, reference blobs, compiled binaries, and tokenizer/config metadata |
-| **`llms.txt`** | This dataset root | Plain text | Compact LLM/agent-readable executive summary, caveats, license split, and canonical URLs |
-| **`README.md`** | This dataset root | Markdown | This Hugging Face Dataset Card (`Apache-2.0`) |
-| **`reproduce/results_frozen/`** *(SHA-256 locked)* | [GitHub `EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) | JSON / TXT | **Frozen Initial Python/Triton Archive**: `SUMMARY.json`, `STATISTICS.json`, `ABLATIONS.json`, `HARDWARE_ENERGY.json`, `qwen3_30b_verified.json`, `raw/*`, `SHA256SUMS.txt` |
-
-> **Scope note:** Release `v1.0.0` is text/code-only; the untouched 30-layer Pixtral vision tower ships in place for **`v1.1`**. ZeroLattice credits **QuIP**, **QuIP#**, and **QTIP** for RHT, Block-LDLQ, and 8D vector codebooks.
 
 ---
 
-## License Split & Commercial Licensing
+## Throughput & Systems Summary (Factory-Stock `420.00 W`)
 
-| Component | License |
-| :--- | :--- |
-| **`ZeroLattice-Benchmarks`**, `reproduce/`, `scripts/pack_zlbin.py` | **`Apache-2.0`** |
-| Paper, figures & documentation (`paper/`, `docs/`) | **`CC-BY-4.0`** |
-| Core engine, kernels & quantized weights | **`MITNC-1.0`** + **`Apache-2.0` commercial dual license** |
+Baseline: `llama.cpp` (`8899c49`, `UD-IQ2_XXS`, `2.0625 bpw`, `24.90 GiB` GPU-resident, `27,705 MiB` @ `128k F16 KV`, `0%` CPU offload).
 
-- **Commercial dual licensing:** Contact **`chafik.moucharaf@encodex.ai`**.
-- **Upstream model notice:** Quantized weights remain subject to the Mistral 5 Ecosystem Open-Weight notice (`2026 - Mistral`).
+| Metric | **ZeroLattice (`2.18 bpw`, `0%` Offload)** | **`llama.cpp` (`UD-IQ2_XXS`)** | Notes / Denominators |
+| :--- | ---: | ---: | :--- |
+| **Footprint / Runtime VRAM** | **`26.79 GiB`** (`7` shards) / **`27.44 GiB`** runtime | `24.90 GiB` (`27.71 GiB` @ `128k`) | Native `MXFP4`: `58.10 GB` (`3.28 tok/s` offload); `FP8 <= 128k`: `28.11 GiB` |
+| **Raw `B=1` Decode (`FP8`)** | **`320.43`** engine / **`332.90`** graph *(best `335.68`)* | `202.98 ± 5.42 tok/s` | **`1.64×`** graph; `1,152.0 GB/s` SL-adj = **`73.6%`** of `1,564.9` ceiling / **`76.3%`** of `1,510.54` D2D copy / **`64.3%`** of `1,792` nominal (`82.6%` full-byte equiv.) |
+| **Prefill (`2k` / `32k FP8` / `32k ZL2`)** | **`10,069.7`** / **`8,669.2`** / **`8,441.7 tok/s`** | `4,952.9` / `4,525.0` / — | **`2.03×`** (`2k`) / **`1.92×`** (`32k FP8`); `det_max_abs = 0.0` |
+| **Concurrent `B=4 @ 16k` / `B=8` Graph** | **`882.01`** / **`1,745.58 agg tok/s`** | — | Isolated 2-stream overlap: `+15.2%` `B=1` / `+18.0%` `B=8` (`max_abs = 0.0`) |
+| **Live `100k` Swarm (`B=8`/`16`/`32`, `c=1024`)** | **`867.58`** / **`943.11`** / **`965.66 agg`** | — | GPU graph `B=8`: **`1,512.05 agg tok/s`** |
+| **Speculative (`0.495 GiB` `MTP-3`)** | **`504.64`** novel / **`350.74`** C++ / **`1,830.00`** edit | — | Hard C++ `DSpark` `+11.9%`; edit `eq=1` post-`[/THINK]` (`1,796.91` `ZL2`); **`2.47`** SWE accepted tok/step (`295,117` steps)\* |
+| **25-Min Chaotic Soak** | **`10/10` gates (`3,382` reqs)** | — | `0` errors, `0` leaked pages, `0.0 MiB` steady VRAM drift, peak `65.42 °C` |
+
+\*Appendix C separately logs `2,235.13 tok/s` (`test_w3_w4.cpp`) as an exact-continuation **verifier replay ceiling** (upper bound only), never free-form generation or live editing throughput.
+
+---
+
+## Quality & Agentic Benchmarks (Stock `420.00 W`)
+
+| Benchmark | Split / Protocol | **ZeroLattice (`2.18 bpw`)** | **`llama.cpp` (`UD-IQ2_XXS`)** | Key Stats & Caveats |
+| :--- | :--- | ---: | ---: | :--- |
+| **`AIME 2025`** | `avg@16` (`480` rollouts) | **`93.33%`** (`448/480`) | — | Rollout 95% CI `[90.74%, 95.24%]`; `maj@16 = 29/30` `[83.33%, 99.41%]`; `pass@16 = 30/30` |
+| **`LiveCodeBench v6`** | Hidden `avg@3` (`19,611` tests) | **`89.33%`** (`469/525`) | — | Clustered 95% CI `[84.95%, 93.33%]`; `pass@3 = 161/175`, `maj@3 = 158/175` |
+| **`SWE-bench Verified`** | `n=50` stratified | **`41/50 (82.0%)`** | `42/50 (84.0%)` | `39/50` @ initial `step_limit=50` override → `2/2` truncated resolved @ official `step_limit=250`; `p = 1.0000`, `1.89×` comp tok/s, `1.54×` / `1.28×` gen wall |
+| **`Terminal-Bench 2.0`** | `n=50` stratified | **`28/50`** (`18` TO) | `32/50` (`10` TO) | `p = 0.2891`; **`0` non-timeout wrong-answer losses** (`6/6` `llama`-only wins = ZL timeouts; `2/2` ZL-only clean wins); `1.53×` median speedup (`25` clean pairs) |
+| **`OpenAI-MRCR`** | `<= 128k`, thr. `0.85` | **`19/20 (95.0%)`** | — | `284.31 tok/s` (`max_new=4096`); paired M08 (`max_new=768`): `18/20 FP8` vs `15/20 ZL2` |
+| **`BFCL v3`** | `300` tool-call items | **`278/300 (92.67%)`** | — | `0` JSON parse fails, `10/10` live Tekken v15 tool round-trips |
+| **`MATH-500 L5`** | `54`-problem Level-5 slice | **`52/54 (96.30%)`** | — | Hendrycks/SymPy symbolic grading |
+| **`WikiText-2` PPL** | Uncalibrated spans | `6.4512` (`16,384t` cold) | `6.1252` (`8,184t` warm) | Native `MXFP4` teacher `5.5228`; `llama.cpp` scores warm 2nd-half w/ per-chunk BOS (`perplexity.cpp:540,622`) |
+
+---
+
+## Complete `ZL2` NIAH Forensic Table (`128k` – `2.0M` + `3×500k`)
+
+Exact records from `benchmarks.json["quality_and_fidelity"]["niah_full_window_stock_420w"]` (`chunk=2048` post-hotfix `53a841b`, `N=1` per window, factory-stock `420.00 W`):
+
+| Window | Tokens | `Draft+SL` | Prefill (`tok/s`) | Decode (`tok/s`) | Gen Toks | `ssm_rms` | Peak VRAM | Leaks | Outcome / Forensic Note |
+| :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
+| **`128k`** | `131,072` | `On` | `7,633.5` | `47.97` | `67` | `0.0618` | `29,893 MiB` | `0` | **PASS** verbatim (`FINAL_ANSWER: ZLAT-V2-128K-5504`) |
+| **`500k`** | `500,000` | `On` | `7,071.6` | `41.88` | `69` | `0.0586` | `30,417 MiB` | `0` | **PASS** verbatim (`FINAL_ANSWER: ZLAT-V2-500K-3819`) |
+| **`1.0M`** | `1,048,576` | `Off` | `6,579.1` | `256.53` | `1024` | `0.0625` | `30,001 MiB` | `0` | **MISS** @ `chunk=2048` (`[THINK]` hit `gen_toks=1024` after locating `[log_1m=004838]`); **PASS** verbatim @ `chunk=1024` (`105` tok, `29,743 MiB`, `OMEGA-M08-1M-6429`) |
+| **`1.5M`** | `1,572,864` | `Off` | `6,132.4` | `250.71` | `191` | `0.0557` | `30,715 MiB` | `0` | **MISS** (`1.5×`-OOD beyond `1.0M` trained limit; needle page missed quantized top-512 `ZL2` coarse screen at `N=1`) |
+| **`2.0M`** | `2,097,152` | `Off` | `5,756.0` | `244.22` | `155` | `0.0539` | **`31,421 MiB`** (`30.68 GiB`) | `0` | **PASS** verbatim (`FINAL_ANSWER: HYPER-2M-ZL2-9042`; `2.0×`-OOD needle page survived top-512 screen; `~364 s` prefill) |
+| **`3×500k`** | `1,500,000` (`3` needles) | `Off` | — | `275.4–279.0` | — | finite | `31,565.3` / `30,509 MiB` | `0` | `1/3` unpartitioned (`chunk=2048`); **`3/3` partitioned** (`chunk=1024`, `reserved_pages=7900`) |
+
+### Four Forensic Root Causes (For Dataset Auditors)
+
+1. **`5/5` Residency & Finite Recurrent State:** Every window from `128k` to `2.0M` completed with `0` OOMs, `zero_page_leak=true`, and finite FP32 GDP recurrent state (`ssm_rms 0.0539–0.0625`), peaking at `31,421 MiB` (`30.68 GiB`) at `2,097,152` tokens (`2.78125 GiB` archived `ZL2` KV at `1,424 B/tok`, `3.71×` smaller than `FP8`).
+2. **`1.0M` Miss = `[THINK]` Cap Truncation at `gen_toks=1024`:** `output_preview` records the model locating the exact needle line (`[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...`), entering a `[THINK]` verification loop over the ~2.2-bit `ZL2` value, and exhausting `gen_toks=1024` before closing `[/THINK]`. Earlier `chunk=1024` verification passed `1.0M` verbatim in `105` tokens (`OMEGA-M08-1M-6429`, `29,743 MiB`) and partitioned `3×500k` passed `3/3`.
+3. **`1.5M` Miss vs `2.0M` Pass = `OOD` + `top-512` `ZL2` Coarse Screen at `N=1`:** Mistral 5 Nano is trained to `1.0M` (`1,048,576`) tokens (`1.5M = 1.5×`-OOD, `2.0M = 2.0×`-OOD). DSA coarse screening over ~2.2-bit `ZL2` KV keeps only `512` pages (`32,768` tokens = `2.08%` of `1.5M`, `1.56%` of `2.0M`) per step. With `N=1` trial per window, `1.5M`'s needle page fell below the top-512 cutoff (`7f3a9c2e-...`), while `2.0M`'s needle page survived screening (`HYPER-2M-ZL2-9042`).
+4. **`47.97`/`41.88` → `256.53`/`244.22 tok/s` Decode Jump = `Draft+SL` `On` vs `Off`:** `128k` and `500k` ran with `Draft+SL` (`0.917 GiB`) **On**, folding a one-time ~`1.5 s` CUDA Graph recapture into short `67–69`-token timers (`47.97` / `41.88 tok/s`). `1.0M–2.0M` turned `Draft+SL` **Off** to reclaim ~`0.92 GiB` VRAM for KV pages, measuring steady non-speculative decode (`244.22–256.53 tok/s`).
+
+> **Honest Interpretation:** `2.0M` proves single-GPU VRAM residency and numerical stability on a 32 GB card — **not** dependable multi-needle recall past `1.0M`. Use **default lossless `FP8` KV (`<= 128k`, `28.11 GiB`)** for reliable retrieval; multi-needle RULER sweeps with stage-by-stage survival logging are planned next work.
+
+---
+
+## File Inventory & License Split
+
+| File / Component | License | Role |
+| :--- | :--- | :--- |
+| **`ZeroLattice-Benchmarks`** (`benchmarks.json`, `RELEASE_MANIFEST.json`, `llms.txt`, `README.md`) | **`Apache-2.0`** | Canonical audit ledger, SHA-256 checksums, agent summary |
+| `reproduce/`, `tests/`, `bench/`, `scripts/pack_zlbin.py` (GitHub) | **`Apache-2.0`** | Reproduction scripts, kernel tests, packer, frozen Python/Triton archive (`reproduce/results_frozen/`) |
+| Paper, figures & `docs/` (`paper/`, `docs/`) | **`CC-BY-4.0`** | 14-page technical paper, figures & 6-monograph engineering docs |
+| Core engine, kernels & quantized weights | **`MITNC-1.0`** + **`Apache-2.0` commercial dual** | Commercial dual licensing via **`chafik.moucharaf@encodex.ai`** (`COMMERCIAL_LICENSE.md`); upstream Mistral 5 (`2026 - Mistral`) / Qwen3 (`Apache-2.0`) notices apply |
 
 ---
 

@@ -92,9 +92,30 @@ def main() -> int:
     aime_mci = aime["maj_at_16_wilson_95_ci"]
     aime_rci = aime["wilson_95_ci_rollout"]
     ll_wt2 = ll["wikitext2_ppl"]
+    niah_128k = niah["128k"]
+    niah_500k = niah["500k"]
+    niah_1m = niah["1m"]
+    niah_1_5m = niah["1_5m"]
     niah_2m = niah["2_0m"]
     niah_2m_gib = niah_2m["peak_vram_mib"] / 1024.0
     niah_3x500_unpart = niah["3x500k_distinct"]
+    niah_prior_1m = niah["prior_chunk1024_verified"]["niah_1m_chunk1024"]
+    niah_prior_3x500 = niah["prior_chunk1024_verified"]["niah_3x500k_partitioned_chunk1024"]
+    kv_acc = zl["zl2_cache_accounting"]
+    p_coarse_pages = kv_acc["p_coarse_pages"]
+    p_coarse_tokens = kv_acc["p_coarse_tokens"]
+    p_coarse_1_5m_pct = 100.0 * p_coarse_tokens / niah_1_5m["prompt_len"]
+    p_coarse_2m_pct = kv_acc["p_coarse_frac_at_2m_pct"]
+    draft_sl_gib = round(model["lm_shortlist_gib"], 3) + round(model["mtp_1bit_gib"], 3)
+    est_pp_128k_s = niah_128k["prompt_len"] / niah_128k["pp_tok_s"]
+    est_pp_500k_s = niah_500k["prompt_len"] / niah_500k["pp_tok_s"]
+    est_pp_1m_s = niah_1m["prompt_len"] / niah_1m["pp_tok_s"]
+    est_pp_1_5m_s = niah_1_5m["prompt_len"] / niah_1_5m["pp_tok_s"]
+    est_pp_2m_s = niah["2_0m_est_prefill_s"]
+    unpart_pp_lo = min(s["pp_tok_s"] for s in niah_3x500_unpart["sessions"])
+    unpart_pp_hi = max(s["pp_tok_s"] for s in niah_3x500_unpart["sessions"])
+    unpart_dec_lo = min(s["dec_tok_s"] for s in niah_3x500_unpart["sessions"])
+    unpart_dec_hi = max(s["dec_tok_s"] for s in niah_3x500_unpart["sessions"])
 
     # Dynamic ratios (never hardcode stale multiples)
     b1_eng = zl["raw_b1_fp8_test_engine_stream_tok_s"]
@@ -122,11 +143,13 @@ def main() -> int:
         "at 2M Context on a Single 32 GB RTX 5090"
     )
     meta_desc = (
-        f"Mistral 5 Nano ({model['params_total_b']:.1f}B) needs 58 GB in native 4-bit precision, "
-        f"nearly twice a 32 GB RTX 5090. ZeroLattice keeps the entire model in pure VRAM with "
-        f"0% host offload at {hw['power_limit_w']:.0f} W stock: "
-        f"{b1_eng:.0f}-{b1_graph:.0f} tok/s decode, 10k tok/s prefill, 1,830 tok/s code edits, "
-        f"2M-token context residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6."
+        f"ZeroLattice applies 2.18 bits/weight ({model['moe_bpw']:.4f} bpw) mixed-precision QuIP#/QTIP "
+        f"8D spherical lattice vector quantization to {model['name']} ({model['params_total_b']:.1f}B total / "
+        f"{model['params_active_b']:.1f}B active), shrinking {mx['size_gb']:.2f} GB native MXFP4 "
+        f"({mx['decode_tok_s_2tier_offload']:.2f} tok/s PCIe offload) to {model['safetensors_base_gib']:.2f} GiB "
+        f"in 7 pure .safetensors shards and {model['zlbin_total_gib']:.2f} GiB packed in VRAM (0% CPU weight offload) "
+        f"at {hw['power_limit_w']:.0f} W stock: {b1_eng:.0f}-{b1_graph:.0f} tok/s decode, 10k tok/s prefill, "
+        f"1,830 tok/s code edits, 2.0M-token residency, 93.3% AIME 2025, and 89.3% LiveCodeBench v6."
     )
     og_desc = (
         f"Stock {hw['power_limit_w']:.2f} W RTX 5090: {b1_eng:.2f} engine / {b1_graph:.2f} graph B=1 "
@@ -261,10 +284,11 @@ def main() -> int:
             "fig3_memory_and_2m_context.pdf",
             "ZL2 long-context VRAM residency scaling up to 2.0M tokens and log-scale 500k 3-tier reload latencies",
             (
-                f"<strong>Figure 4.</strong> <code>ZL2</code> long-context residency up to 2.0M tokens "
-                f"({_v(niah_2m['peak_vram_mib'], ',.0f')}&nbsp;MiB, finite "
-                f"<code>ssm_rms={niah_2m['gdp_health']['ssm_rms']:.4f}</code>; post-hotfix <code>chunk=2048</code> single trials at "
-                "1M/1.5M missed, *earlier <code>chunk=1024</code> passed 1.0M and 3&times;500k 3/3) "
+                f"<strong>Figure 4.</strong> <code>ZL2</code> long-context residency across all 5 windows up to 2.0M tokens "
+                f"({_v(niah_2m['peak_vram_mib'], ',.0f')}&nbsp;MiB / {niah_2m_gib:.2f}&nbsp;GiB, 0 OOMs, 0 leaked pages, finite "
+                f"<code>ssm_rms={niah_2m['gdp_health']['ssm_rms']:.4f}</code>; post-hotfix <code>chunk=2048</code> single trials missed "
+                "1.0M via <code>[THINK]</code> truncation at <code>gen_toks=1024</code> after locating the needle and missed 1.5M at "
+                "1.5&times; OOD top-512 screening, while earlier <code>chunk=1024</code> passed 1.0M verbatim and partitioned 3&times;500k 3/3) "
                 "and log-scale 500k 3-tier reload latencies."
             ),
         ),
@@ -343,7 +367,7 @@ git clone {KERNELS_URL}.git"""
   <link rel="alternate" type="text/plain" href="../llms.txt" title="LLM &amp; AI Agent Summary">
   <link rel="alternate" type="application/json" href="../benchmarks.json" title="Verified Benchmark Metrics JSON">
   <link rel="alternate" type="application/json" href="../RELEASE_MANIFEST.json" title="Release Artifacts SHA-256 Manifest">
-  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (13 pp. PDF)">
+  <link rel="alternate" type="application/pdf" href="ZeroLattice_Paper.pdf" title="ZeroLattice Technical Paper (14 pp. PDF)">
 
   <!-- Google Scholar / Highwire Citation Meta -->
   <meta name="citation_title" content="{_esc(title)}">
@@ -540,8 +564,16 @@ git clone {KERNELS_URL}.git"""
     .meta {{
       color: var(--muted);
       font-size: 0.94rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0.9rem;
     }}
+    .hero-lead {{
+      margin: 0 0 1.25rem;
+      max-width: 78ch;
+      font-size: 0.99rem;
+      line-height: 1.62;
+      color: var(--ink);
+    }}
+    .hero-lead strong {{ color: var(--ink-strong); }}
     .hero-frame {{
       margin: 1rem 0 1.35rem;
       border-radius: 14px;
@@ -893,7 +925,9 @@ git clone {KERNELS_URL}.git"""
   <div class="topnav-inner">
     <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>ENCODEX &middot; ZEROLATTICE</a>
     <div class="navlinks">
+      <a href="#abstract">Abstract &amp; 2.18 bpw</a>
       <a href="#benchmarks">Benchmarks</a>
+      <a href="#niah-forensic">2.0M NIAH</a>
       <a href="#why">Why ZeroLattice</a>
       <a href="#contributions">Architecture</a>
       <a href="#quickstart">Quickstart</a>
@@ -910,9 +944,10 @@ git clone {KERNELS_URL}.git"""
   <header class="hero">
     <div class="eyebrow-row">
       <span class="pill">Encodex Research &middot; Release {RELEASE_TAG}</span>
+      <span class="pill pill-muted">2.18 bpw (2.1773 bpw) QuIP# / QTIP 8D VQ</span>
       <span class="pill pill-muted">{DATE_HUMAN}</span>
       <span class="pill pill-muted">DOI <a href="{DOI_URL}">{DOI}</a></span>
-      <span class="pill pill-muted">0% Host Weight Offload &middot; {hw['power_limit_w']:.2f} W Stock</span>
+      <span class="pill pill-muted">0% CPU Weight Offload &middot; {hw['power_limit_w']:.2f} W Stock</span>
     </div>
     <h1>{title}</h1>
     <div class="meta">
@@ -920,6 +955,18 @@ git clone {KERNELS_URL}.git"""
       <a href="mailto:{CONTACT}"><code>{CONTACT}</code></a> &middot;
       Zero-PyTorch C++20 / Blackwell <code>{hw['arch']}</code>
     </div>
+    <p class="hero-lead">
+      <strong>2.18 bits/weight (<code>{model['moe_bpw']:.4f} bpw</code>) mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization</strong>
+      (<code>gaussvq8z_256</code> + Randomized Hadamard Transform + 8-column Block-LDLQ on routed MoE experts, keeping high-fragility layers,
+      VIP experts, and dense projections in <code>MXFP4</code>/<code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code>) shrinks
+      <code>{model['name']}</code> (<strong>{model['params_total_b']:.1f}B total / {model['params_active_b']:.1f}B active</strong>) from
+      <strong>{mx['size_gb']:.2f}&nbsp;GB</strong> native <code>MXFP4</code> ({mx['decode_tok_s_2tier_offload']:.2f}&nbsp;tok/s PCIe offload) to
+      <strong>{model['safetensors_base_gib']:.2f}&nbsp;GiB in 7 pure <code>.safetensors</code> shards</strong> on disk and
+      <strong>{model['zlbin_total_gib']:.2f}&nbsp;GiB total packed in VRAM</strong>
+      ({model['zlbin_base_gib']:.2f}&nbsp;GiB <code>.zlbin</code> base + {model['lm_shortlist_gib']:.3f}&nbsp;GiB shortlist +
+      {model['mtp_1bit_gib']:.3f}&nbsp;GiB <code>{model['mtp_1bit_bpw']:.3f}&nbsp;bpw</code> <code>MTP-3</code> drafter,
+      <strong>0% CPU weight offload</strong>).
+    </p>
 
     <div class="hero-frame">
       <img src="{HERO_IMG}" alt="{_esc(HERO_ALT)}" width="1600" height="900" fetchpriority="high" decoding="async">
@@ -928,7 +975,7 @@ git clone {KERNELS_URL}.git"""
     <div class="cta-row">
       <a class="btn primary" href="{HF_MODEL_URL}">Download Weights (HF)</a>
       <a class="btn primary" href="{ARXIV_URL}">arXiv:{ARXIV_ID}</a>
-      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 13-pp. PDF</a>
+      <a class="btn primary" href="ZeroLattice_Paper.pdf">Download 14-pp. PDF</a>
       <a class="btn secondary" href="{REPO_URL}">GitHub Engine ({RELEASE_TAG})</a>
       <a class="btn" href="{KERNELS_URL}">Test Kernels (0.28s)</a>
       <a class="btn" href="arxiv_zerolattice.tar.gz">arXiv Bundle</a>
@@ -948,9 +995,9 @@ git clone {KERNELS_URL}.git"""
         <div class="kpi-sub"><strong>{zl['raw_b8_fp8_graph_agg_tok_s']:,.0f}</strong> agg B=8 &middot; {swe_zl['spec_stats']['accepted_per_step']:.2f} accepted tok/step live SWE</div>
       </div>
       <div class="kpi k-blue">
-        <div class="kpi-label">Single-GPU Context</div>
+        <div class="kpi-label">Single-GPU Residency</div>
         <div class="kpi-val">2.0M tok</div>
-        <div class="kpi-sub">{niah_2m_gib:.1f} GiB peak ({niah_2m['peak_vram_mib']:,.0f} MiB) &middot; {zl['kv_shrink_ratio']:.2f}&times; KV shrink (<code>ZL2</code>)</div>
+        <div class="kpi-sub">{niah_2m_gib:.2f} GiB peak ({niah_2m['peak_vram_mib']:,.0f} MiB) &middot; {zl['kv_shrink_ratio']:.2f}&times; KV shrink (<code>ZL2</code>) &middot; <a href="#niah-forensic">forensics</a></div>
       </div>
       <div class="kpi k-amber">
         <div class="kpi-label">AIME / LCB / SWE</div>
@@ -959,6 +1006,76 @@ git clone {KERNELS_URL}.git"""
       </div>
     </div>
   </header>
+
+  <section id="abstract">
+    <h2>Abstract &amp; 2.18 bpw / 32 GB Memory Budget</h2>
+    <div class="card">
+      <p style="margin-top:0;">
+        <strong>Abstract.</strong> Mistral 5 Nano (<code>{model['name']}</code>, {model['params_total_b']:.1f}B total / {model['params_active_b']:.1f}B active)
+        occupies <strong>{mx['size_gb']:.2f}&nbsp;GB</strong> in native <code>MXFP4</code>&mdash;nearly twice the 32&nbsp;GB GDDR7 memory of an RTX 5090&mdash;and
+        spilling weights across PCIe collapses decode to <strong>{mx['decode_tok_s_2tier_offload']:.2f}&nbsp;tok/s</strong>. Yet shrinking the routed
+        Mixture-of-Experts weights alone misses the bigger bottleneck: <strong>87.7% of the bytes read per token are non-MoE</strong>, while Python overhead,
+        KV-cache growth, and recurrent-state rollback stall the GPU. ZeroLattice combines <strong>2.18 bits/weight (<code>{model['moe_bpw']:.4f} bpw</code>)
+        mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization</strong> (<code>gaussvq8z_256</code> + Randomized Hadamard Transform +
+        8-column Block-LDLQ on routed MoE experts, keeping high-fragility layers, VIP experts, and dense projections in
+        <code>MXFP4</code>/<code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code>) with a zero-PyTorch C++20/CUDA engine, 2-stream overlap,
+        Cauchy-Schwarz vocabulary screening, 2-bit sparse KV backed by Linux hugepage and NVMe tiers, and exact recurrent rollback.
+      </p>
+      <p style="margin-bottom:0;">
+        On factory-stock <strong>{hw['power_limit_w']:.2f}&nbsp;W</strong> clocks with <strong>0% CPU weight offload</strong>, ZeroLattice hits
+        <strong>{b1_eng:.0f}&ndash;{b1_graph:.0f}&nbsp;tok/s</strong> raw decode ({ratio_b1_eng:.2f}&ndash;{ratio_b1_graph:.2f}&times; vs. <code>llama.cpp</code>),
+        <strong>10k&nbsp;tok/s</strong> prefill, <strong>{sp['code_edit_fp8_test_engine_tok_s']:,.0f}&nbsp;tok/s</strong> bit-exact code edits,
+        <strong>2.0M-token</strong> single-GPU residency, <strong>{aime['avg_pct']:.2f}%</strong> on <code>AIME 2025</code>,
+        <strong>{lcb['avg_pct']:.2f}%</strong> on <code>LiveCodeBench v6</code>, <strong>{swe_init['resolved']}/50</strong> first-pass
+        (<strong>{swe_zl['resolved']}/50</strong> post-retry) on <code>SWE-bench Verified</code>, and <strong>{soak['total_requests']:,}</strong>
+        zero-error requests in a 25-minute soak.
+      </p>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Artifact / Resident Component</th>
+            <th class="num">Size</th>
+            <th>Precision / Recipe</th>
+            <th>Role on 32 GB RTX 5090 ({hw['vram_mib']:,} MiB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Upstream Base (<code>{model['name']}</code>)</strong></td>
+            <td class="num">{mx['size_gb']:.2f} GB <span class="dim">(54.11 GiB)</span></td>
+            <td>Native <code>MXFP4</code></td>
+            <td>Exceeds 32&nbsp;GB VRAM; PCIe offload collapses decode to {mx['decode_tok_s_2tier_offload']:.2f}&nbsp;tok/s</td>
+          </tr>
+          <tr>
+            <td><strong>ZeroLattice Disk Checkpoint</strong></td>
+            <td class="num win">{model['safetensors_base_gib']:.2f} GiB</td>
+            <td><strong>2.18 bpw (<code>{model['moe_bpw']:.4f}</code>)</strong> QuIP# / QTIP 8D VQ</td>
+            <td><strong>7 pure <code>.safetensors</code> shards</strong> (0 pickles): <code>gaussvq8z_256</code> + RHT + 8-col Block-LDLQ on routed MoE; <code>Block 14</code> + top-16 Zipf VIPs in <code>MXFP4</code>; dense/routers/norms in <code>NVFP4</code>/<code>FP8</code>/<code>BF16</code>/<code>FP32</code></td>
+          </tr>
+          <tr>
+            <td><strong>Packed Base Runtime Slab (<code>.zlbin</code>)</strong></td>
+            <td class="num win">{model['zlbin_base_gib']:.2f} GiB</td>
+            <td>Aligned GPU single-slab</td>
+            <td>1,704 packed tensors; <strong>0% CPU weight offload</strong>; ~{zl['boot_to_ready_s']:.1f}&nbsp;s boot ({zl['rss_mib_zl2']:.2f}&nbsp;MiB host RSS)</td>
+          </tr>
+          <tr>
+            <td><strong><code>lm_head</code> Shortlist + <code>MTP-3</code> Drafter</strong></td>
+            <td class="num">{model['lm_shortlist_gib']:.3f} + {model['mtp_1bit_gib']:.3f} GiB</td>
+            <td><code>NVFP4_g16</code> + <code>{model['mtp_1bit_bpw']:.3f} bpw</code> RHT-128</td>
+            <td>On for default <code>FP8</code> &le;128k ({draft_sl_gib:.3f}&nbsp;GiB); turned off &ge;1.0M to free ~0.92&nbsp;GiB for <code>ZL2</code> KV pages</td>
+          </tr>
+          <tr>
+            <td><strong>Total Packed Weights in VRAM</strong></td>
+            <td class="num win">{model['zlbin_total_gib']:.2f} GiB</td>
+            <td><strong>0% CPU Weight Offload</strong></td>
+            <td>Leaves ~4.5&nbsp;GiB free KV headroom: <strong>28.11&nbsp;GiB</strong> @ 128k default lossless <code>FP8</code> KV (5,280&nbsp;B/tok) or <strong>{niah_2m['peak_vram_mib']:,.0f}&nbsp;MiB ({niah_2m_gib:.2f}&nbsp;GiB)</strong> peak @ 2.0M opt-in <code>ZL2</code> (1,424&nbsp;B/tok)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="benchmarks">
     <h2>ZeroLattice vs. <code>llama.cpp</code> vs. Native <code>MXFP4</code></h2>
@@ -1082,10 +1199,119 @@ git clone {KERNELS_URL}.git"""
       </table>
     </div>
     <p class="note">
-      <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> ({mx['size_gb']:.1f}&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
+      <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> ({mx['size_gb']:.2f}&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
       <code>&dagger;</code> <code>WikiText-2</code> spans are uncalibrated across engines until rerun on identical token IDs and masks.
-      At <code>chunk=2048</code> post-hotfix (<code>53a841b</code>), <code>NIAH</code> passed 128k/500k/2.0M (single trials at 1M/1.5M missed; unpartitioned <code>3&times;500k</code> passed {niah_3x500_unpart['passed']} at {niah_3x500_unpart['peak_vram_mib']:,.0f}&nbsp;MiB), while earlier <code>chunk=1024</code> passed 1.0M verbatim and partitioned <code>3&times;500k</code> 3/3.
+      See <a href="#niah-forensic"><strong>Paper Table 1 &amp; 4-Part NIAH Forensics</strong></a> below for the full residency, <code>[THINK]</code> truncation, OOD top-512 coarse-screen, and <code>Draft+SL</code> decode-jump audit across 128k&ndash;2.0M windows.
       Note: <code>test_engine.cpp</code> times post-<code>[/THINK]</code> emission on <code>code_edit</code>; the separate <code>{_v(sp['code_edit_w3_reposuffix_tok_s'], ',.2f')} tok/s</code> number is an exact-continuation verifier replay ceiling (Appendix&nbsp;C).
+    </p>
+  </section>
+
+  <section id="niah-forensic">
+    <h2>Long-Context Residency &amp; NIAH Forensics (Paper Table 1)</h2>
+    <p class="section-lead">
+      Post-hotfix (<code>53a841b</code>, <code>chunk=2048</code>, <code>N=1</code> per window, factory-stock <strong>{hw['power_limit_w']:.2f}&nbsp;W</strong>)
+      <code>ZL2</code> residency and single-needle retrieval audit verified directly against <a href="../benchmarks.json"><code>benchmarks.json</code></a>.
+      Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD).
+    </p>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Prompt Window</th>
+            <th class="num">Peak VRAM (MiB)</th>
+            <th class="num">Prefill (tok/s &middot; Est.)</th>
+            <th class="num">Decode (tok/s)</th>
+            <th class="num">Gen Toks</th>
+            <th>Draft+SL</th>
+            <th class="num"><code>ssm_rms</code></th>
+            <th>Retrieval Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>131,072 (128k)</strong></td>
+            <td class="num">{niah_128k['peak_vram_mib']:,.0f}</td>
+            <td class="num">{niah_128k['pp_tok_s']:,.1f} <span class="dim">({est_pp_128k_s:.0f}s)</span></td>
+            <td class="num">{niah_128k['dec_tok_s']:.2f}&dagger;</td>
+            <td class="num">{niah_128k['gen_toks']}</td>
+            <td>On</td>
+            <td class="num">{niah_128k['gdp_health']['ssm_rms']:.4f}</td>
+            <td><strong>Pass</strong> verbatim (<code>ZLAT-V2-128K-5504</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>500,000 (500k)</strong></td>
+            <td class="num">{niah_500k['peak_vram_mib']:,.0f}</td>
+            <td class="num">{niah_500k['pp_tok_s']:,.1f} <span class="dim">({est_pp_500k_s:.0f}s)</span></td>
+            <td class="num">{niah_500k['dec_tok_s']:.2f}&dagger;</td>
+            <td class="num">{niah_500k['gen_toks']}</td>
+            <td>On</td>
+            <td class="num">{niah_500k['gdp_health']['ssm_rms']:.4f}</td>
+            <td><strong>Pass</strong> verbatim (<code>ZLAT-V2-500K-3819</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>1,048,576 (1.0M)</strong></td>
+            <td class="num">{niah_1m['peak_vram_mib']:,.0f}</td>
+            <td class="num">{niah_1m['pp_tok_s']:,.1f} <span class="dim">({est_pp_1m_s:.0f}s)</span></td>
+            <td class="num">{niah_1m['dec_tok_s']:.2f}</td>
+            <td class="num">{niah_1m['gen_toks']:,}</td>
+            <td>Off</td>
+            <td class="num">{niah_1m['gdp_health']['ssm_rms']:.4f}</td>
+            <td><strong>Miss</strong> (<code>chunk=2048</code>): located <code>[log_1m=004838]</code>, hit <code>gen_toks=1024</code> inside <code>[THINK]</code>; <strong>Pass</strong> verbatim @ <code>chunk=1024</code> ({niah_prior_1m['gen_toks']}t, {niah_prior_1m['telemetry']['peak_vram_mib']:,.0f}&nbsp;MiB, <code>{niah_prior_1m['needle']}</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>1,572,864 (1.5M)</strong></td>
+            <td class="num">{niah_1_5m['peak_vram_mib']:,.0f}</td>
+            <td class="num">{niah_1_5m['pp_tok_s']:,.1f} <span class="dim">({est_pp_1_5m_s:.0f}s)</span></td>
+            <td class="num">{niah_1_5m['dec_tok_s']:.2f}</td>
+            <td class="num">{niah_1_5m['gen_toks']}</td>
+            <td>Off</td>
+            <td class="num">{niah_1_5m['gdp_health']['ssm_rms']:.4f}</td>
+            <td><strong>Miss</strong> (1.5&times; OOD, <code>N=1</code>): needle page missed top-{p_coarse_pages} <code>ZL2</code> coarse cutoff ({p_coarse_1_5m_pct:.2f}% window); returned wrong fallback UUID (<code>7f3a9c2e-...</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>2,097,152 (2.0M)</strong></td>
+            <td class="num win">{niah_2m['peak_vram_mib']:,.0f} <span class="dim">({niah_2m_gib:.2f} GiB)</span></td>
+            <td class="num win">{niah_2m['pp_tok_s']:,.1f} <span class="dim">(~{est_pp_2m_s:.0f}s)</span></td>
+            <td class="num win">{niah_2m['dec_tok_s']:.2f}</td>
+            <td class="num">{niah_2m['gen_toks']}</td>
+            <td>Off</td>
+            <td class="num">{niah_2m['gdp_health']['ssm_rms']:.4f}</td>
+            <td><strong>Pass</strong> verbatim (2.0&times; OOD, <code>N=1</code>): needle page survived top-{p_coarse_pages} screen ({p_coarse_2m_pct:.2f}% window) &rarr; <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code></td>
+          </tr>
+          <tr>
+            <td><strong>3&times;500k Distinct</strong></td>
+            <td class="num">{niah_3x500_unpart['peak_vram_mib']:,.1f} <span class="dim">/ {niah_prior_3x500['peak_vram_mib']:,.0f}</span></td>
+            <td class="num">{unpart_pp_lo:,.1f}&ndash;{unpart_pp_hi:,.1f}</td>
+            <td class="num">{unpart_dec_lo:.1f}&ndash;{unpart_dec_hi:.1f}</td>
+            <td class="num">&mdash;</td>
+            <td>Off</td>
+            <td class="num">finite</td>
+            <td><strong>{niah_3x500_unpart['passed']}</strong> unpartitioned <code>chunk=2048</code> ({niah_3x500_unpart['peak_vram_mib']:,.1f}&nbsp;MiB) vs. <strong>{niah_prior_3x500['passed']}</strong> partitioned <code>chunk=1024</code> (<code>reserved_pages={niah_prior_3x500['reserved_pages']}</code>, {niah_prior_3x500['peak_vram_mib']:,.0f}&nbsp;MiB), 0 leaks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3><span class="num-badge">1</span>5/5 Residency &amp; Numerical Stability</h3>
+        <p>All 5 windows (<code>128k</code>, <code>500k</code>, <code>1.0M</code>, <code>1.5M</code>, <code>2.0M</code>) completed with <strong>0 OOMs</strong>, <strong>0 leaked pages</strong> (<code>zero_page_leak = true</code>), and finite FP32 GDP recurrent states (<code>ssm_rms</code> <code>{niah_2m['gdp_health']['ssm_rms']:.4f}&ndash;{niah_1m['gdp_health']['ssm_rms']:.4f}</code>), peaking at <strong>{niah_2m['peak_vram_mib']:,.0f}&nbsp;MiB ({niah_2m_gib:.2f}&nbsp;GiB)</strong> at 2,097,152 tokens (~{est_pp_2m_s:.0f}&nbsp;s prefill).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">2</span>1.0M <code>[THINK]</code> Truncation vs. <code>chunk=1024</code> Pass</h3>
+        <p>In the <code>chunk=2048</code> <code>N=1</code> trial, <code>output_preview</code> confirms the model <strong>actually located the exact buried needle record</strong> (<code>[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...</code>), entered a <code>[THINK]</code> verification loop second-guessing the ~2.2-bit <code>ZL2</code> value, and hit the hard <code>gen_toks = 1024</code> cap before closing <code>[/THINK]</code>. Earlier <code>chunk=1024</code> verification passed 1.0M verbatim in {niah_prior_1m['gen_toks']} tokens (<code>FINAL_ANSWER: {niah_prior_1m['needle']}</code>, {niah_prior_1m['telemetry']['peak_vram_mib']:,.0f}&nbsp;MiB) and partitioned <code>3&times;500k</code> passed <strong>{niah_prior_3x500['passed']}</strong> ({niah_prior_3x500['peak_vram_mib']:,.0f}&nbsp;MiB, vs. {niah_3x500_unpart['passed']} unpartitioned at {niah_3x500_unpart['peak_vram_mib']:,.1f}&nbsp;MiB).</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">3</span>1.5M Miss vs. 2.0M Pass (OOD + Top-{p_coarse_pages} Screen)</h3>
+        <p>Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD). At each decode step, <code>DSA</code> coarse box screening over ~2.2-bit <code>ZL2</code> KV retains only <strong>{p_coarse_pages} pages ({p_coarse_tokens:,} tokens = {p_coarse_1_5m_pct:.2f}% of 1.5M, {p_coarse_2m_pct:.2f}% of 2.0M)</strong>. On <code>N=1</code> single-needle trials, 1.5M's needle page fell below the quantized top-{p_coarse_pages} cutoff (returning wrong fallback UUID <code>7f3a9c2e-4b81-4d6f-9e27-0a5c8d1f6b42</code>), whereas 2.0M's needle page survived screening and emitted <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code> verbatim.</p>
+      </div>
+      <div class="mini-card">
+        <h3><span class="num-badge">4</span>{niah_128k['dec_tok_s']:.2f} / {niah_500k['dec_tok_s']:.2f} &rarr; {niah_1m['dec_tok_s']:.2f} / {niah_2m['dec_tok_s']:.2f} tok/s Jump</h3>
+        <p>&dagger;At 128k and 500k, <code>Draft+SL</code> ({draft_sl_gib:.3f}&nbsp;GiB) were <strong>On</strong>, folding a one-time ~1.5&nbsp;s CUDA Graph recapture into tiny 67&ndash;69-token decode timers ({niah_128k['dec_tok_s']:.2f} and {niah_500k['dec_tok_s']:.2f}&nbsp;tok/s). At 1.0M&ndash;2.0M, <code>Draft+SL</code> were turned <strong>Off</strong> to free ~0.92&nbsp;GiB VRAM for KV pages, measuring steady non-speculative decode ({niah_2m['dec_tok_s']:.2f}&ndash;{niah_1m['dec_tok_s']:.2f}&nbsp;tok/s).</p>
+      </div>
+    </div>
+    <p class="note">
+      <strong>Honest Framing:</strong> The 2.0M milestone proves <strong>single-GPU VRAM residency and numerical stability</strong> on a 32&nbsp;GB card&mdash;<strong>not dependable multi-needle retrieval past 1.0M</strong>.
+      Default lossless <strong><code>FP8</code> KV (&le;128k)</strong> is the recommended profile for reliable retrieval, and multi-needle <strong>RULER</strong> sweeps with stage-by-stage coarse-screen survival logging are planned next work.
     </p>
   </section>
 
@@ -1095,11 +1321,11 @@ git clone {KERNELS_URL}.git"""
     <div class="grid-3">
       <div class="mini-card">
         <h3><span class="num-badge">1</span>95B Power, Zero Offload</h3>
-        <p>Shrinks {mx['size_gb']:.1f}&nbsp;GB native <code>MXFP4</code> into {model['zlbin_base_gib']:.2f}&nbsp;GiB <code>.zlbin</code> ({model['safetensors_base_gib']:.2f}&nbsp;GiB pure <code>.safetensors</code>, 0 pickles) + {total_mt_gib:.3f}&nbsp;GiB <code>MTP-3</code> so every weight stays on-card at {hw['power_limit_w']:.2f}&nbsp;W.</p>
+        <p>Shrinks {mx['size_gb']:.2f}&nbsp;GB native <code>MXFP4</code> via 2.18&nbsp;bpw (<code>{model['moe_bpw']:.4f}</code>) QuIP#/QTIP 8D VQ into {model['safetensors_base_gib']:.2f}&nbsp;GiB (7 pure <code>.safetensors</code> shards) and {model['zlbin_total_gib']:.2f}&nbsp;GiB VRAM packed (0% CPU weight offload) at {hw['power_limit_w']:.2f}&nbsp;W.</p>
       </div>
       <div class="mini-card">
-        <h3><span class="num-badge">2</span>2M Context &amp; Live Swarms</h3>
-        <p><code>ZL2</code> holds 2,097,152 tokens in 30.7&nbsp;GiB peak VRAM, serves 8&ndash;32 shared-100k agents at {sw['B8_agg_tok_s']:.0f}&ndash;{sw['B32_agg_tok_s']:.0f}&nbsp;agg tok/s, and cold-reloads 500k KV from NVMe in <strong>{cop['tier3_nvme_500k']['cold_reload_ms']:.2f}&nbsp;ms</strong>.</p>
+        <h3><span class="num-badge">2</span>2.0M Residency &amp; Live Swarms</h3>
+        <p><code>ZL2</code> holds 2,097,152 tokens in {niah_2m_gib:.2f}&nbsp;GiB peak VRAM ({niah_2m['peak_vram_mib']:,.0f}&nbsp;MiB, 0 leaks), serves 8&ndash;32 shared-100k agents at {sw['B8_agg_tok_s']:.0f}&ndash;{sw['B32_agg_tok_s']:.0f}&nbsp;agg tok/s, and cold-reloads 500k KV from NVMe in <strong>{cop['tier3_nvme_500k']['cold_reload_ms']:.2f}&nbsp;ms</strong>.</p>
       </div>
       <div class="mini-card">
         <h3><span class="num-badge">3</span>Radical Reproducibility</h3>
@@ -1179,7 +1405,7 @@ git clone {KERNELS_URL}.git"""
         <a href="../benchmarks.json">benchmarks.json (Canonical Metrics)</a>
         <a href="../RELEASE_MANIFEST.json">RELEASE_MANIFEST.json (SHA-256)</a>
         <a href="{ARXIV_URL}">arXiv:{ARXIV_ID} (Preprint)</a>
-        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (13 pp.)</a>
+        <a href="ZeroLattice_Paper.pdf">ZeroLattice_Paper.pdf (14 pp.)</a>
         <a href="arxiv_zerolattice.tar.gz">arxiv_zerolattice.tar.gz</a>
         <a href="{HF_DATASET_URL}">HF Dataset (Raw JSONLs)</a>
         <a href="{REPO_URL}/blob/main/docs/END_TO_END_OPTIMIZATION.md">Optimization Playbook</a>

@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{xcolor}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{cite}
 \usepackage{float}
@@ -55,13 +56,13 @@
 \maketitle
 
 \begin{abstract}
-Mistral~5~Nano is a 95.2B-parameter language model that needs 58\,GB in native 4-bit precision---nearly twice the 32\,GB memory of a consumer RTX~5090. Spilling weights to system RAM collapses speed to 3.3\,tok/s. Yet shrinking the routed Mixture-of-Experts weights alone misses the bigger problem: \textbf{87.7\% of the bytes read per token are non-MoE}, while Python overhead, KV-cache growth, and recurrent-state rollback keep the GPU waiting.
+Mistral~5~Nano (\texttt{mistralai/\allowbreak NemoChonk-\allowbreak Nano-95B-A7B-Preview}, 95.2B total / 6.7B active) occupies 58.10\,GB in native \texttt{MXFP4}---nearly twice a 32\,GB RTX~5090---and PCIe offloading collapses decode to 3.28\,tok/s. Shrinking routed MoE weights alone misses the bigger bottleneck: \textbf{87.7\% of bytes read per token are non-MoE}, while Python overhead, KV growth, and recurrent-state rollback stall the GPU.
 
-We present \textbf{ZeroLattice}, a standalone C++20 and CUDA engine that keeps the entire 95B model inside 32\,GB of VRAM with \textbf{zero host weight offload} under a locked 420\,W power cap. It combines mixed-precision compression with two-stream execution, fast vocabulary screening, 2-bit sparse KV compression backed by Linux hugepage and NVMe tiers, and a compressed speculative drafter with exact recurrent rollback. On stock clocks, ZeroLattice reaches \textbf{320--333\,tok/s} raw decode (\textbf{1.58--1.64$\times$} vs.\ \texttt{llama.cpp}), \textbf{10k\,tok/s} prefill, \textbf{1{,}830\,tok/s} bit-exact code edits, and \textbf{2M-token} single-GPU context residency. Across public benchmarks it scores \textbf{\ZLAIMEAvg\%} on \texttt{AIME~2025}, \textbf{\ZLLCBPrivAvg\%} on \texttt{LiveCodeBench~v6}, resolves \textbf{\ZLSWEInit} first-pass (\textbf{\ZLSWEZL} post-retry) on \texttt{SWE-bench Verified} faster than \texttt{llama.cpp}, and completes \ZLSoakReqs{} zero-error requests in a 25-minute soak. We release the open \texttt{v1.0.0} engine, kernels, weights, and reproducible benchmarks.
+We present \textbf{ZeroLattice}, a standalone C++20/CUDA engine using \textbf{2.18\,bits/weight (2.1773\,bpw) mixed-precision QuIP\#/QTIP 8D spherical lattice vector quantization} (\texttt{gaussvq8z\_256} + Randomized Hadamard Transform + 8-column Block-LDLQ on routed MoE experts; high-fragility layers, VIP experts, and dense projections in \texttt{MXFP4}/\allowbreak\texttt{NVFP4}/\allowbreak\texttt{FP8}/\allowbreak\texttt{BF16}/\allowbreak\texttt{FP32}). This shrinks the 95.2B model from 58.10\,GB native \texttt{MXFP4} to \textbf{26.79\,GiB in 7 pure \texttt{.safetensors} shards} on disk and \textbf{27.44\,GiB total packed in VRAM} (26.52\,GiB \texttt{.zlbin} base + 0.422\,GiB shortlist + 0.495\,GiB 1.125\,bpw \texttt{MTP-3} drafter, \textbf{0\% CPU weight offload}) at a locked 420\,W cap. Pairing 2-stream overlap, Cauchy-Schwarz vocabulary screening, 2-bit sparse KV over hugepage/NVMe tiers, and exact rollback yields \textbf{320--333\,tok/s} raw decode (\textbf{1.58--1.64$\times$} vs.\ \texttt{llama.cpp}), \textbf{10k\,tok/s} prefill, \textbf{1{,}830\,tok/s} bit-exact code edits, \textbf{2.0M-token} residency, \textbf{\ZLAIMEAvg\%} \texttt{AIME~2025}, \textbf{\ZLLCBPrivAvg\%} \texttt{LiveCodeBench~v6}, \textbf{\ZLSWEInit} first-pass (\textbf{\ZLSWEZL} post-retry) \texttt{SWE-bench Verified}, and \ZLSoakReqs{} zero-error soak requests. All \texttt{v1.0.0} code, kernels, weights, and benchmarks are open.
 \end{abstract}
 
 \section{Introduction}
-{\sloppy Open-weight frontier models are rapidly moving beyond simple dense transformers. Mistral~5~Nano (\texttt{NemoChonk-\allowbreak Nano-95B-A7B-Preview})~\cite{mistral2026nemochonk} pairs 32 Gated DeltaProduct (GDP) linear-recurrence layers~\cite{siems2025deltaproduct} with 8 DeepSeek Sparse Attention (DSA) layers~\cite{deepseek2025v32} and 512 shortcut-latent MoE experts (6.7B active parameters). In native \texttt{MXFP4}~\cite{rouhani2023mxfp}, its weights occupy 58.1\,GB---nearly double the 32\,GB GDDR7 memory of an NVIDIA GeForce RTX~5090.\par}
+{\sloppy Open-weight frontier models are rapidly moving beyond simple dense transformers. Mistral~5~Nano (\texttt{mistralai/\allowbreak NemoChonk-\allowbreak Nano-\allowbreak 95B-\allowbreak A7B-\allowbreak Preview})~\cite{mistral2026nemochonk} pairs 32 Gated DeltaProduct (GDP) linear-recurrence layers~\cite{siems2025deltaproduct} with 8 DeepSeek Sparse Attention (DSA) layers~\cite{deepseek2025v32} and 512 shortcut-latent MoE experts (95.2B total / 6.7B active parameters). In native \texttt{MXFP4}~\cite{rouhani2023mxfp}, its weights occupy 58.10\,GB---nearly double the 32\,GB GDDR7 memory of an NVIDIA GeForce RTX~5090.\par}
 
 Running a model of this scale on one desktop GPU hits three walls in sequence:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
@@ -70,11 +71,11 @@ Running a model of this scale on one desktop GPU hits three walls in sequence:
   \item \textbf{Runtime, Memory \& Rollback Overhead.} Python and PyTorch steal over 1.3\,GiB of VRAM, coarse KV page buckets force long batches to scan empty padding, naive cache admission stalls concurrent requests, and rejecting a speculative token corrupts in-place recurrent state.
 \end{enumerate}
 
-\textbf{ZeroLattice} solves these walls together as one co-designed system, from quantized weights and CUDA kernels up through Linux memory tiers. Our work makes six practical contributions:
+{\sloppy\textbf{ZeroLattice} solves these walls together as one co-designed system, starting from \textbf{2.18\,bits/weight (2.1773\,bpw) mixed-precision QuIP\#/QTIP 8D spherical lattice vector quantization} (\texttt{gaussvq8z\_256} + Randomized Hadamard Transform + 8-column Block-LDLQ on routed MoE experts, retaining high-fragility \texttt{Block~14}, top-16 Zipf VIP experts, and dense projections/routers/norms in \texttt{MXFP4}/\allowbreak\texttt{NVFP4}/\allowbreak\texttt{FP8}/\allowbreak\texttt{BF16}/\allowbreak\texttt{FP32}). That recipe shrinks \texttt{mistralai/\allowbreak NemoChonk-\allowbreak Nano-95B-A7B-Preview} from 58.10\,GB native \texttt{MXFP4} (3.28\,tok/s PCIe offload) to \textbf{26.79\,GiB in 7 pure \texttt{.safetensors} shards} on disk and \textbf{27.44\,GiB total packed in VRAM} (26.52\,GiB \texttt{.zlbin} base + 0.422\,GiB shortlist + 0.495\,GiB 1.125\,bpw \texttt{MTP-3} drafter, \textbf{0\% CPU weight offload}, leaving ${\sim}4.5$\,GiB free VRAM for KV cache). Above these quantized weights, our work makes six practical systems contributions:\par}
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt]
   \item \textbf{2-Stream Parallel Overlap:} Exploiting residual independence in Mistral~5~Nano's blocks lets routed experts run alongside mixers and shared experts inside CUDA Graphs, yielding significant bit-exact speedups (\S\ref{sec:arch}).
   \item \textbf{Fast Vocabulary Screening:} A lightweight 4-bit draft pass prunes over 99.9\% of the 262k vocabulary before exact FP8 rescoring, nearly halving output-head latency with zero host sync (\S\ref{sec:shortlist}).
-  \item \textbf{2-Bit Sparse KV \& 2M Context:} Rotating and vector-quantizing keys, values, and indexer keys cuts KV size by 3.71$\times$---fitting \textbf{2M tokens} on one 32\,GB card while keeping lossless FP8 default up to 128k (\S\ref{sec:kv}).
+  \item \textbf{2-Bit Sparse KV \& 2.0M Residency:} Rotating and vector-quantizing keys, values, and indexer keys cuts KV size by 3.71$\times$---achieving \textbf{2.0M-token} single-GPU VRAM residency and numerical stability on one 32\,GB card while keeping lossless \texttt{FP8} default up to 128k for reliable retrieval (\S\ref{sec:kv}).
   \item \textbf{Speculative Drafting with Exact Rollback:} A 0.495\,GiB compressed native drafter plus suffix lookup keeps candidate branches in scratch buffers so rejected tokens never corrupt recurrent state (\S\ref{sec:spec}).
   \item \textbf{Zero-PyTorch C++20 Runtime:} Removing Python from the inference path reclaims 1.3\,GiB of VRAM, cuts boot time to ${\sim}3.5$\,s, and exposes scheduler fixes that dramatically boost live multi-user swarms (\S\ref{sec:roofline}).
   \item \textbf{3-Tier Linux Memory Hierarchy:} Pinned \texttt{HugeTLB} RAM swaps and direct \texttt{io\_uring} NVMe slabs recover 500k-token contexts in milliseconds while isolating CPU sidecars onto a separate chiplet (\S\ref{sec:tier3}, Appendix~\ref{app:linux}).
@@ -169,33 +170,41 @@ Because 2-bit quantization softens verbatim copying (\texttt{MRCR} 15/20 vs.\ 18
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.88\textwidth]{figures/fig3_memory_and_2m_context.pdf}
-  \caption{\textbf{A.} Peak \texttt{nvidia-smi} VRAM for \texttt{ZL2} (1{,}424\,B/tok) up to 2M tokens (\ZLNIAHTwoMVram\,MiB) and 3$\times$500k sessions, showing draft+shortlist ON/OFF settings across post-hotfix \texttt{chunk=2048} runs (*earlier \texttt{chunk=1024} verification passed 1.0M verbatim and partitioned 3$\times$500k 3/3). \textbf{B.} Matched 500k reload latencies across memory tiers (log scale).}
+  \caption{\textbf{A.} Peak \texttt{nvidia-smi} VRAM for \texttt{ZL2} (1{,}424\,B/tok) across all 5 windows up to 2.0M tokens (\ZLNIAHTwoMVram\,MiB / 30.68\,GiB, 0 OOMs, 0 leaked pages) and 3$\times$500k sessions, showing \texttt{Draft+SL} ON/OFF across post-hotfix \texttt{chunk=2048} runs (*1.0M missed via \texttt{[THINK]} truncation at \texttt{gen\_toks=1024} after locating the needle; earlier \texttt{chunk=1024} passed 1.0M verbatim and partitioned 3$\times$500k 3/3; 1.5M missed at 1.5$\times$ OOD top-512 screening). \textbf{B.} Matched 500k reload latencies across memory tiers (log scale).}
   \label{fig:memory}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Post-hotfix (\texttt{53a841b}, \texttt{chunk=2048}, stock 420.00\,W) \texttt{ZL2} long-context residency and single-needle retrieval runs. Mistral~5~Nano specifies a 1M advertised window; 2.0M tests 2$\times$ out-of-range residency and numerical stability. Decode jumps at 1M because draft+shortlist were turned off.}
+\setlength{\tabcolsep}{3.8pt}
+\caption{Post-hotfix (\texttt{53a841b}, \texttt{chunk=2048}, $N{=}1$ per window, stock 420.00\,W) \texttt{ZL2} long-context residency and single-needle retrieval runs. Mistral~5~Nano's trained context ceiling is 1.0M tokens (1.5M = 1.5$\times$ OOD; 2.0M = 2.0$\times$ OOD). All 5 windows completed with 0 OOMs, \texttt{zero\_page\_leak=true}, and finite FP32 recurrences (\texttt{ssm\_rms} 0.0539--0.0625).}
 \label{tab:niah}
-\begin{tabularx}{\textwidth}{@{}l r r r r c r c@{}}
+\begin{tabularx}{\textwidth}{@{}l r r r r c r >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Prompt Tokens} & \textbf{Peak MiB} & \textbf{Prefill tok/s} & \textbf{Est.\ PP Time} & \textbf{Decode tok/s} & \textbf{Draft+SL} & \textbf{\texttt{ssm\_rms}} & \textbf{Retrieval} \\
+\textbf{Prompt Tokens} & \textbf{Peak MiB} & \textbf{Prefill} & \textbf{Est.\ PP} & \textbf{Decode} & \textbf{Draft+SL} & \textbf{\texttt{ssm\_rms}} & \textbf{Retrieval (\texttt{gen\_toks})} \\
 \midrule
-131{,}072 (128k) & 29{,}893 & 7{,}633.5 & 17\,s & 47.97$^\dagger$ & On & 0.0618 & Pass \\
-500{,}000 (500k) & 30{,}417 & 7{,}071.6 & 71\,s & 41.88$^\dagger$ & On & 0.0586 & Pass \\
-1{,}048{,}576 (1.0M) & 30{,}001 & 6{,}579.1 & 159\,s & 256.53 & Off & 0.0625 & Miss$^*$ \\
-1{,}572{,}864 (1.5M) & 30{,}715 & 6{,}132.4 & 256\,s & 250.71 & Off & 0.0557 & Miss \\
-\textbf{2{,}097{,}152 (2.0M)} & \textbf{31{,}421} & \textbf{5{,}756.0} & \textbf{\ZLNIAHTwoMPrefillS\,s} & \textbf{244.22} & Off & 0.0539 & \textbf{Pass} (155t) \\
-3$\times$500k distinct & 31{,}565 & 7{,}101--7{,}196 & 70\,s ea. & 275--279 & Off & finite & 1/3$^*$ \\
+131{,}072 (128k) & 29{,}893 & 7{,}633.5 & 17\,s & 47.97$^\dagger$ & On & 0.0618 & Pass verbatim (67t) \\
+500{,}000 (500k) & 30{,}417 & 7{,}071.6 & 71\,s & 41.88$^\dagger$ & On & 0.0586 & Pass verbatim (69t) \\
+1{,}048{,}576 (1.0M) & 30{,}001 & 6{,}579.1 & 159\,s & 256.53 & Off & 0.0625 & Miss: \texttt{[THINK]} cap (1{,}024t)$^*$ \\
+1{,}572{,}864 (1.5M) & 30{,}715 & 6{,}132.4 & 256\,s & 250.71 & Off & 0.0557 & Miss: 1.5$\times$ OOD top-512 (191t)$^\ddagger$ \\
+\textbf{2{,}097{,}152 (2.0M)} & \textbf{31{,}421} & \textbf{5{,}756.0} & \textbf{\ZLNIAHTwoMPrefillS\,s} & \textbf{244.22} & Off & 0.0539 & \textbf{Pass}: 2.0$\times$ OOD (155t) \\
+3$\times$500k distinct & 31{,}565.3 & 7{,}101--7{,}196 & 70\,s ea. & 275.4--279.0 & Off & finite & 1/3 unpart.\ / 3/3 part.$^*$ \\
 \bottomrule
 \end{tabularx}
 \vspace{2pt}
-{\footnotesize $^\dagger$128k/500k ran \texttt{spec=True}, folding ${\sim}1.5$\,s CUDA Graph recapture into 67--69-token timers. $^*$Earlier \texttt{chunk=1024} passed 1.0M verbatim (\texttt{OMEGA-M08-1M-6429}, 29{,}743\,MiB) and partitioned 3$\times$500k 3/3 (30{,}509\,MiB). All runs logged zero page leaks and finite recurrences.}
+{\footnotesize $^\dagger$128k/500k kept \texttt{Draft+SL} (0.917\,GiB) ON, folding a one-time ${\sim}$1.5\,s CUDA Graph recapture into 67--69-token timers; 1.0M--2.0M turned \texttt{Draft+SL} OFF to free ${\sim}$0.92\,GiB VRAM for KV pages. $^*$At 1.0M (\texttt{chunk=2048}), the model located \texttt{[log\_1m=004838]} then hit \texttt{gen\_toks=1024} inside \texttt{[THINK]}; earlier \texttt{chunk=1024} passed 1.0M verbatim in 105 tokens (\texttt{OMEGA-M08-1M-6429}, 29{,}743\,MiB) and partitioned 3$\times$500k 3/3 (\texttt{reserved\_pages=7900}, 30{,}509\,MiB). $^\ddagger$1.5M ($N{=}1$) fell below the top-512 \texttt{ZL2} coarse cutoff (emitting fallback UUID \texttt{7f3a9c2e-...}); 2.0M survived and emitted \texttt{HYPER-2M-ZL2-9042} verbatim.}
 \end{table*}
 
-Table~\ref{tab:niah} and Figure~\ref{fig:memory} demonstrate a key milestone: \textbf{2{,}097{,}152 tokens}---double Mistral's advertised 1M window---fit inside \ZLNIAHTwoMVram\,MiB of a single 32\,GB card with stable FP32 recurrences (\texttt{ssm\_rms}=0.0539) and verbatim recall on the 2.0M prompt. For context, our \texttt{llama.cpp} run tested \texttt{-c 131072} with 4.9\,GiB unused. Single post-hotfix trials at 1.0M and 1.5M missed retrieval (and unpartitioned 3$\times$500k passed 1/3). Because default coarse screening retains only 512 pages (\textbf{1.56\%} of a 2M prompt), adding stage-by-stage survival logging to RULER multi-needle sweeps~\cite{hsieh2024ruler} is the sharpest next step for ultra-long recall.
+\paragraph{Forensic Breakdown of Table~\ref{tab:niah} (Why 1.0M/1.5M Missed While 2.0M Passed).}
+Inspecting the raw \texttt{benchmarks.json} traces across all five windows (Figure~\ref{fig:memory}, Table~\ref{tab:niah}) explains four distinct effects:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt]
+  \item \textbf{5/5 Residency \& Numerical Stability:} All 5 windows (128k, 500k, 1.0M, 1.5M, and 2.0M) completed on one 32\,GB RTX~5090 with \textbf{0 OOMs}, \textbf{0 leaked pages} (\texttt{zero\_page\_leak=true}), and finite FP32 GDP recurrent states (\texttt{ssm\_rms} 0.0539--0.0625), peaking at \textbf{\ZLNIAHTwoMVram\,MiB (30.68\,GiB)} at 2{,}097{,}152 tokens (${\sim}$\ZLNIAHTwoMPrefillS\,s prefill). For context, our \texttt{llama.cpp} run tested \texttt{-c 131072} with 4.9\,GiB unused.
+  \item \textbf{1.0M \texttt{[THINK]} Truncation (\texttt{chunk=2048}, $N{=}1$) vs.\ Verbatim \texttt{chunk=1024} Pass:} {\sloppy In the \texttt{chunk=2048} single trial, \texttt{output\_preview} shows the model \emph{actually located the exact buried needle record} (\texttt{[log\_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL\_AUDIT\_KEY=...}), entered a \texttt{[THINK]} verification loop second-guessing the ${\sim}$2.2-bit \texttt{ZL2} value, and hit the hard \texttt{gen\_toks=1024} cap before closing \texttt{[/THINK]}---scoring \texttt{MISS} due to output truncation. Earlier \texttt{chunk=1024} verification passed 1.0M verbatim in 105 tokens (\texttt{FINAL\_ANSWER: OMEGA-M08-1M-6429}, 29{,}743\,MiB) and partitioned 3$\times$500k passed \textbf{3/3} (30{,}509\,MiB, vs.\ 1/3 unpartitioned \texttt{chunk=2048} at 31{,}565.3\,MiB).\par}
+  \item \textbf{1.5M Miss vs.\ 2.0M Pass (1.5$\times$/2.0$\times$ OOD + Top-512 \texttt{ZL2} Coarse Filter at $N{=}1$):} Mistral~5~Nano's trained context ceiling is \textbf{1.0M tokens} (1.5M = 1.5$\times$ OOD; 2.0M = 2.0$\times$ OOD). At each decode step, DSA coarse box screening over ${\sim}$2.2-bit \texttt{ZL2} KV retains only \textbf{512 pages} (32{,}768 tokens = \textbf{2.08\%} of 1.5M and \textbf{1.56\%} of 2.0M). On $N{=}1$ single-needle trials, the 1.5M needle page fell below the quantized top-512 cutoff (returning a wrong fallback UUID, \texttt{7f3a9c2e-...}), whereas the 2.0M needle page survived top-512 screening and emitted \texttt{FINAL\_ANSWER: HYPER-2M-ZL2-9042} verbatim.
+  \item \textbf{47.97 / 41.88 $\rightarrow$ 256.53 / 244.22\,tok/s Decode Jump:} At 128k and 500k, \texttt{Draft+SL} (0.917\,GiB) were \textbf{On}, folding a one-time ${\sim}$1.5\,s CUDA Graph recapture into tiny 67--69-token decode timers; at 1.0M--2.0M, \texttt{Draft+SL} were turned \textbf{Off} to free ${\sim}$0.92\,GiB VRAM for KV pages, measuring steady non-speculative decode (244.22--256.53\,tok/s).
+\end{enumerate}
+\textbf{Honest Framing:} The 2.0M run proves \textbf{single-GPU VRAM residency and numerical stability} on a 32\,GB card---not dependable multi-needle retrieval past 1.0M. Default lossless \textbf{\texttt{FP8} KV ($\le 128\text{k}$)} is the recommended profile for reliable retrieval, and multi-needle RULER sweeps~\cite{hsieh2024ruler} with stage-by-stage coarse-screen survival logging are planned next work.
 
 \subsection{Speculative Drafting \& Exact GDP Rollback}
 \label{sec:spec}
@@ -268,7 +277,7 @@ Native \texttt{MXFP4} (2-tier offload) & 54.11 & 3.28 & -- / -- (8k: 232) & -- &
 \texttt{SWE-bench}~\cite{jimenez2024swebench} & 50-task, 1st pass (\texttt{lim=50}) & \ZLSWEInit{} (\ZLSWEInitPct\%) & \texttt{llama}: \ZLSWELL{} (\ZLSWELLPct\%) & Diff \ZLSWEInitDiff\,pp \ZLSWEInitDiffCI, $p{=}\ZLSWEInitP$; 1.54$\times$ gen wall \\
 \texttt{SWE-bench}~\cite{jimenez2024swebench} & 50-task, +2 retries (\texttt{lim=250}) & \textbf{\ZLSWEZL{} (\ZLSWEZLPct\%)} & \texttt{llama}: \ZLSWELL{} (\ZLSWELLPct\%) & Diff \ZLSWERetryDiff\,pp \ZLSWERetryDiffCI, $p{=}\ZLSWEP$; 1.28$\times$ gen wall \\
 \texttt{T-Bench 2.0}~\cite{terminalbench2025} & 50-task, 16 cats (\texttt{harbor}) & \ZLTBZL{} (\ZLTBZLPct\%, 18 TO) & \texttt{llama}: \ZLTBLL{} (\ZLTBLLPct\%, 10 TO) & Diff \ZLTBDiff\,pp \ZLTBDiffCI, $p{=}\ZLTBP$; \ZLTBMedianSpeedup$\times$ med.\ clean$^*$ \\
-\texttt{NIAH} (\texttt{ZL2}) & 128k/500k/1M/1.5M/2.0M & 3/5 pass (\textbf{2.0M pass}) & \ZLNIAHTwoMVram\,MiB @ 2.0M & Finite \texttt{ssm\_rms}; 1M/1.5M miss (Table~\ref{tab:niah}) \\
+\texttt{NIAH} (\texttt{ZL2}) & 128k--2.0M ($N{=}1$) & 5/5 res., 3/5 pass (\textbf{2.0M}) & \ZLNIAHTwoMVram\,MiB (30.68\,GiB) & 0 leaks; 1.0M \texttt{[THINK]} cap (\texttt{c=1024} pass), 1.5M 1.5$\times$ OOD top-512 miss (Table~\ref{tab:niah}) \\
 \bottomrule
 \multicolumn{5}{@{}p{\dimexpr\textwidth-2\tabcolsep\relax}@{}}
 {\scriptsize $^*$Zero non-timeout wrong-answer losses to \texttt{llama.cpp}: all 6/6 \texttt{llama}-only \texttt{Terminal-Bench 2.0} wins were \texttt{AgentTimeoutError}s in ZeroLattice; across 25 clean \texttt{both\_pass} pairs, ZeroLattice finished faster on 17/25 (\ZLTBMedianSpeedup$\times$ median speedup). \emph{Internal CI Smoke Test (16/82 dev-overlap, excluded from headlines):} C++20 non-spec 76/82, spec 75/82.} \\
@@ -388,11 +397,13 @@ Release \texttt{v1.0.0} supports text and code on 170-SM \texttt{sm\_120a} GPUs,
 
 \vspace{-4pt}
 \paragraph{Conclusion.}
-Running a 95B language model completely inside one 32\,GB consumer GPU no longer requires slow PCIe offloading. By removing Python, tackling the 87.7\% non-MoE byte wall, overlapping independent streams, protecting recurrent state during speculation, and pairing VRAM with Linux hugepage and NVMe tiers, ZeroLattice achieves \textbf{320--333\,tok/s} decode, \textbf{10k\,tok/s} prefill, \textbf{1{,}830\,tok/s} code edits, faster real-world \texttt{SWE-bench} solving than \texttt{llama.cpp}, \textbf{2M-token} single-GPU context residency, and \textbf{3{,}382} zero-error soak requests at a locked 420\,W cap. Frontier long-context AI now fits comfortably on one desktop card.
+Running a 95B language model completely inside one 32\,GB consumer GPU needs no PCIe offloading. Removing Python, tackling the 87.7\% non-MoE byte wall, overlapping streams, protecting recurrent state during speculation, and pairing VRAM with hugepage and NVMe tiers yields \textbf{320--333\,tok/s} decode, \textbf{10k\,tok/s} prefill, \textbf{1{,}830\,tok/s} code edits, faster real-world \texttt{SWE-bench} solving than \texttt{llama.cpp}, \textbf{2.0M-token} residency, and \textbf{3{,}382} zero-error soak requests at 420\,W. Frontier long-context AI now fits on one desktop card.
 
 \clearpage
+{\sloppy
 \bibliographystyle{plain}
 \bibliography{refs}
+}
 
 \clearpage
 \appendix

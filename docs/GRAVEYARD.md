@@ -1,5 +1,11 @@
 # Negative Results & Killed Hypotheses (`GRAVEYARD.md` — `G001–G055`)
 
+> **30-Second Summary**
+> - **What this ledger preserves:** All **`55` tested-and-killed engineering hypotheses (`G001–G055`)** measured on real RTX 5090 (`sm_120a`) hardware during the build of our `2.18 bpw` (`27.44 GiB` VRAM, `0%` offload) engine — every KL delta, latency regression, and failure mechanism left intact.
+> - **Top quantization traps:** Pooled `w2` Block-LDLQ poisoned sparse `ClampedReLU²` experts (`G002`, `+0.18–0.20` `lastKL`/block), unhealed `NVFP4` hurt `DSA`/`shared_w2` (`G003`, `G029`, `G031`), and sub-2-bit DP collapsed on sealed coding tests (`G009`).
+> - **Top Blackwell `sm_120a` kernel traps:** Consumer RTX 5090 lacks `sm_100` `tcgen05`/`TMEM` (`G001`), `PDL` (`griddepcontrol`) cost `-3.8 to -4.1 tok/s` (`G048`), `cublasLt` `OUTER_VEC_32F` fails on CUDA 13.5 (`G045`), and large global LUTs / wrong split-K or warp counts starved SMs (`G016`, `G026`, `G033`, `G050–G053`).
+> - **Why Dual-Profile KV (`FP8` default vs opt-in `ZL2`) exists (`G049`):** `~2.2-bit` `ZL2` (`1,424 B/tok`) enables `2.0M` single-GPU residency (`31,421 MiB`), but blurs verbatim `MRCR` (`15/20` vs `FP8` `18/20`) and shows `1M+` single-needle sensitivity — locking lossless `FP8` (`<= 128k`) as the production default.
+
 > Every hypothesis we tested and **killed on real RTX 5090 (`sm_120a`) measurements** — preserved transparently so the systems community never wastes another GPU-hour rediscovering the same dead ends.
 
 *(Sanitized public edition generated directly from our engineering ledger. Internal task numbers and host-private paths omitted; all measured deltas, KL shifts, and latencies preserved verbatim.)*

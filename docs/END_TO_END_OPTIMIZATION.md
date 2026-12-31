@@ -1,5 +1,11 @@
 # End-to-End Optimization — Universal Linux AI Workstation Playbook
 
+> **30-Second Summary**
+> - **What this playbook covers:** A hardware-portable 9-phase Linux optimization guide and 14 permanent OS/GPU landmines for turning any single-GPU workstation (`32 GB` RTX 5090 up to `96 GB` RTX PRO 6000) into a deterministic inference appliance.
+> - **Quantization & VRAM baseline:** Fits a `95.2B` hybrid MoE at **`2.18 bpw`** (`27.44 GiB` packed VRAM, `0%` CPU offload) inside a `420.00 W` longevity cap (`<= 65 °C`), pairing default lossless **`FP8` KV (`<= 128k`)** with opt-in **`ZL2` KV (`1,424 B/tok`, `500k–2.0M` & swarms)**.
+> - **Whole-machine wins beyond GPU kernels:** Headless Linux + zero-PyTorch C++20 reclaims `+1.3–2.7 GiB` VRAM, `28 GiB HugeTLB` surges DDR4 swaps `3.41×` to `19.72 GB/s`, `io_uring O_DIRECT` reloads cold `500k` NVMe slabs in `114.28 ms`, and `CCD1` co-processors (`W1–W10`) offload non-matrix work at `0.0 MiB` GPU VRAM.
+> - **Strict benchmark hygiene:** Keeps stock `420.00 W` clocks (`NO -lmc`) for all public headlines while isolating the UUID-keyed daily efficiency profile (`15,401 MHz`, `1,669.55 GB/s`, `10/10` SHA-256 parity) to Appendix B.
+
 > The hardware-portable blueprint for turning **any** Linux GPU workstation — from a single `32 GB` RTX 5090 (`64 GB` DDR4) to a **`96 GB` RTX PRO 6000 Blackwell (`256 GB` DDR5)** or multi-GPU node — into a deterministic, maxed-out inference appliance at `$0/token`.
 > **Companion:** [`MODEL_ADAPTATION_GUIDE.md`](MODEL_ADAPTATION_GUIDE.md) handles swapping the **model** (~10% plug-in). This guide handles maxing out the **whole machine** from bare metal up.
 
@@ -38,12 +44,12 @@ Eliminate Python/PyTorch from the hot path (`422 MiB` RSS, `3.0–3.5 s` boot, `
 ### Phase 6 — 3-Tier Memory (`VRAM → HugeTLB RAM → Direct NVMe`)
 - `HugeTLB 2 MiB` pool (`~40–50%` of `MemTotal`): `mmap(MAP_HUGETLB)` → `cudaHostRegister(<=1 GiB)` → `IORING_REGISTER_BUFFERS(<=1 GiB)` → **`19.72 GB/s` FP8 (`3.41×`) / `14.67 GB/s` ZL2 (`2.79×`)**.
 - Safety cage: `/dev/shm` `~3%`, `OverlayFS tmpfs` `~10%`, `zstd zram` `~12.5%` (`page-cluster=0`, `swappiness=100`), `OOMScoreAdjust=-900`, `sandbox.slice` (`AllowedCPUs=<CCD1>`).
-- Tier-3 NVMe: pre-allocated fixed `10 GiB` raw uncompressed slabs on `M.2_1` with `io_uring O_DIRECT` + `LMDB` → **`114.29 ms` (`6.49 GB/s`)** cold `500k` reload.
+- Tier-3 NVMe: pre-allocated fixed `10 GiB` raw uncompressed slabs on `M.2_1` with `io_uring O_DIRECT` + `LMDB` → **`114.28 ms` (`6.49 GB/s`)** cold `500k` reload.
 
 ### Phase 7 — `CCD1` CPU Co-Processor Stack (`W1–W10`, `0.0 MiB` VRAM for `W8–W10`)
 - **`W1`** 3-Zone prompt boundary (`99.41%` diff hit, `25.1×`)
-- **`W2`** `io_uring O_DIRECT` fixed NVMe slabs + idle warmup (`114.29 ms` cold `500k`)
-- **`W3`** `RepoSuffixStore` (`12.39 B/tok`, `0.02 µs`) + `HotSAM` (`0.28 µs`) → `2,235.13 tok/s` cross-file (`eq=1`)
+- **`W2`** `io_uring O_DIRECT` fixed NVMe slabs + idle warmup (`114.28 ms` cold `500k`)
+- **`W3`** `RepoSuffixStore` (`12.39 B/tok`, `0.02 µs`) + `HotSAM` (`0.28 µs`) → `2,235.13 tok/s` exact-continuation verifier replay ceiling (`test_w3_w4.cpp`, `eq=1`)
 - **`W4`** GPU vocab bitmask (`0.40 µs` CPU, `1.86 µs` GPU) → `567.04 tok/s` JSON Jump-Forward (`3.29×`); Python `llguidance` Tekken V15 (`20.92 µs` median)
 - **`W5`** Raw-buffer `XXH3_128`/`BLAKE3` (`0.155 ms` C++ / `0.057 ms` Py for `1M` tok)
 - **`W6`** 4-slot `OverlayFS-on-tmpfs` + `bwrap --unshare-net` (`12.2–15.9 ms` launch, `0.23 ms` reset)

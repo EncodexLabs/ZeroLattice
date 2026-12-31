@@ -1,5 +1,11 @@
 # How We Built ZeroLattice — The `M01 → M09` Engineering Story
 
+> **30-Second Summary**
+> - **What this log covers:** The chronological `M01 → M09` engineering build that turned `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`95.2B` total / `6.7B` active) from a Windows Python/Triton prototype into a standalone zero-PyTorch C++20 `sm_120a` inference engine on one `32 GB` RTX 5090.
+> - **Quantization & VRAM budget:** Mixed-precision **QuIP#/QTIP** 8D lattice quantization (`2.18 bpw` / `2.1773 bpw` exact, `gaussvq8z_256`) shrinks the `58.10 GB` native `MXFP4` model to `26.79 GiB` pure `.safetensors` (`0` pickles) and **`27.44 GiB` packed VRAM** (`0%` CPU weight offload, `~4.5 GiB` KV headroom).
+> - **Headline speed & quality (stock `420.00 W`):** Reached **`332.90 tok/s`** raw `B=1` decode (`1.64×` vs `llama.cpp`), **`10,069.7 tok/s`** `2k` prefill, **`1,830.00 tok/s`** bit-exact code edits, and a **`10/10` 25-minute chaotic soak** (`3,382` requests, `0` errors, `0` leaks).
+> - **Dual-Profile KV (`FP8` vs `ZL2`):** Defaults to lossless **`FP8` KV (`5,280 B/tok`, `<= 128k`)** for daily coding/retrieval and switches to opt-in **`ZL2` rotated sparse KV (`1,424 B/tok`, `3.71×` smaller)** for `500k–2.0M` residency (`31,421 MiB` peak) and shared-`100k` swarms.
+
 This is the chronological, numbers-first engineering log of turning a single consumer **NVIDIA GeForce RTX 5090 (`32 GB` GDDR7, `420 W` longevity cap) + Ryzen 9 5950X (`16C/32T`) + `64 GB` DDR4 (`3000 MT/s`) + CPU-direct NVMe (`M.2_1`)** into a zero-PyTorch `95.2B` hybrid-MoE inference appliance serving **`2.0M` context** at `$0/token`.
 
 ---

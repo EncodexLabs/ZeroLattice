@@ -1,5 +1,11 @@
 # ZeroLattice — End-to-End Architecture Walkthrough
 
+> **30-Second Summary**
+> - **What this doc covers:** Every stage of the inference stack from `2.18 bpw` (`2.1773 bpw` exact) `.safetensors` → `.zlbin` packing to 2-stream `sm_120a` CUDA graphs, 3-tier memory, speculative verification, and the OpenAI/Responses/MCP gateway.
+> - **Exact VRAM slab (`27.44 GiB` total, `0%` CPU offload):** `26.52 GiB` packed base weights + `0.422 GiB` `NVFP4_g16` Cauchy-Schwarz `lm_head` shortlist (`0.259 ms`, `KL_FP64 = 3.25e-12`) + `0.495 GiB` `1.125 bpw` RHT-128 `MTP-3` drafter fit in one 256B-aligned GDDR7 slab (`422.02 MiB` host RSS, `~3.5 s` boot).
+> - **2-stream execution & exact rollback:** Overlapping `MoE || (Mixer + Shared)` inside CUDA graphs yields isolated `+15.2%` (`B=1`) and `+18.0%` (`B=8`) speedups (`max_abs = 0.0`), paired with non-mutating 3-Householder GDP speculative rollback (`23–112 µs` replay, `slot0_mutation = 0.0`).
+> - **Dual-Profile KV & 3-tier storage:** Default lossless **`FP8` KV (`5,280 B/tok`, `<= 128k`)** preserves verbatim coding/tool accuracy; opt-in **`ZL2` KV (`1,424 B/tok`, `3.71×` smaller)** scales to `2.0M` residency (`31,421 MiB`), backed by `28 GiB HugeTLB` (`19.72 GB/s`) and `io_uring O_DIRECT` NVMe (`114.28 ms` cold `500k` reload).
+
 From raw open-weight `.safetensors` packing down to `sm_120a` CUDA graphs, 3-tier `VRAM → HugeTLB → io_uring NVMe` memory, `MTP-3` speculative verification, `W1–W10` CPU co-processors, and OpenAI / Responses / MCP streaming.
 
 ```text

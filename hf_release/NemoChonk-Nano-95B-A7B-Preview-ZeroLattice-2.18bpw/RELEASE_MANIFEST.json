@@ -142,8 +142,8 @@
       "sha256": "83d9b6f098f1da9840ca3e0a673ee0a5541b16680d058f7c62c37b1dd52fff50"
     },
     "llms.txt": {
-      "bytes": 7638,
-      "sha256": "b45ab600ff1a544a61f5f07291f2f0d068c101d3480baa5c507f55cb3679c476"
+      "bytes": 13301,
+      "sha256": "8bd763cd8f324059caa0f840e2d9603a3aebccd33a1a69b52cf587437e8417dc"
     },
     "CITATION.cff": {
       "bytes": 1389,
@@ -166,20 +166,20 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 17056,
-      "sha256": "c02eac7a1b03a94304d46dd0d6da3707da29758cc2361246215bebb9d51210e4"
+      "bytes": 23750,
+      "sha256": "603a3839acb3a601859115fcb764c91c4ec9d433d5b7e7e5b585b066c054dff7"
     },
     "paper/ZeroLattice_Paper.pdf": {
-      "bytes": 407324,
-      "sha256": "3ce21d84137fe6e1499202cf81871834370461d42b7e2f1a7a9d88bb4ccb896e"
+      "bytes": 414328,
+      "sha256": "8eb1927662b797d20b8089fa8cd0549344ec3a192e318684ea293631ee3eb898"
     },
     "paper/arxiv_zerolattice.tar.gz": {
-      "bytes": 207274,
-      "sha256": "1c6ada23d7f4b92ed4731742c29fa643c1d7a24974d251778d92728f0476a03a"
+      "bytes": 208807,
+      "sha256": "1e07a6afa5a2503ed8f5f9961d5f49e313700fdac3f55d8bcd7cfc1376b04f66"
     },
     "paper/index.html": {
-      "bytes": 53392,
-      "sha256": "54fcf679518dbd30150ac7823d3c962877f4a28f4d552d53c1b5b2b77dd1627d"
+      "bytes": 67870,
+      "sha256": "1d32a19dca1df44242713695dcf86575762d39cfb4ed1251ef5a527560659708"
     },
     "paper/generated/metrics.tex": {
       "bytes": 3509,
@@ -194,28 +194,28 @@
       "sha256": "41243f1d7eb12c8140931e9e6e8cec3e9a33a7b991ca05a3e47eabae588f912d"
     },
     "docs/END_TO_END_OPTIMIZATION.md": {
-      "bytes": 10102,
-      "sha256": "9dc764d464275354cb711e1c2b6a892c6451c988909c833d6ecc05be8da0660f"
+      "bytes": 11273,
+      "sha256": "018a836b3b2851c727672b685e4c2959d9b8540dd6f94627960eff6351eae87a"
     },
     "docs/HOW_WE_BUILT_IT.md": {
-      "bytes": 9894,
-      "sha256": "a11cf4e93274918500ca62b4484ff4d559159ce0f1afadf329964dbe96d7e1ad"
+      "bytes": 11107,
+      "sha256": "d133fd48ad2ad468ab6ea6d1fee9f28140060b687ad706f2763e87d84e339c83"
     },
     "docs/ARCHITECTURE_END_TO_END.md": {
-      "bytes": 8485,
-      "sha256": "b0d663b50ca95133d91d0ac9e3b9080e695df0bf0917959b64a83d63ad755fd3"
+      "bytes": 9717,
+      "sha256": "939f7289b91519e1ac96f6992e8627faa323ea7b247ad043d49eb1dbfe683cd4"
     },
     "docs/ROOFLINE_FORENSICS.md": {
-      "bytes": 5728,
-      "sha256": "9d4dd97e4b4029fd845365cf5dc5494436e2c1fd26717c0c403007b9520852ab"
+      "bytes": 6991,
+      "sha256": "fc1ef52db7c1436d569e9834626878baa1929463fa8f2d2ba925ca1f0525ac82"
     },
     "docs/GRAVEYARD.md": {
-      "bytes": 30341,
-      "sha256": "67c09757d56c254955d21588f4b5d95d0784d4ca2496309264969387f1a2e7ce"
+      "bytes": 31583,
+      "sha256": "a274f47d8cfd123c4c5832d466399c0ad650d9c9aa1434f0b8c865cba5df2fae"
     },
     "docs/MODEL_ADAPTATION_GUIDE.md": {
-      "bytes": 4481,
-      "sha256": "93d75a3968c9984bacc1d524fc0901819eed245f94742f5f313978f4bce914d8"
+      "bytes": 5695,
+      "sha256": "ffbcf2e10dfba888a9356dc1c1565da5b5402e9dd3840240067a813bd6e7d874"
     }
   },
   "milestone_ledger_summary": {

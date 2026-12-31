@@ -1,5 +1,11 @@
 # Model Adaptation Guide — The Exact ~10% That Changes Per New Model
 
+> **30-Second Summary**
+> - **What this guide covers:** How to onboard a new sparse MoE, hybrid-SSM, or dense Transformer onto ZeroLattice by writing only a **~200–300 line (~10%) adapter** while reusing 85%–90% of the quantization, `sm_120a` C++20 runtime, 3-tier memory, and OpenAI/MCP chassis unchanged.
+> - **Proven compression recipe (`2.18 bpw` / `27.44 GiB` VRAM):** Combine `RHT-128` + `gaussvq8z_256` + Zipf Hot-VIP pinning with a 15-second Trap #31 probe (`w2` Block-LDLQ vs 3-gain RTN), keeping routers, norms, recurrent gates, and sparse indexers in `BF16`/`FP32` and sensitive dense/attention pathways in `FP8`/`NVFP4`.
+> - **Dual-Profile KV & speculative portability:** Reuse default lossless **`FP8` KV (`<= 128k`)** for verbatim accuracy and opt-in **`ZL2` rotated KV (`1,424 B/tok`)** for long-context residency/swarms, plus compressed native `MTP` (`~0.5–0.7 GiB`) or `RepoSuffixStore`/`HotSAM` with non-mutating recurrent rollback (`slot0_mutation = 0.0`).
+> - **Half-day onboarding gate:** Scan headers, implement the 6 touchpoints, compute fresh Hessians (never reuse stale ones), and pass the parity wall (`WikiText-2` KLD, `AIME25`, `LCB v6`, `BFCL v3`, `NIAH`, `0%` weight offload).
+
 Roughly **85%–90%** of ZeroLattice is a permanent, model-agnostic chassis. Onboarding a new sparse MoE, hybrid-SSM, or Transformer family requires editing only a **~10% model adapter** (~200–300 lines), leaving core `sm_120a` kernels, 3-tier memory, speculative verification, and the OpenAI/MCP gateway untouched.
 
 ---
