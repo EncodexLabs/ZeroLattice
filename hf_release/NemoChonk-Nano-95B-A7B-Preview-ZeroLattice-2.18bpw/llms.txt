@@ -1,6 +1,6 @@
 # ZeroLattice — llms.txt
 
-> Heavily quantized (`2.18 bpw`, `2.1773 bpw` exact) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization (`gaussvq8z_256` + RHT + Block-LDLQ) + bare-metal zero-PyTorch C++20 inference (`sm_120a`) running `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano: `95.2B` total / `6.7B` active hybrid MoE), shrinking `58.10 GB` native `MXFP4` to `26.79 GiB` across `7` pure `.safetensors` shards on disk (`0` pickles) and **`27.44 GiB` packed in GDDR7 VRAM with `0%` CPU weight offload** on one 32 GB RTX 5090 at factory-stock `420.00 W` — `332.90 tok/s` B=1 decode, `10,069.7 tok/s` prefill, `1,830.00 tok/s` code edits, and `2.0M`-token single-GPU VRAM residency.
+> Standalone zero-PyTorch C++20 inference engine (`sm_120a`) and `2.18 bpw` (`2.1773 bpw` exact) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization for `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano: `95.2B` total / `6.7B` active hybrid MoE), shrinking `58.10 GB` native `MXFP4` to `26.79 GiB` across `7` pure `.safetensors` shards on disk (`0` pickles) and **`27.44 GiB` packed in GDDR7 VRAM with `0%` CPU weight offload** on one 32 GB RTX 5090 at factory-stock `420.00 W` — `332.90 tok/s` B=1 decode, `10,069.7 tok/s` prefill, `1,830.00 tok/s` code edits, and up to `2.0M`-token single-GPU context residency.
 
 ## Identity & Links
 - Product / Release: Encodex ZeroLattice `v1.0.0` (date: `2026-12-29`; roadmap: `v1.1` Pixtral vision tower)
@@ -17,9 +17,10 @@
 - arXiv Bundle: https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/arxiv_zerolattice.tar.gz
 - DOI: https://doi.org/10.5281/zenodo.25685994
 - Machine-Readable Files: `llms.txt` · `benchmarks.json` · `RELEASE_MANIFEST.json`
+- Technical Monographs (`docs/`): `HOW_WE_BUILT_IT.md`, `ARCHITECTURE_END_TO_END.md`, `END_TO_END_OPTIMIZATION.md`, `ROOFLINE_FORENSICS.md` (`nsys`/`ncu` roofline profiling), `MODEL_ADAPTATION_GUIDE.md`, `GRAVEYARD.md` (`G001-G055`)
 - BibTeX key: `moucharaf2026zerolattice` (version `1.0.0`)
 
-## Target Model, Quantization & Exact 32 GB VRAM Budget
+## Model Overview, Quantization & 32 GB VRAM Budget
 - Base model: `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano: `95.2B` total / `6.7B` active; `40` blocks / `72` sublayers: `32` Gated Delta Product recurrent + `8` Dynamic Sparse Attention NoPE + `28` MoE blocks x `512` shortcut-latent experts, `top-10` routed; `1,048,576`-token trained context limit).
 - Quantization method: `2.18 bpw` (`2.1773 bpw` exact) mixed-precision vector quantization built on QuIP / QuIP# / QTIP — Randomized Hadamard Transform (RHT) + 8-col Block-LDLQ (`w1`) / 3-gain RTN (`w2`) + 8D spherical lattice codebook (`gaussvq8z_256`) on routed MoE experts; block `B14` full native `MXFP4` + `15` MoE blocks' top-16 Zipf VIP experts in `MXFP4` + `NVFP4`/`FP8`/`BF16`/`FP32` dense/routers/norms/attention.
 - Exact-zero ablation: Retired exact-zero `0^8` headline claim (`0^8 -> 1^8` at identical scale `0.023829` improved `lastKL` by `-0.02251` and Top-1 by `+3.13 pp`).
@@ -34,7 +35,7 @@
   - Opt-in `ZL2` sparse rotated KV (`> 128k` to `2.0M` & shared-prefix swarms): `1,424 B/tok` (`178 B/tok/layer x 8` DSA layers = `160 B` codes + `10 B` scales + `8 B` box meta; `3.71x` smaller than `FP8`; `2.000` codes / `2.125` payload / `2.225` amortized bits/val; `2.78125 GiB` archived KV @ `2.0M`; `31,421 MiB` / `30.68 GiB` peak VRAM @ `2,097,152` tokens; `P_coarse = 512` pages = `32,768` tokens screened per step).
 - Hardware / Runtime: `1x RTX 5090` (`sm_120a`), factory-stock `420.00 W` (`mem=13,801 MHz`, `NO -lmc`), `nvidia-open 620.70.10`, `CUDA 13.5.79`, Ubuntu `26.04.1 LTS`. Zero-PyTorch C++20 runtime (`LDD_TORCH=0`, `422.02 MiB` host RSS, `~3.5 s` boot, `+1.3 GiB` VRAM reclaimed).
 
-## Verified Headline Speed Metrics (Factory-Stock `420.00 W`)
+## Speed Benchmarks (Factory-Stock `420.00 W`)
 - Raw `B=1` decode (`FP8`): `320.43 tok/s` engine (`1.58x`) / `332.90 tok/s` graph (`1.64x`, best `335.68`) vs `llama.cpp` (`8899c49`, `UD-IQ2_XXS`, `2.0625 bpw`, `24.90 GiB` GPU-resident, `27,705 MiB` @ `128k` `F16` KV, `0%` CPU offload) `202.98 +/- 5.42 tok/s`.
 - Roofline bandwidth (`332.90 tok/s` `B=1` FP8 graph): `1,152.0 GB/s` shortlist-adjusted (`3.4605 GB/tok`) = `73.6%` of `1,564.9 GB/s` streaming ceiling, `76.3%` of `1,510.54 GB/s` D2D copy, `64.3%` of `1,792.0 GB/s` nominal spec, `82.6%` unshortlisted-byte equiv. (`3.8829 GB/tok`).
 - Prefill (`det_max_abs = 0.0`): `10,069.7 tok/s` (`2k`, `2.03x` vs `llama.cpp` `4,952.9`), `8,669.2 tok/s` (`32k FP8`, `1.92x` vs `llama.cpp` `4,525.0`), `8,441.7 tok/s` (`32k ZL2`).
@@ -44,7 +45,7 @@
 - 3-tier memory: `28 GiB HugeTLB` swaps `19.72 GB/s` FP8 (`3.41x`) / `14.67 GB/s` ZL2 (`2.79x`); `io_uring O_DIRECT` NVMe cold `500k` reload `114.28 ms` (`6.49 GB/s`).
 - 25-min chaotic soak: `3,382` requests, `10/10` hard gates, `0` errors, `0` leaked pages, `0.0 MiB` steady VRAM drift, peak `65.42 C`.
 
-## Quality & Head-to-Head Agentic Coding (Factory-Stock `420.00 W`, Default `FP8` KV)
+## Accuracy & Agentic Coding (Factory-Stock `420.00 W`, Default `FP8` KV)
 - `AIME 2025 avg@16`: `93.33%` (`448/480`; rollout 95% CI `[90.74%, 95.24%]`; `maj@16 = 29/30` `[83.33%, 99.41%]`; `pass@16 = 30/30`).
 - `LiveCodeBench v6` hidden `avg@3`: `89.33%` (`469/525` across `19,611` private tests; problem-clustered 95% CI `[84.95%, 93.33%]`; `pass@3 = 161/175`, `maj@3 = 158/175`; Easy `100%`, Med `96.15%`, Hard `79.17%`).
 - `SWE-bench Verified` (`n=50`, 12 repos): `41/50` (`82.0%`; `39/50` = `78.0%` at initial `step_limit=50` override, `2/2` truncated tasks resolved at official `step_limit=250`) vs `llama.cpp` `42/50` (`84.0%`, McNemar `p=1.0000`; `1.89x` effective completion tok/s, `1.54x` 1st-pass / `1.28x` total gen wall, `92.3%` prefix-cache hit).
@@ -54,32 +55,30 @@
 - `MATH-500 L5`: `52/54` (`96.30%`, deterministic 54-problem Level-5 slice, Hendrycks/SymPy symbolic grading).
 - `WikiText-2` PPL (uncalibrated spans): ZeroLattice `6.4512` (`16,384` cold-start tokens, earlier `26.79 GiB` ckpt; KLD `0.1809`, Top-1 `83.81%`) vs `llama.cpp` `6.1252` (`8,184` warm 2nd-half predictions w/ per-chunk BOS per `perplexity.cpp:540,622`) vs native `MXFP4` teacher `5.5228`.
 
-## Long-Context Residency & Forensic NIAH Breakdown (Opt-in `ZL2`, Stock `420.00 W`)
-Post-hotfix (`53a841b`) single-stream `chunk=2048` (`N=1` trial per window) + `3x500k` multi-session:
-- `128k` (`131,072` tok): `Draft+SL=On`, `pp=7,633.5`, `dec=47.97` (`67` tok), `peak=29,893 MiB`, `ssm_rms=0.0618` (finite, `0` leaks) -> PASS verbatim (`ZLAT-V2-128K-5504`).
-- `500k` (`500,000` tok): `Draft+SL=On`, `pp=7,071.6`, `dec=41.88` (`69` tok), `peak=30,417 MiB`, `ssm_rms=0.0586` (finite, `0` leaks) -> PASS verbatim (`ZLAT-V2-500K-3819`).
-- `1.0M` (`1,048,576` tok): `Draft+SL=Off`, `pp=6,579.1`, `dec=256.53` (`1,024` tok), `peak=30,001 MiB`, `ssm_rms=0.0625` (finite, `0` leaks) -> MISS @ `chunk=2048` (`[THINK]` hit `gen_toks=1024` after locating `[log_1m=004838]`); prior `chunk=1024` PASS verbatim (`OMEGA-M08-1M-6429`, `105` tok, `29,743 MiB`).
-- `1.5M` (`1,572,864` tok): `Draft+SL=Off`, `pp=6,132.4`, `dec=250.71` (`191` tok), `peak=30,715 MiB`, `ssm_rms=0.0557` (finite, `0` leaks) -> MISS (`1.5x` OOD; needle page fell below top-`512` `ZL2` coarse screen).
-- `2.0M` (`2,097,152` tok): `Draft+SL=Off`, `pp=5,756.0` (`~364 s`), `dec=244.22` (`155` tok), `peak=31,421 MiB` (`30.68 GiB`), `ssm_rms=0.0539` (finite, `0` leaks) -> PASS verbatim (`HYPER-2M-ZL2-9042`, `2.0x` OOD).
+## Long-Context Modes & NIAH Behavior (Opt-in `ZL2`, Stock `420.00 W`)
+Single-stream `chunk=2048` (`N=1` trial per window) + `3x500k` multi-session (all 5 windows completed with `0` OOMs, `0` leaked pages, and finite FP32 recurrent state `ssm_rms` `0.0539-0.0625`):
+- `128k` (`131,072` tok): `Draft+SL=On`, `pp=7,633.5`, `dec=47.97` (`67` tok), `peak=29,893 MiB`, `ssm_rms=0.0618` -> PASS verbatim (`ZLAT-V2-128K-5504`).
+- `500k` (`500,000` tok): `Draft+SL=On`, `pp=7,071.6`, `dec=41.88` (`69` tok), `peak=30,417 MiB`, `ssm_rms=0.0586` -> PASS verbatim (`ZLAT-V2-500K-3819`).
+- `1.0M` (`1,048,576` tok): `Draft+SL=Off`, `pp=6,579.1`, `dec=256.53` (`1,024` tok), `peak=30,001 MiB`, `ssm_rms=0.0625` -> MISS @ `chunk=2048` (`[THINK]` hit `1,024`-token output cap after locating `[log_1m=004838]`); `chunk=1024` PASS verbatim in `105` tok (`OMEGA-M08-1M-6429`, `29,743 MiB`).
+- `1.5M` (`1,572,864` tok): `Draft+SL=Off`, `pp=6,132.4`, `dec=250.71` (`191` tok), `peak=30,715 MiB`, `ssm_rms=0.0557` -> MISS (`1.5x` OOD beyond `1.0M` trained limit; needle page fell outside top-`512` `ZL2` screen).
+- `2.0M` (`2,097,152` tok): `Draft+SL=Off`, `pp=5,756.0` (`~364 s`), `dec=244.22` (`155` tok), `peak=31,421 MiB` (`30.68 GiB`), `ssm_rms=0.0539` -> PASS verbatim (`HYPER-2M-ZL2-9042`, `2.0x` OOD).
 - `3x500k` multi-session: unpartitioned `chunk=2048` `1/3` (`31,565.3 MiB`, `275.4-279.0 tok/s`, `0` leaks) vs partitioned `chunk=1024` `3/3` (`reserved_pages=7900`, `30,509 MiB`, `0` leaks).
 
-Forensic root causes:
-1. `5/5` VRAM residency & numerical stability: all 5 windows (`128k -> 2.0M`) finished with `0` OOMs, `zero_page_leak=true`, and finite FP32 `ssm_rms` (`0.0539-0.0625`), peaking at `31,421 MiB` (`30.68 GiB`) at `2.0M`.
-2. `1.0M` `[THINK]` truncation: output preview located the exact needle (`[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...`), looped in `[THINK]` double-checking `~2.2-bit` `ZL2` digits, and hit `gen_toks=1024` before closing `[/THINK]`. Earlier `chunk=1024` passed `1.0M` in `105` tok (`OMEGA-M08-1M-6429`) and partitioned `3x500k` passed `3/3`.
-3. `1.5M` vs `2.0M` OOD coarse-screen variance: Mistral 5 Nano's trained limit is `1.0M` (`1.5M = 1.5x` OOD; `2.0M = 2.0x` OOD). DSA `ZL2` coarse screening retains only `512` pages (`32,768` tok = `2.08%` of `1.5M`, `1.56%` of `2.0M`) per step; at `N=1`, `1.5M`'s needle page fell below top-`512` (returning wrong UUID `7f3a9c2e-...`) while `2.0M`'s survived (`HYPER-2M-ZL2-9042`).
-4. Decode speed jump (`47.97/41.88 -> 256.53/244.22 tok/s`): `128k`/`500k` ran with `Draft+SL` (`0.917 GiB`) ON, folding a one-time `~1.5 s` CUDA Graph recapture into `67-69`-token timers; `1.0M-2.0M` disabled `Draft+SL` to free `~0.92 GiB` VRAM for KV pages.
-- Honest scope takeaway: `2.0M` proves single-GPU VRAM residency and numerical stability on a 32 GB card — NOT dependable multi-needle recall past `1.0M`. Use default lossless `FP8` KV (`<= 128k`) for reliable retrieval; multi-needle RULER sweeps with stage-by-stage survival logging are planned next work.
+Long-context notes:
+- Drafter & shortlist toggle (`128k`/`500k` vs `> 500k`): `128k` and `500k` kept the speculative drafter and shortlist (`0.92 GiB`, rounded from `0.917 GiB`) enabled, folding a one-time `~1.5 s` CUDA Graph recapture into the short `67-69`-token decode timer; above `500k`, speculative drafting and shortlist are turned off to free `0.92 GiB` VRAM for KV cache.
+- `1.0M` output cap: at `chunk=2048`, the model located `[log_1m=004838]` inside its `[THINK]` block and hit the `1,024`-token output cap before closing `[/THINK]`; with `chunk=1024` (and partitioned `3x500k` `3/3` at `30,509 MiB`), `1.0M` passes verbatim in `105` tokens (`OMEGA-M08-1M-6429`, `29,743 MiB`).
+- Beyond `1.0M` trained context: Mistral 5 Nano is trained up to `1.0M` tokens, and `ZL2` sparse attention screens the top `512` KV pages (`32,768` tokens) per step. Beyond `1.0M`, single-trial (`N=1`) retrieval exhibits expected recall variance (`1.5M` fell outside the top-`512` screen; `2.0M` stayed inside and emitted `HYPER-2M-ZL2-9042` verbatim). Use `ZL2` past `1.0M` for experimental ultra-long residency, and default `FP8` (`<= 128k`) for reliable retrieval.
 
-## 4-Command Quickstart & Serving APIs
+## Quickstart & Serving APIs
 ```bash
 bash reproduce/bootstrap_host.sh && bash reproduce/build_zerolattice.sh
 huggingface-cli download EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw --local-dir ./weights && python3 scripts/pack_zlbin.py --safetensors-dir ./weights --mtp ./weights/mtp_1bit.safetensors --out /tmp/model.zlbin && python3 scripts/pack_zlbin.py --verify /tmp/model.zlbin
 ZEROLATTICE_API_KEY=local-dev python3 -m zerolattice.cli serve --backend cpp --zlbin /tmp/model.zlbin --model ./weights --kv-mode fp8 --port 8000
 bash reproduce/reproduce_all.sh && pytest -q tests/test_zerolattice_cpu.py
 ```
-- APIs: OpenAI `/v1/chat/completions`, Codex-compatible `/v1/responses`, native Tekken v15 tool calling (`10/10` live round-trips), and MCP 2.x (`python3 -m engine_v3.mcp_server`). Set `--kv-mode zl2 --max-ctx 2097152` for `> 128k` or swarms.
+- APIs: OpenAI `/v1/chat/completions`, Codex-compatible `/v1/responses`, native Tekken v15 tool calling (`10/10` live round-trips), and MCP 2.x (`python3 -m engine_v3.mcp_server`). Pass `--kv-mode zl2 --max-ctx 2097152` for `> 128k` or swarms.
 
-## Non-Headline Profile, Caveats & Smart License Split
+## Appendix Profile, Scope & License
 - Appendix B daily `420 W` tuned profile (non-headline): `+250/+1,600 MHz` (`15,401 MHz`), `1,669.55 GB/s`, `B=1` `343.25`, `B=4` `1,001.64`, `B=8` `1,829.88`, `ZL2` edit `1,839.3`, `10/10` live SHA-256 == stock.
-- Scope & caveats: `v1.0.0` is text/code-only (`30`-layer Pixtral vision tower reserved for `v1.1`). Closed leaderboards (`FrontierCode 2.0`, `SWE-Atlas`, `Terminal-Bench 4.1 AA`) are upstream Mistral references only.
+- Scope: `v1.0.0` is text/code-only (`30`-layer Pixtral vision tower reserved for `v1.1`). Closed leaderboards (`FrontierCode 2.0`, `SWE-Atlas`, `Terminal-Bench 4.1 AA`) are upstream Mistral references only.
 - Licenses: Core engine (`zerolattice_cpp/`, `engine_v3/`, `zerolattice/`), kernels & quantized weights: `MITNC-1.0` + `Apache-2.0` commercial dual (`COMMERCIAL_LICENSE.md`, `chafik.moucharaf@encodex.ai`) + Mistral 5 Ecosystem Open-Weight License (`2026 - Mistral`). `reproduce/`, `tests/`, `scripts/pack_zlbin.py`: `Apache-2.0`. `paper/`, `docs/`: `CC-BY-4.0`.

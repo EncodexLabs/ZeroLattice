@@ -1,10 +1,7 @@
-# Roofline Forensics — Blackwell `sm_120a` `nsys` & `ncu` Methodology
+# Blackwell `sm_120a` Roofline Analysis — `nsys` & `ncu` Methodology
 
-> **30-Second Summary**
-> - **What this forensics guide covers:** Exact bytes-per-token accounting, `nsys --cuda-graph-trace=node` + `ncu` profiling commands, and the live-vs-GPU gap audits that drove ZeroLattice's Blackwell `sm_120a` speedups.
-> - **Why `2.18 bpw` MoE is not the `B=1` bottleneck:** Inside our `27.44 GiB` VRAM model (`0%` CPU offload), routed MoE weights account for only `12.3%` (`479.4 MB/tok`) of the `3,882.9 MB/tok` active decode traffic — `87.7%` is non-MoE (`GDP`, `shared`, `lm_head`, `dense`, `DSA`), which is why the lossless `NVFP4_g16` `lm_head` shortlist (`806.4 → 453.5 MB`) delivered such a large jump.
-> - **Measured roofline utilization (stock `420.00 W`):** At **`332.90 tok/s`** (`B=1` default `FP8` KV), ZeroLattice sustains **`1,152.0 GB/s`** shortlist-adjusted analytical bandwidth (`73.6%` of `1,564.9 GB/s` streaming ceiling, `76.3%` of `1,510.54 GB/s` D2D copy, `64.3%` of `1,792.0 GB/s` nominal spec; `82.6%` unshortlisted equiv.).
-> - **Biggest scheduler & kernel wins:** `fast_tail_` co-batching lifted live shared-`100k` `ZL2` swarms `+81.2%` (`478.8 → 867.58 agg`), fine `PAGE_CAP_BUCKETS` lifted `B=4 @ 16k` `+10.3%` (`882.01 agg`), and `384`-thr norms + `MQA_SPLIT_K=32` cut kernel latency up to `4.5×`.
+> **Overview**
+> This profiling guide documents exact bytes-per-token accounting, `nsys --cuda-graph-trace=node` and `ncu` capture workflows, and live-vs-GPU gap audits on an RTX 5090 (`420.00 W`, `27.44 GiB` VRAM, `0%` CPU offload). Because `87.7%` of the `3,882.9 MB/tok` active decode traffic is non-MoE (`GDP`, `shared`, `lm_head`, `dense`, `DSA`), the lossless `NVFP4_g16` `lm_head` shortlist (`806.4 → 453.5 MB`) drives `332.90 tok/s` `B=1` decode to `1,152.0 GB/s` shortlist-adjusted bandwidth (`73.6%` of `1,564.9 GB/s` streaming ceiling), while scheduler fixes (`fast_tail_`, fine `PAGE_CAP_BUCKETS`) and `384`-thr norms / `MQA_SPLIT_K=32` deliver up to `+81.2%` swarm gains and `4.5×` lower kernel latency.
 
 How we located and eliminated the biggest hidden bottlenecks on a single **RTX 5090 (`170` SMs, `96 MiB` L2)** across all four GDDR7 bandwidth denominators: **`1,792.0 GB/s` nominal spec (`28 Gbps × 512 b`)**, **`1,766.5 GB/s` stock-P1 theoretical (`13,801 MHz`)**, **`1,564.9 GB/s` measured streaming ceiling**, and **`1,510.54 GB/s` measured D2D copy**.
 

@@ -927,7 +927,7 @@ git clone {KERNELS_URL}.git"""
     <div class="navlinks">
       <a href="#abstract">Abstract &amp; 2.18 bpw</a>
       <a href="#benchmarks">Benchmarks</a>
-      <a href="#niah-forensic">2.0M NIAH</a>
+      <a href="#long-context">Long Context</a>
       <a href="#why">Why ZeroLattice</a>
       <a href="#contributions">Architecture</a>
       <a href="#quickstart">Quickstart</a>
@@ -997,7 +997,7 @@ git clone {KERNELS_URL}.git"""
       <div class="kpi k-blue">
         <div class="kpi-label">Single-GPU Residency</div>
         <div class="kpi-val">2.0M tok</div>
-        <div class="kpi-sub">{niah_2m_gib:.2f} GiB peak ({niah_2m['peak_vram_mib']:,.0f} MiB) &middot; {zl['kv_shrink_ratio']:.2f}&times; KV shrink (<code>ZL2</code>) &middot; <a href="#niah-forensic">forensics</a></div>
+        <div class="kpi-sub">{niah_2m_gib:.2f} GiB peak ({niah_2m['peak_vram_mib']:,.0f} MiB) &middot; {zl['kv_shrink_ratio']:.2f}&times; KV shrink (<code>ZL2</code>) &middot; <a href="#long-context">Table 1</a></div>
       </div>
       <div class="kpi k-amber">
         <div class="kpi-label">AIME / LCB / SWE</div>
@@ -1201,16 +1201,16 @@ git clone {KERNELS_URL}.git"""
     <p class="note">
       <strong>Measurement notes:</strong> <code>*</code> Native <code>MXFP4</code> ({mx['size_gb']:.2f}&nbsp;GB) exceeds a single 32&nbsp;GB GPU and was measured via 2-tier RAM+VRAM offload.
       <code>&dagger;</code> <code>WikiText-2</code> spans are uncalibrated across engines until rerun on identical token IDs and masks.
-      See <a href="#niah-forensic"><strong>Paper Table 1 &amp; 4-Part NIAH Forensics</strong></a> below for the full residency, <code>[THINK]</code> truncation, OOD top-512 coarse-screen, and <code>Draft+SL</code> decode-jump audit across 128k&ndash;2.0M windows.
+      See <a href="#long-context"><strong>Paper Table 1 (Long-Context Behavior)</strong></a> below for the full residency, <code>[THINK]</code> output-cap, OOD top-512 coarse-screen, and <code>Draft+SL</code> toggle measurements across 128k&ndash;2.0M windows.
       Note: <code>test_engine.cpp</code> times post-<code>[/THINK]</code> emission on <code>code_edit</code>; the separate <code>{_v(sp['code_edit_w3_reposuffix_tok_s'], ',.2f')} tok/s</code> number is an exact-continuation verifier replay ceiling (Appendix&nbsp;C).
     </p>
   </section>
 
-  <section id="niah-forensic">
-    <h2>Long-Context Residency &amp; NIAH Forensics (Paper Table 1)</h2>
+  <section id="long-context">
+    <h2>Long-Context Modes &amp; Behavior (Paper Table 1)</h2>
     <p class="section-lead">
       Post-hotfix (<code>53a841b</code>, <code>chunk=2048</code>, <code>N=1</code> per window, factory-stock <strong>{hw['power_limit_w']:.2f}&nbsp;W</strong>)
-      <code>ZL2</code> residency and single-needle retrieval audit verified directly against <a href="../benchmarks.json"><code>benchmarks.json</code></a>.
+      <code>ZL2</code> residency and single-needle retrieval measurements loaded directly from <a href="../benchmarks.json"><code>benchmarks.json</code></a>.
       Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD).
     </p>
     <div class="card">
@@ -1297,21 +1297,20 @@ git clone {KERNELS_URL}.git"""
         <p>All 5 windows (<code>128k</code>, <code>500k</code>, <code>1.0M</code>, <code>1.5M</code>, <code>2.0M</code>) completed with <strong>0 OOMs</strong>, <strong>0 leaked pages</strong> (<code>zero_page_leak = true</code>), and finite FP32 GDP recurrent states (<code>ssm_rms</code> <code>{niah_2m['gdp_health']['ssm_rms']:.4f}&ndash;{niah_1m['gdp_health']['ssm_rms']:.4f}</code>), peaking at <strong>{niah_2m['peak_vram_mib']:,.0f}&nbsp;MiB ({niah_2m_gib:.2f}&nbsp;GiB)</strong> at 2,097,152 tokens (~{est_pp_2m_s:.0f}&nbsp;s prefill).</p>
       </div>
       <div class="mini-card">
-        <h3><span class="num-badge">2</span>1.0M <code>[THINK]</code> Truncation vs. <code>chunk=1024</code> Pass</h3>
-        <p>In the <code>chunk=2048</code> <code>N=1</code> trial, <code>output_preview</code> confirms the model <strong>actually located the exact buried needle record</strong> (<code>[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...</code>), entered a <code>[THINK]</code> verification loop second-guessing the ~2.2-bit <code>ZL2</code> value, and hit the hard <code>gen_toks = 1024</code> cap before closing <code>[/THINK]</code>. Earlier <code>chunk=1024</code> verification passed 1.0M verbatim in {niah_prior_1m['gen_toks']} tokens (<code>FINAL_ANSWER: {niah_prior_1m['needle']}</code>, {niah_prior_1m['telemetry']['peak_vram_mib']:,.0f}&nbsp;MiB) and partitioned <code>3&times;500k</code> passed <strong>{niah_prior_3x500['passed']}</strong> ({niah_prior_3x500['peak_vram_mib']:,.0f}&nbsp;MiB, vs. {niah_3x500_unpart['passed']} unpartitioned at {niah_3x500_unpart['peak_vram_mib']:,.1f}&nbsp;MiB).</p>
+        <h3><span class="num-badge">2</span>1.0M <code>[THINK]</code> Output Cap vs. <code>chunk=1024</code> Pass</h3>
+        <p>In the <code>chunk=2048</code> <code>N=1</code> trial, <code>output_preview</code> shows the model located the buried needle record (<code>[log_1m=004838] repo=infra svc=auth shard=01 status=ok CRITICAL_AUDIT_KEY=...</code>) inside its <code>[THINK]</code> block and reached the hard <code>gen_toks = 1024</code> output cap while verifying the ~2.2-bit <code>ZL2</code> value before closing <code>[/THINK]</code>. With <code>chunk=1024</code>, 1.0M passed verbatim in {niah_prior_1m['gen_toks']} tokens (<code>FINAL_ANSWER: {niah_prior_1m['needle']}</code>, {niah_prior_1m['telemetry']['peak_vram_mib']:,.0f}&nbsp;MiB) and partitioned <code>3&times;500k</code> passed <strong>{niah_prior_3x500['passed']}</strong> ({niah_prior_3x500['peak_vram_mib']:,.0f}&nbsp;MiB, vs. {niah_3x500_unpart['passed']} unpartitioned at {niah_3x500_unpart['peak_vram_mib']:,.1f}&nbsp;MiB).</p>
       </div>
       <div class="mini-card">
-        <h3><span class="num-badge">3</span>1.5M Miss vs. 2.0M Pass (OOD + Top-{p_coarse_pages} Screen)</h3>
-        <p>Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD). At each decode step, <code>DSA</code> coarse box screening over ~2.2-bit <code>ZL2</code> KV retains only <strong>{p_coarse_pages} pages ({p_coarse_tokens:,} tokens = {p_coarse_1_5m_pct:.2f}% of 1.5M, {p_coarse_2m_pct:.2f}% of 2.0M)</strong>. On <code>N=1</code> single-needle trials, 1.5M's needle page fell below the quantized top-{p_coarse_pages} cutoff (returning wrong fallback UUID <code>7f3a9c2e-4b81-4d6f-9e27-0a5c8d1f6b42</code>), whereas 2.0M's needle page survived screening and emitted <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code> verbatim.</p>
+        <h3><span class="num-badge">3</span>Beyond 1.0M Recall Variance (OOD + Top-{p_coarse_pages} Screen)</h3>
+        <p>Mistral 5 Nano's trained context ceiling is <strong>1.0M tokens</strong> (1.5M = 1.5&times; OOD; 2.0M = 2.0&times; OOD). At each decode step, <code>DSA</code> coarse box screening over ~2.2-bit <code>ZL2</code> KV retains <strong>{p_coarse_pages} pages ({p_coarse_tokens:,} tokens = {p_coarse_1_5m_pct:.2f}% of 1.5M, {p_coarse_2m_pct:.2f}% of 2.0M)</strong>. On <code>N=1</code> single-needle trials beyond 1.0M, recall exhibits expected variance: 1.5M's needle page fell below the quantized top-{p_coarse_pages} cutoff (emitting fallback UUID <code>7f3a9c2e-4b81-4d6f-9e27-0a5c8d1f6b42</code>), whereas 2.0M's needle page remained inside the top-{p_coarse_pages} screen and emitted <code>FINAL_ANSWER: HYPER-2M-ZL2-9042</code> verbatim.</p>
       </div>
       <div class="mini-card">
-        <h3><span class="num-badge">4</span>{niah_128k['dec_tok_s']:.2f} / {niah_500k['dec_tok_s']:.2f} &rarr; {niah_1m['dec_tok_s']:.2f} / {niah_2m['dec_tok_s']:.2f} tok/s Jump</h3>
-        <p>&dagger;At 128k and 500k, <code>Draft+SL</code> ({draft_sl_gib:.3f}&nbsp;GiB) were <strong>On</strong>, folding a one-time ~1.5&nbsp;s CUDA Graph recapture into tiny 67&ndash;69-token decode timers ({niah_128k['dec_tok_s']:.2f} and {niah_500k['dec_tok_s']:.2f}&nbsp;tok/s). At 1.0M&ndash;2.0M, <code>Draft+SL</code> were turned <strong>Off</strong> to free ~0.92&nbsp;GiB VRAM for KV pages, measuring steady non-speculative decode ({niah_2m['dec_tok_s']:.2f}&ndash;{niah_1m['dec_tok_s']:.2f}&nbsp;tok/s).</p>
+        <h3><span class="num-badge">4</span>Drafter Toggle &amp; Decode Rate Shift (128k&ndash;500k vs. 1.0M&ndash;2.0M)</h3>
+        <p>&dagger;At 128k and 500k, <code>Draft+SL</code> ({draft_sl_gib:.3f}&nbsp;GiB) remained <strong>On</strong>, folding a one-time ~1.5&nbsp;s CUDA Graph recapture into the short 67&ndash;69-token decode timers ({niah_128k['dec_tok_s']:.2f} and {niah_500k['dec_tok_s']:.2f}&nbsp;tok/s). Above 500k (1.0M&ndash;2.0M), <code>Draft+SL</code> were turned <strong>Off</strong> to free ~0.92&nbsp;GiB VRAM for KV pages, measuring steady non-speculative decode ({niah_2m['dec_tok_s']:.2f}&ndash;{niah_1m['dec_tok_s']:.2f}&nbsp;tok/s).</p>
       </div>
     </div>
     <p class="note">
-      <strong>Honest Framing:</strong> The 2.0M milestone proves <strong>single-GPU VRAM residency and numerical stability</strong> on a 32&nbsp;GB card&mdash;<strong>not dependable multi-needle retrieval past 1.0M</strong>.
-      Default lossless <strong><code>FP8</code> KV (&le;128k)</strong> is the recommended profile for reliable retrieval, and multi-needle <strong>RULER</strong> sweeps with stage-by-stage coarse-screen survival logging are planned next work.
+      <strong>Recommended Profile:</strong> Beyond 1.0M tokens, <code>ZL2</code> provides <strong>single-GPU VRAM residency and numerical stability</strong> on a 32&nbsp;GB card for experimental ultra-long contexts, while default lossless <strong><code>FP8</code> KV (&le;128k)</strong> provides reliable retrieval. Multi-needle <strong>RULER</strong> sweeps with stage-by-stage coarse-screen survival logging are planned next work.
     </p>
   </section>
 

@@ -1,10 +1,7 @@
 # End-to-End Optimization — Universal Linux AI Workstation Playbook
 
-> **30-Second Summary**
-> - **What this playbook covers:** A hardware-portable 9-phase Linux optimization guide and 14 permanent OS/GPU landmines for turning any single-GPU workstation (`32 GB` RTX 5090 up to `96 GB` RTX PRO 6000) into a deterministic inference appliance.
-> - **Quantization & VRAM baseline:** Fits a `95.2B` hybrid MoE at **`2.18 bpw`** (`27.44 GiB` packed VRAM, `0%` CPU offload) inside a `420.00 W` longevity cap (`<= 65 °C`), pairing default lossless **`FP8` KV (`<= 128k`)** with opt-in **`ZL2` KV (`1,424 B/tok`, `500k–2.0M` & swarms)**.
-> - **Whole-machine wins beyond GPU kernels:** Headless Linux + zero-PyTorch C++20 reclaims `+1.3–2.7 GiB` VRAM, `28 GiB HugeTLB` surges DDR4 swaps `3.41×` to `19.72 GB/s`, `io_uring O_DIRECT` reloads cold `500k` NVMe slabs in `114.28 ms`, and `CCD1` co-processors (`W1–W10`) offload non-matrix work at `0.0 MiB` GPU VRAM.
-> - **Strict benchmark hygiene:** Keeps stock `420.00 W` clocks (`NO -lmc`) for all public headlines while isolating the UUID-keyed daily efficiency profile (`15,401 MHz`, `1,669.55 GB/s`, `10/10` SHA-256 parity) to Appendix B.
+> **Overview**
+> This hardware-portable 9-phase Linux playbook and 14-landmine checklist turns any single-GPU workstation (`32 GB` RTX 5090 up to `96 GB` RTX PRO 6000) into a deterministic inference appliance (`95.2B` MoE at `2.18 bpw`, `27.44 GiB` VRAM, `0%` CPU offload, `420.00 W` cap). Beyond GPU kernels, it covers headless Linux + zero-PyTorch C++20 VRAM reclaim (`+1.3–2.7 GiB`), `28 GiB HugeTLB` DDR4 swaps (`19.72 GB/s`, `3.41×`), `io_uring O_DIRECT` NVMe slabs (`114.28 ms` cold `500k` reload), `CCD1` co-processors (`W1–W10` at `0.0 MiB` VRAM), and keeping stock `420.00 W` headlines cleanly separated from the Appendix B tuned profile.
 
 > The hardware-portable blueprint for turning **any** Linux GPU workstation — from a single `32 GB` RTX 5090 (`64 GB` DDR4) to a **`96 GB` RTX PRO 6000 Blackwell (`256 GB` DDR5)** or multi-GPU node — into a deterministic, maxed-out inference appliance at `$0/token`.
 > **Companion:** [`MODEL_ADAPTATION_GUIDE.md`](MODEL_ADAPTATION_GUIDE.md) handles swapping the **model** (~10% plug-in). This guide handles maxing out the **whole machine** from bare metal up.
@@ -32,7 +29,7 @@
 ### Phase 2 — Hardware Fingerprint & Golden Baseline
 Record GPU UUID, `sm_XX`, SM count, L2 bytes, active CUDA load P-state (`nvidia-smi -q -d CLOCK,PERFORMANCE` — RTX 5090 runs CUDA in `P1`, controlled via `P0` NVML offsets!), device copy GB/s, PCIe H2D/D2H GB/s, **CPU-direct NVMe lane** (`lspci -tv`: always `M.2_1`, never chipset `M.2_2`!), `CCD`/`NUMA` map, and immutable greedy SHA-256 baseline hashes.
 
-### Phase 3 — Roofline Forensics (See [`ROOFLINE_FORENSICS.md`](ROOFLINE_FORENSICS.md))
+### Phase 3 — Roofline Profiling (See [`ROOFLINE_FORENSICS.md`](ROOFLINE_FORENSICS.md))
 Audit bytes/token (discovering `87.7%` non-MoE active traffic!), compute `active_bytes / measured_bw_gbps`, capture `nsys --cuda-graph-trace=node` + scoped `ncu` metrics, and compare **live HTTP vs pure CUDA graph** to catch scheduler/bucket cliffs immediately.
 
 ### Phase 4 — Compression, Context & Speculation
